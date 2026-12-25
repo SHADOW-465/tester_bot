@@ -26,7 +26,8 @@ Plan v3, which includes spec v2, was approved on 2026-12-25, so every row from t
 - Build: none for the TypeScript tool (Node runs the .ts files)
 - Rust format: cargo fmt --all --check
 - Rust lint: cargo clippy --workspace --all-targets --locked -- -D warnings
-- Rust tests: cargo test -p qa-core --locked
+- Rust tests: cargo test -p qa-core --locked (or --workspace). The end-to-end tests need `npm ci` and `npx playwright-core install chromium` first
+- Run the Rust tool: cargo run -p qa-server --bin qa -- run --doc qa-doc.md --no-ai (needs a linker, so on this laptop CI is the way to try it)
 - Rust lint and tests need a linker. On Windows that is the Visual Studio C++ build tools, which the dev laptop doesn't have. CI runs all three on Windows (the "Rust (Windows)" job), so a PR is enough to check them
 
 ## 5. Toolbox

@@ -6,5 +6,31 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[lib]
+name = "qa_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qa"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+clap.workspace = true
+qa-agents.workspace = true
+qa-core.workspace = true
+qa-guard.workspace = true
+qa-llm.workspace = true
+qa-rules.workspace = true
+qa-runner.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "process", "signal"] }
+url.workspace = true
+zip.workspace = true
+
 [lints]
 workspace = true

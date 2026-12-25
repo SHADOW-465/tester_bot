@@ -2,6 +2,7 @@
 Updated at the end of every session.
 
 ## In progress
+- Issue #11 (`qa-server`): one draft PR, built by Claude plus two helper agents (setup/doctor/lint-doc, and the web API). Spec: docs/specs/qa-server.md
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
@@ -17,7 +18,7 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #11 (`qa-server`) is next once PR #27 (#10) merges (`#9` merged in PR #25). Then `#13`
+- Issue #13 (release) is next for SHADOW-465, once #11 merges. Issue #12 (evaluation suite) is Prithivi's
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -37,6 +38,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #11): checked that Prithivi had finished #10 (merged in PR #27), then built `qa-server`: run files, the whole pipeline, the clap command line, Ctrl+C handling, and the run service behind the web API. Helper agents built `qa setup`, `qa doctor`, `qa lint-doc` and the Axum API in parallel. The end-to-end tests run real Chromium in CI, including Ctrl+C with a check that no browser process is left.
+
+## Earlier session
 2026-12-25 (issue #10): implemented `crates/qa-agents` with compile-time and `--roles-dir` BOM/CRLF-normalized SHA-256 verification, Read-Before-Work gates (`RoleAck` -> `DocAck`/`ReportAck`), `qa-core::verify::verify_report` enforcement, deterministic fallback HTML, three Rig `=0.47.1` microservices (`functional`, `security`, `report`), Axum routers, and `AgentClient`/`AgentOrchestrator` with shared/split `rig_cassette` offline replay tests.
 
 ## Earlier session

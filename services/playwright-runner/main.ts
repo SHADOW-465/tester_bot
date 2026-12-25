@@ -98,7 +98,7 @@ async function open(args: Json) {
   proxy = { server: args.proxy };
   base = args.base;
   browser = await chromium.launch({
-    headless: true, executablePath: args.browser ?? undefined, proxy: { server: args.proxy, bypass: '<-loopback>' },
+    headless: true, channel: args.channel ?? undefined, executablePath: args.channel ? undefined : args.browser ?? undefined, proxy: { server: args.proxy, bypass: '<-loopback>' },
     args: ['--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--disable-background-networking', '--disable-component-update', '--no-first-run'],
   });
   crawlContext = await guardedContext();
