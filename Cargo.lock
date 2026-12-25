@@ -4773,6 +4773,11 @@ dependencies = [
 [[package]]
 name = "qa-runner"
 version = "0.1.0"
+dependencies = [
+ "qa-core",
+ "qa-rules",
+ "serde_json",
+]
 
 [[package]]
 name = "qa-server"
