@@ -2,6 +2,7 @@
 //! host that must never be reached, and a page that never answers (for the Ctrl+C test).
 #![allow(
     dead_code,
+    unreachable_pub,
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::panic,

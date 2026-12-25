@@ -75,7 +75,7 @@ async fn c2_3_no_ai_runs_end_to_end_and_writes_both_files() {
         file["profile"]
     );
     assert!(file["pages_crawled"].as_u64().unwrap() >= 3);
-    assert!(file["rule_pack_hashes"]["base"].as_str().unwrap().len() == 64);
+    assert_eq!(file["rule_pack_hashes"]["base"].as_str().unwrap().len(), 64);
     assert_eq!(file["custom_rules"], false);
     assert!(file["ended_at"].is_string());
     assert!(
@@ -277,7 +277,7 @@ async fn c2_8_the_verdict_comes_from_code_not_the_agent() {
         ];
         assert!(known.contains(&status), "{status}");
         if status == "fail" {
-            assert!(!verdict["evidence"].as_str().unwrap().is_empty());
+            assert_ne!(verdict["evidence"].as_str().unwrap(), "");
         }
     }
 }
