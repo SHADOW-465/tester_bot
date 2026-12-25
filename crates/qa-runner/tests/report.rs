@@ -8,7 +8,7 @@ use qa_core::verify::{DISCLAIMER, static_html_problems};
 use qa_runner::report::{FALLBACK_BANNER, fallback_report};
 use serde_json::{Value, json};
 
-fn verdict(id: &str, status: &str, severity: Value, rule: &str, evidence: &str) -> Value {
+fn verdict(id: &str, status: &str, severity: Option<&str>, rule: &str, evidence: &str) -> Value {
     json!({"case_id": id, "status": status, "severity": severity, "rule_id": rule,
            "evidence": evidence})
 }
@@ -26,13 +26,13 @@ fn sample() -> RunRecord {
         "profile": {"app_types": ["saas"], "factors": ["login", "file_upload"], "score": 7,
                     "tier": "L3"},
         "verdicts": [
-            verdict("FT-LOGIN-01", "pass", Value::Null, "FR-01", "Logged in"),
-            verdict("ST-HDR-01", "fail", "low".into(), "HDR-03", "No Referrer-Policy header"),
-            verdict("ST-AUTH-01", "fail", "high".into(), "SR-01", "Session cookie lacks HttpOnly"),
-            verdict("ST-XSS-01", "fail", "critical".into(), "SR-02", "Marker rendered as <b>"),
-            verdict("FT-NOTE-01", "needs_review", "medium".into(), "FR-02", "Layout shifted"),
-            verdict("FT-NOTE-02", "known", "low".into(), "FR-03", "Known bug BUG-12"),
-            verdict("CHK-LNK-01", "skipped", Value::Null, "LNK-01", ""),
+            verdict("FT-LOGIN-01", "pass", None, "FR-01", "Logged in"),
+            verdict("ST-HDR-01", "fail", Some("low"), "HDR-03", "No Referrer-Policy header"),
+            verdict("ST-AUTH-01", "fail", Some("high"), "SR-01", "Session cookie lacks HttpOnly"),
+            verdict("ST-XSS-01", "fail", Some("critical"), "SR-02", "Marker rendered as <b>"),
+            verdict("FT-NOTE-01", "needs_review", Some("medium"), "FR-02", "Layout shifted"),
+            verdict("FT-NOTE-02", "known", Some("low"), "FR-03", "Known bug BUG-12"),
+            verdict("CHK-LNK-01", "skipped", None, "LNK-01", ""),
         ],
         "blocked_hosts": [
             blocked("fonts.googleapis.com", "filter"),
