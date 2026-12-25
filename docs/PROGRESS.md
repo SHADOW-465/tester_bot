@@ -5,7 +5,9 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Issue #4 (Security & Report 11-file role packs under `crates/qa-agents/roles/security/` and `report/`): aligned 1:1 with `qa-core` schemas, `verify_report`, and `SecurityStep` constraints
 - Issue #3 (Rust workspace and `qa-core`): merged to main in PR #17 and closed. Spec: docs/specs/qa-core.md (three choices still to confirm)
+- Issue #2 (Shared role docs `TEAM_SOUL.md`, `README.md` & Functional 11-file role pack): merged to main in PR #14 and closed
 - `main` is now the default branch on GitHub (it was mvp-steps-1-3)
 
 ## Next up
@@ -15,7 +17,7 @@ Updated at the end of every session.
 
 ## Known broken
 - Nothing known. 8 of 8 TypeScript tests pass (npm test); HTTPS and ownership success path are not tested
-- Gap: CI doesn't run the Rust checks, and the Rust code has never been compiled on Windows. Its 34 tests passed on Linux (Colab)
+- Gap: CI doesn't run the Rust checks yet (all 34 `qa-core` tests pass locally on Windows and on Linux)
 - Gap: the .claude/ folder (settings, skills, agents) that CLAUDE.md and the playbook mention isn't in the repo
 
 ## Open questions for me
@@ -29,6 +31,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #4): audited and aligned all 22 Security & Report role-pack files against `qa-core` (`types.rs`, `verify.rs`, `doc.rs`), verified all 35 role-pack files (LF/BOM/secrets/JSON), and ran `cargo fmt`, `cargo clippy`, and `cargo test --workspace` on Windows.
+
+## Earlier session
 2026-12-25 (after the merge): merged PR #17, made main the default branch, closed issue #3 and brought the playbook and docs up to date.
 
 ## Earlier session

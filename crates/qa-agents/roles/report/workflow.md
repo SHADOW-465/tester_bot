@@ -9,7 +9,7 @@ Execute these **six sequential phases** on every invocation. Never draft `Report
 1. Read `TEAM_SOUL.md` and ALL **11 files** of `crates/qa-agents/roles/report/`:
    `identity.md`, `soul.md`, `principles.md`, `workflow.md`, `methods.md`, `playbooks.md`, `tools.md`, `examples.md`, `evaluation_rules.md`, `spec.md`, `skill.md`.
 2. Copy the exact `role_pack_hash` provided in the prompt/manifest.
-3. Build `ack.role_ack` (or `role_ack` fields inside `ReportAck` per `spec.md`):
+3. Build top-level `role_ack` (`RoleAck` on `ReportOutput`):
    - `agent`: `"report"`
    - `role_pack_hash`: exact 64-char hex SHA-256
    - `files_read`: `["TEAM_SOUL.md", ...all 11 role files...]`
@@ -19,18 +19,17 @@ Execute these **six sequential phases** on every invocation. Never draft `Report
 
 ## Phase 2 — Finalized `run.json` + `qa-doc.md` Ingestion & `ReportAck` (Stage B Gate)
 
-1. Read the entire `qa-doc.md` (front matter, `S1..Sn`, `FR-*`/`SR-*`/`DR-*`, Section 7 `known` bugs & out-of-scope items) and the **entire finalized `run.json`**:
-   - `run_id`, `doc_hash`, `state` (`completed` | `incomplete` | `rejected` | `failed`), `mode` (`full` | `read`), `base_url`
+1. Read the entire `qa-doc.md` (front matter, `S1..S7`, `FR-*`/`SR-*`/`DR-*`, Section 7 `known` bugs & out-of-scope items) and the **entire finalized `run.json` / `RunRecord`**:
+   - `run_id`, `doc_hash`, `state` (`running` | `completed` | `incomplete` | `rejected` | `failed`), `mode` (`full` | `read`), `base_url`
    - `profile`: `app_types`, `factors`, `score`, `tier` (`L1` | `L2` | `L3`)
    - `verdicts[]`: EVERY `Verdict` (`case_id`, `status`, `rule_id`, `severity`, `evidence`)
-   - `doc_coverage`: `DocAck` mapping / `doc_coverage_incomplete` flag
-   - `blocked_hosts[]` / `blocked[]`
-   - `local_checks` (OSV, gitleaks, skipped lockfiles)
+   - `pages_crawled` / `pages[]`, `doc_coverage`, `doc_coverage_incomplete` flag
+   - `blocked_hosts[]`, `local_checks` (OSV, gitleaks, skipped lockfiles)
    - `flags & manifests`: `custom_roles`, `custom_rules`, `role_pack_hashes`, `rule_pack_hashes`, `model_usage`
-2. Enumerate EVERY `case_id` in `run.json.verdicts` and compute:
+2. Enumerate EVERY `case_id` in `run.json.verdicts` (preserving duplicates?—each verdict `case_id` appears once per verdict) and compute:
    - `verdict_count` = exact integer count of `run.json.verdicts`
-   - `cited_case_ids` = exact list of every `case_id` in `run.json.verdicts` (zero missing, zero invented)
-3. Populate `ReportAck`:
+   - `cited_case_ids` = exact list of every `case_id` in `run.json.verdicts` (zero missing, zero duplicates, zero invented)
+3. Populate top-level `ack` (`ReportAck` on `ReportOutput`):
    - `role_pack_hash`: exact `role_pack_hash`
    - `run_id`: exact `run.json.run_id`
    - `doc_hash`: exact `run.json.doc_hash`
@@ -43,16 +42,17 @@ Execute these **six sequential phases** on every invocation. Never draft `Report
 ## Phase 3 — Structured Content Synthesis (`ReportOutput` Fields)
 
 1. **Determine Active Warning Banners:**
-   - Check `state != "completed"` -> **`INCOMPLETE`** banner with reason (`timeout`, `budget`, `Ctrl+C`)
-   - Check `doc_coverage_incomplete == true` -> **`DOC COVERAGE INCOMPLETE`** banner
-   - Check `custom_roles == true` -> **`CUSTOM ROLES`** banner
-   - Check `custom_rules == true` -> **`CUSTOM RULES`** banner
+   - `state == "incomplete"` or `"running"` -> **`INCOMPLETE`** banner with reason (`timeout`, `budget`, `Ctrl+C`)
+   - `state == "rejected"` -> **`REJECTED`** banner; `state == "failed"` -> **`FAILED`** banner
+   - `doc_coverage_incomplete == true` -> **`DOC COVERAGE INCOMPLETE`** banner
+   - `custom_roles == true` -> **`CUSTOM ROLES`** banner
+   - `custom_rules == true` -> **`CUSTOM RULES`** banner
 2. **Build Executive Summary (`summary`):**
-   - Plain-language run verdict (did the run pass or fail against tier threshold: `L1: critical`, `L2: high`, `L3: medium`?), totals by status and severity, pages crawled, blocked count, and concise top takeaway.
+   - Plain-language run verdict (did the run pass or fail against tier threshold: `L1: critical`, `L2: high`, `L3: medium`? Note unrated `fail` with `severity: null` exceeds every threshold), totals by status (`counts`) and non-pass/non-skipped severity (`severity_counts`), `pages_crawled`, `blocked_requests`, and concise top takeaway.
 3. **Build Requirement Coverage Matrix (`coverage_matrix`):**
-   - Map every requirement from `qa-doc.md` (`FR-*`, `SR-*`, `DR-*`) to its executed case ID(s) and final status from `run.json`, or its honest `not_testable` / `skipped` status.
+   - Map every requirement from `qa-doc.md` (`FR-*`, `SR-*`, `DR-*`) to its executed case ID(s) and aggregated status from `run.json` (`fail` if any cited case failed; `pass` only if all cited cases passed; empty `case_ids` only for `not_testable`/`skipped`).
 4. **Build Findings List (`findings`):**
-   - Include every non-passing / noteworthy verdict (`fail`, `needs_review`, `known`, `blocked`) preserving **100% verbatim** `case_id`, `status`, `severity`, `rule_id`, and `evidence` from `run.json`.
+   - Include EVERY `fail`, `needs_review`, and `known` verdict from `run.json.verdicts` exactly once each (and optionally `blocked`, never `pass` or `skipped`), preserving **100% verbatim** `case_id`, `status`, `severity`, `rule_id`, and `evidence`.
    - Attach one plain-language **title/explanation** and **one actionable fix** per item.
    - Sort findings cleanly: `critical` -> `high` -> `medium` -> `low` -> `info`, with `known` issues isolated into the Known Issues section.
 5. **Compile `blocked_hosts` & `not_checked` Disclosures:**
