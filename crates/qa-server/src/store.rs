@@ -208,7 +208,17 @@ pub fn read_saved(out: &Path, id: &str) -> Option<Saved> {
         return None;
     }
     let dir = out.join(id);
-    let text = fs::read_to_string(dir.join(RUN_JSON)).ok()?;
+    if !dir.is_dir() {
+        return None;
+    }
+    // The folder is made before the first `run.json` is written.
+    let Ok(text) = fs::read_to_string(dir.join(RUN_JSON)) else {
+        return Some(Saved {
+            state: "running".to_owned(),
+            note: None,
+            report_ready: false,
+        });
+    };
     let value: serde_json::Value = serde_json::from_str(&text).ok()?;
     Some(Saved {
         state: value.get("state")?.as_str()?.to_owned(),
@@ -338,6 +348,17 @@ mod tests {
         assert!(!saved.report_ready);
         fs::write(dir.report_html(), "<!doctype html>").unwrap();
         assert!(read_saved(&out, &dir.id).unwrap().report_ready);
+    }
+
+    #[test]
+    fn a_new_run_is_running_before_its_first_file_exists() {
+        let out = temp("early");
+        let dir = RunDir::create(&out).unwrap();
+        let saved = read_saved(&out, &dir.id).unwrap();
+        assert_eq!(
+            (saved.state.as_str(), saved.report_ready),
+            ("running", false)
+        );
     }
 
     #[test]
