@@ -1,0 +1,10 @@
+[package]
+name = "qa-runner"
+description = "Browser sidecar adapter, crawler and fixed checks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
