@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-25: Added the rule packs (`rules/`) and the Rust rule engine (`crates/qa-rules`, issue #7). Nothing changes for users yet
 - 2026-12-25: Added the Rust guard (`crates/qa-guard`, issue #5). Nothing changes for users yet; the tool still uses the TypeScript guard
 - 2026-12-25: The Windows ZIP no longer includes the `crates/` and `docs/` folders, which the tool never used
 - 2026-12-25: Added `crates/qa-llm` (Rig `=0.47.1` model hub, per-agent routing, budget/fallback hooks, secret redaction and offline cassette replay, issue #8). Not yet wired into the CLI

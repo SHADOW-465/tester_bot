@@ -4763,6 +4763,12 @@ dependencies = [
 [[package]]
 name = "qa-rules"
 version = "0.1.0"
+dependencies = [
+ "qa-core",
+ "serde",
+ "serde_yaml_ng",
+ "thiserror",
+]
 
 [[package]]
 name = "qa-runner"

@@ -1,0 +1,74 @@
+# Rule pack: auth. Apps with a login: saas, shop and admin.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: CK-01
+  pack: auth
+  agent: security
+  check: session_cookie_flags
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Session cookies are HttpOnly, Secure (on HTTPS) and SameSite"
+
+- id: AUTH-01
+  pack: auth
+  agent: security
+  check: protected_routes_redirect
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "A logged-out user is redirected away from protected routes"
+
+- id: AUTH-02
+  pack: auth
+  agent: security
+  check: logout_invalidates_session
+  severity: high
+  modes: [full]
+  min_tier: L1
+  evidence: "After logout, the old session cookie no longer works"
+
+- id: AUTH-03
+  pack: auth
+  agent: security
+  check: same_login_error
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "A wrong email and a wrong password give the same error (at most 5 tries, test account only)"
+
+- id: LOGIN-01
+  pack: auth
+  agent: functional
+  check: login
+  severity: high
+  modes: [full]
+  min_tier: L1
+  evidence: "The test user can log in"
+
+- id: LOGIN-02
+  pack: auth
+  agent: functional
+  check: logout
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The test user can log out"
+
+- id: LOGIN-03
+  pack: auth
+  agent: functional
+  check: wrong_password
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "A wrong password shows an error and does not log in"
+
+- id: LOGIN-04
+  pack: auth
+  agent: functional
+  check: session_survives_refresh
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The session survives a page refresh"

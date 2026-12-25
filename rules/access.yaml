@@ -1,0 +1,20 @@
+# Rule pack: access. Apps with an admin area.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: ACC-01
+  pack: access
+  agent: security
+  check: admin_routes_refuse_logged_out
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "A logged-out user gets 401, 403 or a redirect on every admin route"
+
+- id: ADMIN-01
+  pack: access
+  agent: functional
+  check: admin_pages_load
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The admin pages load for the admin test user"

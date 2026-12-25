@@ -14,7 +14,7 @@ The app's owner, testing their own localhost, staging or live site. The first us
 | Test document loader and linter (qa-doc.md) | specs/qa-core.md | library built in Rust (crates/qa-core/src/doc.rs). The `qa lint-doc` command comes with issue #11 |
 | Shared types, qa.toml config and the checks on agent answers | specs/qa-core.md | library built in Rust (crates/qa-core). Nothing uses it yet |
 | Per-agent model hub, hooks, redaction and cassette replay | specs/qa-llm.md | library built in Rust (crates/qa-llm). Ready for agents (#10) and CLI (#11) |
-| Profile and rule engine (app types, factors, tiers L1 to L3) | specs/rules.md (not written) | planned |
+| Profile and rule engine (app types, factors, tiers L1 to L3) | specs/qa-rules.md | library built in Rust (crates/qa-rules, rule packs in rules/). The tool uses it from #9 |
 | Checks without AI: crawler, headers, cookies, exposed files, TLS redirect, HTML report | specs/mvp-steps-1-3.md | built (src/checks.ts, src/report.ts). OSV and gitleaks not built |
 | Runner: steps and asserts | specs/runner.md (not written) | planned |
 | Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned. Role packs are written (crates/qa-agents/roles/), and the gate checks are in qa-core |
@@ -36,7 +36,7 @@ results -> run.json -> verdict (severity vs tier) -> AI explains -> report.html
 Full diagrams: docs/design/plan_v3.md sections 6 and 7.
 
 ## The Rust workspace (in progress)
-The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `crates/qa-guard` (#5) and `crates/qa-llm` (#8) have code. `qa-rules` (#7), `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
+The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `crates/qa-guard` (#5), `crates/qa-rules` (#7) and `crates/qa-llm` (#8) have code. `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
 
 ## Where data lives
 - Project folder: qa.config.yaml, qa-doc.md, tests/cases/*.yaml
