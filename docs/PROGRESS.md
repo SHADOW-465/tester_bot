@@ -2,6 +2,7 @@
 Updated at the end of every session.
 
 ## In progress
+- Issue #9 (`qa-runner`): one draft PR, #25, CI green. It holds the sidecar, steps, crawler and fixed checks (Claude) and the OSV, gitleaks and fallback-report work (helper agents; their PRs #24 and #26 were closed into #25)
 - Issue #7 (`qa-rules`): built on branch issue-7-qa-rules, draft PR #23. Spec: docs/specs/qa-rules.md (four choices to confirm)
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
@@ -15,7 +16,7 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #9 (`qa-runner`) is next for SHADOW-465, once #7 merges. #11 also waits on #10 (prithivi-007-AI), and #13 on #9 and #11
+- Issue #11 (`qa-server`) is next for SHADOW-465, once #9 merges and Prithivi finishes #10. Then #13
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -27,6 +28,7 @@ Updated at the end of every session.
 - Issue #3 cites types and sections of plan_v3 that the copy in docs/design/ does not have. Is there a newer plan to commit?
 - Rust does not build on the dev laptop: the Visual Studio C++ build tools are missing. CI now builds it on Windows; install the tools too, for faster local checks?
 - OK the Proposed rows in docs/DECISIONS.md? One comes from issue #3 (model settings falling back to [model.default]), one from the MVP (no build step) and one from the CI work (Rust CI on Windows with unpinned stable)
+- OSV in read-only runs: OSV's batch API only takes POST, and the guard refuses POST in read mode for every host, so dependency checks are always blocked in read-only runs. Exempt outside-service hosts such as api.osv.dev?
 - The agreed decision is one Groq model, but issue #8 asks for several AI providers and `qa-core` already accepts them in qa.toml. Which one holds?
 - Is this for sale? Spec v2 says to find one interested customer before going past build step 3
 - Which connected tools should Claude use?
@@ -34,6 +36,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #9): Showmik chose JSON lines over stdio for the sidecar and a 3-PR split with parallel helpers. Built the sidecar and the Rust side (process, protocol, cases, crawler, fixed checks); end-to-end tests drive real Chromium in CI, which now installs Node and Chromium for the Rust job. Helpers built OSV + gitleaks (#26) and the fallback report (#24).
+
+## Earlier session
 2026-12-25 (issue #7): Showmik agreed the qa-core libraries row, so `qa-rules` reuses serde_yaml_ng. Merged #19 and #20 (Prithivi merged #20 at the same commit). Built the six rule packs, profiler, tiers and verdict engine; severities are set by tier, so `qa_core::verify::overall_status` decides warnings vs failures.
 
 ## Earlier session

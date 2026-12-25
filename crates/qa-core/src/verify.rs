@@ -512,6 +512,17 @@ fn html_is_static(problems: &mut Problems, html: &str) {
     }
 }
 
+/// Everything that stops `html` being one static page: no code, nothing loaded from outside.
+///
+/// The same check `verify_report` runs on `html_body`, so a report written by code can be held to
+/// the rules an agent's report is. Empty means the page passes.
+#[must_use]
+pub fn static_html_problems(html: &str) -> Vec<String> {
+    let mut problems = Problems::default();
+    html_is_static(&mut problems, html);
+    problems.0
+}
+
 fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -919,5 +930,19 @@ It does not cover the full OWASP Top 10.</p><img src="data:image/png;base64,AA" 
             refused(|r, _| r.html_body = HTML.replace("<!doctype html>", "")).contains("start")
         );
         assert!(refused(|r, _| r.findings[0].evidence = "p&ss-word".into()).contains("secret"));
+    }
+
+    #[test]
+    fn static_html_problems_is_the_report_check() {
+        assert_eq!(static_html_problems(HTML), Vec::<String>::new());
+        let problems = static_html_problems(&HTML.replace("<h1>", "<script>x</script><h1>"));
+        assert!(
+            problems.iter().any(|p| p.contains("script")),
+            "{problems:?}"
+        );
+        assert_ne!(
+            static_html_problems("<p>no doctype</p>"),
+            Vec::<String>::new()
+        );
     }
 }
