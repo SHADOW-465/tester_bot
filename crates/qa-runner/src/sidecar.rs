@@ -59,6 +59,9 @@ pub struct SidecarOptions {
     pub script: PathBuf,
     /// A Chromium to use instead of the one Playwright installed.
     pub browser: Option<PathBuf>,
+    /// An installed browser by Playwright's channel name, such as `msedge`. Used instead of
+    /// `browser` and Playwright's own Chromium.
+    pub channel: Option<String>,
 }
 
 impl SidecarOptions {
@@ -72,6 +75,7 @@ impl SidecarOptions {
                 "/../../services/playwright-runner/main.ts"
             )),
             browser: std::env::var_os("QA_BROWSER").map(PathBuf::from),
+            channel: None,
         }
     }
 }
@@ -261,12 +265,20 @@ impl Sidecar {
             .proxy
             .as_ref()
             .map(|proxy| format!("http://{}", proxy.addr()));
-        let open = json!({ "proxy": proxy_url, "base": base.as_str(), "browser": options.browser });
+        let open = json!({
+            "proxy": proxy_url, "base": base.as_str(), "browser": options.browser, "channel": options.channel,
+        });
         sidecar.call("open", open).await.map_err(|e| match e {
             RunnerError::Command { message, .. } => RunnerError::Start(message),
             other => other,
         })?;
         Ok(sidecar)
+    }
+
+    /// Where the guard's proxy listens, so other checks can go through it too.
+    #[must_use]
+    pub fn proxy_addr(&self) -> Option<std::net::SocketAddr> {
+        self.proxy.as_ref().map(Proxy::addr)
     }
 
     /// Sends a command and waits for its answer.
