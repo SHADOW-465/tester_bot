@@ -18,7 +18,7 @@
 # Workflow
 - No code without a spec in docs/specs/; tests come from its numbered criteria
 - Never edit acceptance tests to make them pass; if one looks wrong, stop and ask
-- Work on a branch and open a draft PR; never push to main
+- Work on a branch and open a draft PR by default; push to main only when I explicitly say so
 - Not done until docs/APP.md, the spec, docs/FEATURES.json, docs/CHANGELOG.md and docs/PROGRESS.md match the code
 - Any choice between tools or approaches: show me the options and log my decision in docs/DECISIONS.md
 - A row marked Proposed in docs/DECISIONS.md is not agreed yet. Ask before building on it
