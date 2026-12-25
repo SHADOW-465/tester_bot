@@ -6,6 +6,7 @@ Updated at the end of every session.
 
 ## Done
 - Issue #10 (`crates/qa-agents`): compile-time + `--roles-dir` role-pack verification (`TEAM_SOUL.md` + 11 files per agent), two-stage Read-Before-Work gates (`RoleAck`, `DocAck`, `ReportAck` + `verify_report`), 1-retry + safe degradation (`DOC COVERAGE INCOMPLETE` / `REPORT FALLBACK USED`), three Rig `=0.47.1` agent microservices (`functional`, `security`, `report`), Axum endpoints, and unified `AgentClient`/`AgentOrchestrator`. Spec: docs/specs/qa-agents.md
+- Issue #7 (`qa-rules`): merged in PR #23 (rule packs in `rules/`, profiler, tiers L1-L3, verdict engine). Spec: docs/specs/qa-rules.md (four choices to confirm)
 - Issue #5 (`qa-guard`): merged in PR #20. Spec: docs/specs/qa-guard.md
 - Issue #8 (`crates/qa-llm`): Rig `=0.47.1` Model Hub supporting shared and per-agent routing, CLI overrides, isolated `--env-file` loading, `--no-ai` bypass, `BudgetHook`, `FallbackHook`, `FallbackModelHandler`, `Redactor` (wrapping `rig::redact::text` + `gsk_` + exact secrets), and `rig::cassette::effect_log` offline replay. Spec: docs/specs/qa-llm.md
 - Issue #4 (Security & Report 11-file role packs under `crates/qa-agents/roles/security/` and `report/`): aligned 1:1 with `qa-core` schemas, `verify_report`, and `SecurityStep` constraints
@@ -15,7 +16,7 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #7 (`qa-rules`) is next for SHADOW-465. Then #9, which needs #5 and #7. #11 also waits on #10 (prithivi-007-AI)
+- Issue #9 (`qa-runner`) is next for SHADOW-465 (`#7` merged). `#11` waits on `#10` (prithivi-007-AI, PR #27), and `#13` on `#9` and `#11`
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -35,6 +36,9 @@ Updated at the end of every session.
 
 ## Last session
 2026-12-25 (issue #10): implemented `crates/qa-agents` with compile-time and `--roles-dir` BOM/CRLF-normalized SHA-256 verification, Read-Before-Work gates (`RoleAck` -> `DocAck`/`ReportAck`), `qa-core::verify::verify_report` enforcement, deterministic fallback HTML, three Rig `=0.47.1` microservices (`functional`, `security`, `report`), Axum routers, and `AgentClient`/`AgentOrchestrator` with shared/split `rig_cassette` offline replay tests.
+
+## Earlier session
+2026-12-25 (issue #7): Showmik agreed the qa-core libraries row, so `qa-rules` reuses serde_yaml_ng. Merged #19 and #20 (Prithivi merged #20 at the same commit). Built the six rule packs, profiler, tiers and verdict engine; severities are set by tier, so `qa_core::verify::overall_status` decides warnings vs failures.
 
 ## Earlier session
 2026-12-25 (issue #5): Showmik chose tokio + hyper and reqwest + rustls. Built `qa-guard` from the issue, spec v2 and the TypeScript guard, and tightened two things: other hosts are checked for private addresses on localhost runs too, and the proxy always sends the checked Host header. Built and tested in CI on Windows.

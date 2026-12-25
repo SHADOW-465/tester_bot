@@ -1,0 +1,38 @@
+# Rule pack: api. Apps with a JSON API.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: API-01
+  pack: api
+  agent: security
+  check: no_wildcard_cors_with_credentials
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "No Access-Control-Allow-Origin: * together with credentials"
+
+- id: API-02
+  pack: api
+  agent: security
+  check: no_stack_traces
+  severity: medium
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Error responses show no stack traces"
+
+- id: API-03
+  pack: api
+  agent: security
+  check: endpoints_need_token
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Listed endpoints refuse a request without a token"
+
+- id: SHAPE-01
+  pack: api
+  agent: functional
+  check: documented_shape
+  severity: medium
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Listed endpoints return the documented shape"

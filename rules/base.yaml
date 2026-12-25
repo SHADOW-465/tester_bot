@@ -1,0 +1,110 @@
+# Rule pack: base. Every app gets this pack.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: HDR-01
+  pack: base
+  agent: security
+  check: header_csp
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Content-Security-Policy header on HTML pages. At L3 it must not allow 'unsafe-inline'"
+
+- id: HDR-02
+  pack: base
+  agent: security
+  check: header_hsts
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Strict-Transport-Security header on HTTPS pages"
+
+- id: HDR-03
+  pack: base
+  agent: security
+  check: header_nosniff
+  severity: medium
+  modes: [full, read]
+  min_tier: L1
+  evidence: "X-Content-Type-Options: nosniff"
+
+- id: HDR-04
+  pack: base
+  agent: security
+  check: header_frame_ancestors
+  severity: medium
+  modes: [full, read]
+  min_tier: L1
+  evidence: "CSP frame-ancestors, or X-Frame-Options, against clickjacking"
+
+- id: HDR-05
+  pack: base
+  agent: security
+  check: header_referrer_policy
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Referrer-Policy header"
+
+- id: HDR-06
+  pack: base
+  agent: security
+  check: header_permissions_policy
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Permissions-Policy header"
+
+- id: TLS-01
+  pack: base
+  agent: security
+  check: http_redirects_to_https
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "The http:// address redirects to https:// (live sites only)"
+
+- id: EXP-01
+  pack: base
+  agent: security
+  check: exposed_files
+  severity: critical
+  modes: [full, read]
+  min_tier: L1
+  evidence: "No exposed secrets or source files such as /.env or /.git/config"
+
+- id: MIX-01
+  pack: base
+  agent: security
+  check: mixed_content
+  severity: medium
+  modes: [full, read]
+  min_tier: L1
+  evidence: "An HTTPS page loads nothing over plain HTTP"
+
+- id: LNK-01
+  pack: base
+  agent: functional
+  check: broken_links
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Internal links do not return 404 or 5xx"
+
+- id: CON-01
+  pack: base
+  agent: functional
+  check: console_errors
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Pages load without JavaScript console errors"
+
+- id: A11Y-01
+  pack: base
+  agent: functional
+  check: labels_and_alt_text
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "Form fields have labels and images have alt text"

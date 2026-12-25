@@ -1,0 +1,38 @@
+# Rule pack: ugc. Apps where users post content.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: XSS-01
+  pack: ugc
+  agent: security
+  check: marker_is_escaped
+  severity: high
+  modes: [full]
+  min_tier: L1
+  evidence: "The harmless marker qa<b>mk</b>\"' shows as escaped text, never as HTML"
+
+- id: POST-01
+  pack: ugc
+  agent: functional
+  check: create_post
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The test user can create a post"
+
+- id: POST-02
+  pack: ugc
+  agent: functional
+  check: edit_post
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The test user can edit their post"
+
+- id: POST-03
+  pack: ugc
+  agent: functional
+  check: delete_post
+  severity: medium
+  modes: [full]
+  min_tier: L1
+  evidence: "The test user can delete their post"
