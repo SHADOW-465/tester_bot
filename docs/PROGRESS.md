@@ -5,6 +5,7 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Issue #10 (`crates/qa-agents`): compile-time + `--roles-dir` role-pack verification (`TEAM_SOUL.md` + 11 files per agent), two-stage Read-Before-Work gates (`RoleAck`, `DocAck`, `ReportAck` + `verify_report`), 1-retry + safe degradation (`DOC COVERAGE INCOMPLETE` / `REPORT FALLBACK USED`), three Rig `=0.47.1` agent microservices (`functional`, `security`, `report`), Axum endpoints, and unified `AgentClient`/`AgentOrchestrator`. Spec: docs/specs/qa-agents.md
 - Issue #5 (`qa-guard`): merged in PR #20. Spec: docs/specs/qa-guard.md
 - Issue #8 (`crates/qa-llm`): Rig `=0.47.1` Model Hub supporting shared and per-agent routing, CLI overrides, isolated `--env-file` loading, `--no-ai` bypass, `BudgetHook`, `FallbackHook`, `FallbackModelHandler`, `Redactor` (wrapping `rig::redact::text` + `gsk_` + exact secrets), and `rig::cassette::effect_log` offline replay. Spec: docs/specs/qa-llm.md
 - Issue #4 (Security & Report 11-file role packs under `crates/qa-agents/roles/security/` and `report/`): aligned 1:1 with `qa-core` schemas, `verify_report`, and `SecurityStep` constraints
@@ -33,6 +34,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #10): implemented `crates/qa-agents` with compile-time and `--roles-dir` BOM/CRLF-normalized SHA-256 verification, Read-Before-Work gates (`RoleAck` -> `DocAck`/`ReportAck`), `qa-core::verify::verify_report` enforcement, deterministic fallback HTML, three Rig `=0.47.1` microservices (`functional`, `security`, `report`), Axum routers, and `AgentClient`/`AgentOrchestrator` with shared/split `rig_cassette` offline replay tests.
+
+## Earlier session
 2026-12-25 (issue #5): Showmik chose tokio + hyper and reqwest + rustls. Built `qa-guard` from the issue, spec v2 and the TypeScript guard, and tightened two things: other hosts are checked for private addresses on localhost runs too, and the proxy always sends the checked Host header. Built and tested in CI on Windows.
 
 ## Earlier session

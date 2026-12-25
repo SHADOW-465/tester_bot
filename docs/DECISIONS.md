@@ -4,6 +4,7 @@ Status: **Proposed** = written in a spec or plan but not yet OK'd by Showmik. **
 
 | Date | Status | Decision | Options considered | Why | Reconsider when |
 | - | - | - | - | - | - |
+| 2026-12-25 | Proposed | `qa-agents` uses Axum 0.8 (`json`, `tokio`, `http1`), typed `FunctionalPlan`/`SecurityPlan` (`deny_unknown_fields`), and a self-contained deterministic fallback HTML renderer | hyper raw service; wait for `qa-runner` HTML fallback renderer | Matches the Axum (#11) stack while keeping `qa-agents` testable and self-contained before #9 and #11 merge | `qa-runner` (#9) or `qa-server` (#11) unifies the fallback HTML helper or HTTP envelope |
 | 2026-12-25 | Agreed 2026-12-25 | `qa-guard` proxy on tokio + hyper | std threads with httparse | One async style with Axum (#11); copes with a browser's many parallel connections | hyper 1 stops being maintained |
 | 2026-12-25 | Agreed 2026-12-25 | Ownership fetch with reqwest + rustls, system proxy turned off, pinned to the checked address | hyper client + tokio-rustls; ureq | `resolve_to_addrs` pins the address in one line; #8 will likely use reqwest too | rustls's default crypto (aws-lc-rs) won't build somewhere we ship |
 | 2026-12-25 | Agreed 2026-12-25 | Protect `main`: "CI Gate" must pass before a PR merges; admins may bypass it and push directly; no force pushes or deletion | No protection; protection for everyone including admins | Stops red PRs merging, while Showmik can still push docs fixes to main | A second admin joins, or a direct push breaks main |
