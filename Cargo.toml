@@ -10,7 +10,14 @@ rust-version = "1.97.1"
 publish = false
 
 [workspace.dependencies]
+bytes = "1.12"
+http-body-util = "0.1.5"
+hyper = { version = "1.13", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+qa-core = { path = "crates/qa-core" }
 regex = "1.13"
+# No system-proxy: a proxy set in Windows or the environment would route around the guard.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
 # This pins only the `rig` crate itself. Cargo.lock keeps rig-core and rig-http at 0.47.1 too.
 rig = { version = "=0.47.1", default-features = false }
 schemars = "1.2"
@@ -19,7 +26,9 @@ serde_json = "1"
 serde_yaml_ng = "0.10"
 sha2 = "0.11"
 thiserror = "2"
+tokio = { version = "1.55", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 toml = "1"
+url = "2.5"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
