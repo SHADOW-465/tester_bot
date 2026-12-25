@@ -2,7 +2,7 @@
 Updated at the end of every session.
 
 ## In progress
-- Issue #9 (`qa-runner`): three draft PRs, all green: #25 sidecar, steps, crawler and fixed checks (Claude); #26 OSV and gitleaks, #24 fallback report (helper agents, in parallel). Merge #25 first, then #24 and #26
+- Issue #9 (`qa-runner`): one draft PR, #25, CI green. It holds the sidecar, steps, crawler and fixed checks (Claude) and the OSV, gitleaks and fallback-report work (helper agents; their PRs #24 and #26 were closed into #25)
 - Issue #7 (`qa-rules`): built on branch issue-7-qa-rules, draft PR #23. Spec: docs/specs/qa-rules.md (four choices to confirm)
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 

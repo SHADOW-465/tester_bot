@@ -16,7 +16,7 @@ The app's owner, testing their own localhost, staging or live site. The first us
 | Per-agent model hub, hooks, redaction and cassette replay | specs/qa-llm.md | library built in Rust (crates/qa-llm). Ready for agents (#10) and CLI (#11) |
 | Profile and rule engine (app types, factors, tiers L1 to L3) | specs/qa-rules.md | library built in Rust (crates/qa-rules, rule packs in rules/). The tool uses it from #9 |
 | Checks without AI: crawler, headers, cookies, exposed files, TLS redirect, HTML report | specs/mvp-steps-1-3.md | built (src/checks.ts, src/report.ts). OSV and gitleaks not built |
-| Runner: steps and asserts, crawler, fixed checks, local checks, fallback report | specs/qa-runner.md, specs/qa-runner-local-checks.md, specs/qa-runner-fallback-report.md | built in Rust (crates/qa-runner) with a Node Playwright sidecar (services/playwright-runner/main.ts), in three PRs (#24, #25, #26). The CLI uses it from #11 |
+| Runner: steps and asserts, crawler, fixed checks, local checks, fallback report | specs/qa-runner.md, specs/qa-runner-local-checks.md, specs/qa-runner-fallback-report.md | built in Rust (crates/qa-runner) with a Node Playwright sidecar (services/playwright-runner/main.ts), in PR #25. The CLI uses it from #11 |
 | Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned. Role packs are written (crates/qa-agents/roles/), and the gate checks are in qa-core |
 | Windows release ZIP with qa setup, doctor and version | specs/windows-release.md (not written) | partly built: `qa version` works, and .github/workflows/cd.yml builds the ZIP and runs it against the fixture site from a read-only folder. No release yet. setup and doctor are planned |
 

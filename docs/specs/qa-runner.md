@@ -1,7 +1,7 @@
 # Spec: qa-runner, part 1: sidecar, steps, crawler and fixed checks (issue #9)
 Date: 2026-12-25   Status: draft
 
-Issue #9 is delivered as three PRs (Showmik's choice, docs/DECISIONS.md):
+Issue #9 is specified in three parts and delivered as one PR, #25 (docs/DECISIONS.md):
 - **This spec**: the Playwright sidecar, the protocol, test steps, saved login, crawler, fixed checks
 - docs/specs/qa-runner-local-checks.md: OSV and gitleaks
 - docs/specs/qa-runner-fallback-report.md: the fallback HTML report

@@ -6,7 +6,7 @@
   { "id": "qa-core", "name": "Rust workspace, shared types, qa.toml, qa-doc.md linter, answer checks", "spec": "docs/specs/qa-core.md", "state": "library built, not used by the tool yet" },
   { "id": "qa-guard", "name": "Rust guard: filter, ownership check, SSRF-safe proxy with address pinning", "spec": "docs/specs/qa-guard.md", "state": "library built, not used by the tool yet (#9)" },
   { "id": "qa-rules", "name": "Rule packs (rules/*.yaml), app profiler, L1-L3 tiers, verdict engine", "spec": "docs/specs/qa-rules.md", "state": "library built, not used by the tool yet (#9)" },
-  { "id": "qa-runner", "name": "Playwright sidecar, test steps, saved login, crawler, fixed checks, OSV and gitleaks, fallback report", "spec": "docs/specs/qa-runner.md", "state": "library built in three PRs, not used by the tool yet (#11)" },
+  { "id": "qa-runner", "name": "Playwright sidecar, test steps, saved login, crawler, fixed checks, OSV and gitleaks, fallback report", "spec": "docs/specs/qa-runner.md", "state": "library built (PR #25), not used by the tool yet (#11)" },
   { "id": "ci-cd", "name": "CI (TypeScript and Rust on Windows) and CD (Windows ZIP with a real smoke run)", "spec": "docs/specs/ci-cd.md", "state": "built, release step not run yet" },
   { "id": "qa-llm", "name": "Rig 0.47.1 per-agent model hub, BudgetHook/FallbackHook, redaction and cassette replay", "spec": "docs/specs/qa-llm.md", "state": "library built, offline tests passing" }
 ]
