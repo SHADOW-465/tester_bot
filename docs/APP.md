@@ -16,8 +16,8 @@ The app's owner, testing their own localhost, staging or live site. The first us
 | Profile and rule engine (app types, factors, tiers L1 to L3) | specs/rules.md (not written) | planned |
 | Checks without AI: crawler, headers, cookies, exposed files, TLS redirect, HTML report | specs/mvp-steps-1-3.md | built (src/checks.ts, src/report.ts). OSV and gitleaks not built |
 | Runner: steps and asserts | specs/runner.md (not written) | planned |
-| Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned |
-| Windows release ZIP with qa setup, doctor and version | specs/windows-release.md (not written) | planned |
+| Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned. Role packs are written (crates/qa-agents/roles/), and the gate checks are in qa-core |
+| Windows release ZIP with qa setup, doctor and version | specs/windows-release.md (not written) | partly built: `qa version` works, and .github/workflows/cd.yml builds the ZIP but has never been run. setup and doctor are planned |
 
 ## Main user flows (built today: only the first line of flow 1)
 0. Today: `npm run qa -- run --url http://localhost:3000` > ownership check (live sites only) > crawl through the guard > header, cookie, exposed-file and TLS checks > run.json + report.html. Try it: `npm run fixture` in one terminal, then `npm run qa -- run --url http://localhost:4000`
@@ -35,7 +35,7 @@ results -> run.json -> verdict (severity vs tier) -> AI explains -> report.html
 Full diagrams: docs/design/plan_v3.md sections 6 and 7.
 
 ## The Rust workspace (in progress)
-The product is moving to Rust, issue by issue. Today only `crates/qa-core` has code. `qa-llm` (#8), `qa-guard` (#5), `qa-rules` (#7), `qa-runner` (#9), `qa-agents` (#10) and `qa-server` (#11) are empty crates. The working tool is still the TypeScript one in `src/`.
+The product is moving to Rust, issue by issue. Today only `crates/qa-core` has code. `qa-llm` (#8), `qa-guard` (#5), `qa-rules` (#7), `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
 
 ## Where data lives
 - Project folder: qa.config.yaml, qa-doc.md, tests/cases/*.yaml
@@ -47,6 +47,7 @@ The product is moving to Rust, issue by issue. Today only `crates/qa-core` has c
 On the user's Windows 11 machine. Planned release: a GitHub Releases ZIP (plan_v3 section 10).
 
 ## Fragile or untested areas
+- The Rust code has only been compiled and tested on Linux, never on Windows, and CI doesn't check it
 - Ownership match on a real live site is untested (tests only reach the refusal paths; the proxy refuses loopback addresses)
 - Severity is fixed per rule (no tiers yet). Console and failed-request findings can duplicate each other
 - Not tested yet in the guard: HTTPS sites, private address blocking, WebRTC, downloads, listed outside services

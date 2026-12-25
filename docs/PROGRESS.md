@@ -2,27 +2,36 @@
 Updated at the end of every session.
 
 ## In progress
-- Issue #3 (Rust workspace and `qa-core`) is built on branch issue-3-qa-core. Spec: docs/specs/qa-core.md (status draft, with three choices to confirm)
-- Build steps 1 to 3 (guard, checks without AI, report) are built on branch mvp-steps-1-3 and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
+- Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
+
+## Done
+- Issue #3 (Rust workspace and `qa-core`): merged to main in PR #17 and closed. Spec: docs/specs/qa-core.md (three choices still to confirm)
+- `main` is now the default branch on GitHub (it was mvp-steps-1-3)
 
 ## Next up
 - Issue #5 (`qa-guard`) is next in the solve order for SHADOW-465
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
-2. Done: the MVP is on main
-3. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
+2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
 ## Known broken
-- Nothing known. 8 of 8 tests pass (npm test); HTTPS and ownership success path are not tested
+- Nothing known. 8 of 8 TypeScript tests pass (npm test); HTTPS and ownership success path are not tested
+- Gap: CI doesn't run the Rust checks, and the Rust code has never been compiled on Windows. Its 34 tests passed on Linux (Colab)
+- Gap: the .claude/ folder (settings, skills, agents) that CLAUDE.md and the playbook mention isn't in the repo
 
 ## Open questions for me
 - Issue #3 cites types and sections of plan_v3 that the copy in docs/design/ does not have. Is there a newer plan to commit?
-- Rust does not build on the dev laptop: the Visual Studio C++ build tools are missing. Install them, or keep using Colab?
+- Rust does not build on the dev laptop: the Visual Studio C++ build tools are missing. Install them, add a Windows Rust job to CI, or keep using Colab?
+- OK the Proposed rows in docs/DECISIONS.md? Two come from issue #3 (the `qa-core` libraries, model settings falling back to [model.default]) and one from the MVP (no build step)
+- The agreed decision is one Groq model, but issue #8 asks for several AI providers and `qa-core` already accepts them in qa.toml. Which one holds?
 - Is this for sale? Spec v2 says to find one interested customer before going past build step 3
-- Who else changes the code, and which connected tools should Claude use?
+- Which connected tools should Claude use?
 - Taste: one report or tool whose look and feel the report should copy
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (after the merge): merged PR #17, made main the default branch, closed issue #3 and brought the playbook and docs up to date.
+
+## Earlier session
 2026-12-25 (issue #3): decided on Rust as the GitHub issues say. Built the workspace and `qa-core` from the issue and the role packs. Compiled and tested in a Google Colab notebook (Linux) because the laptop has no linker, so nothing has been run on Windows yet.
 
 ## Earlier session

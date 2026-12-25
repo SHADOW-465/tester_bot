@@ -1,5 +1,5 @@
 # Spec: Cargo workspace and qa-core (issue #3)
-Date: 2026-12-25   Status: draft (built; waiting for Showmik's OK)
+Date: 2026-12-25   Status: built (merged in PR #17; the choices below still need Showmik's OK)
 
 ## My rough points (written before the interview)
 Taken from issue #3. No interview was held; the choices made without one are listed under "Choices to confirm".

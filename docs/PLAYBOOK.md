@@ -8,35 +8,42 @@ Last reviewed: 2026-12-25
 - Out of scope: running cloned repos, nuclei, exploiting bugs, scanning sites you don't own. Not a penetration test, and not the full OWASP Top 10
 
 ## 2. Facts Claude can't see in the code
-- Stack and where it runs: TypeScript on Node 26 LTS, Playwright Chromium and one Groq model. It runs locally on Windows 11. See docs/DECISIONS.md
-- How changes reach users (deploy): planned as a GitHub Release ZIP for win-x64 (plan_v3 section 10). Nothing is released yet
-- Who else changes the code: [ask]
+- Stack and where it runs: the working tool is TypeScript run directly by Node (24 on the dev laptop and in CI, 26 LTS planned for release) with Playwright Chromium. It is moving to Rust one GitHub issue at a time (7 crates in crates/, edition 2024), keeping a Node Playwright sidecar for the browser. No AI is wired in yet. It runs locally on Windows 11. See docs/DECISIONS.md
+- Branches: `main` is the default branch, so "Closes #N" in a PR closes the issue when it merges
+- How changes reach users (deploy): planned as a GitHub Release ZIP for win-x64 (plan_v3 section 10). Nothing is released yet. Pushing a `v*` tag runs .github/workflows/cd.yml, which builds the ZIP and a draft release; it has never been run
+- Who else changes the code: two GitHub accounts, going by issue assignment. SHADOW-465 has #3, 5, 7, 9, 11 and 13 (Rust core); prithivi-007-AI has #2, 4, 6, 8, 10 and 12 (role docs, AI, evaluation)
 - Secrets and env vars (names only): GROQ_API_KEY, TEST_USER_EMAIL, TEST_USER_PASS, plus any test account names listed in qa-doc.md
 - Knowledge base: docs/ (APP.md, specs/, FEATURES.json, DECISIONS.md, CHANGELOG.md, PROGRESS.md) and docs/design/ (spec_v2.md, plan_v3.md)
 
 ## 3. Decisions (full list in docs/DECISIONS.md)
-Plan v3, which includes spec v2, was approved on 2026-12-25, so all current rows are Agreed. The key ones: TypeScript and Node; Playwright Chromium, not Camofox; one Groq model; "AI plans, code decides"; full and read-only modes with an ownership code; two planner agents with a DocAck gate; strictness tiers L1 to L3; a ZIP with the signed node.exe for Windows.
+Plan v3, which includes spec v2, was approved on 2026-12-25, so every row from the plan is Agreed. Rows added since then can still be Proposed: check the Status column before building on one. The key ones: a Rust core with a Node Playwright sidecar (replaces "TypeScript on Node"); Playwright Chromium, not Camofox; one Groq model; "AI plans, code decides"; full and read-only modes with an ownership code; two planner agents with a DocAck gate; strictness tiers L1 to L3; a ZIP with the signed node.exe for Windows.
 
 ## 4. Commands (Claude's check)
 - Install: npm install
 - Run locally: npm run qa -- run --url <url>
 - Test all / one file: npm test / node --test tests/qa.test.ts
 - Lint / typecheck: npm run typecheck
-- Build: none yet (Node runs the .ts files)
+- Build: none for the TypeScript tool (Node runs the .ts files)
+- Rust format: cargo fmt --all --check
+- Rust lint: cargo clippy --workspace --all-targets --locked -- -D warnings
+- Rust tests: cargo test -p qa-core --locked
+- Rust lint and tests need a linker. On Windows that is the Visual Studio C++ build tools, which the dev laptop doesn't have, so they were run in Google Colab (Linux)
+- CI (.github/workflows/ci.yml) runs only the TypeScript checks. Run the Rust commands yourself before merging
 
 ## 5. Toolbox
 - Files and components to copy: scope-guard-test.mjs (the guard prototype; location to confirm)
 - Patterns not to copy: an AI driving the browser live; the AI setting pass or fail; any network path that skips the guard
-- Libraries allowed: playwright-core, @axe-core/playwright, zod, yaml, gray-matter, remark-parse, ipaddr.js. Everything else is Node's standard library
+- Libraries allowed (TypeScript): playwright-core, @axe-core/playwright, zod, yaml, gray-matter, remark-parse, ipaddr.js. Everything else is Node's standard library
+- Libraries in use (Rust): rig (pinned to 0.47.1), serde, serde_json, serde_yaml_ng, toml, sha2, regex, schemars, thiserror. The `qa-core` choices are still Proposed in docs/DECISIONS.md
 - Libraries banned: Camofox and other bot-evasion browsers, UPX and other EXE packers, extra AI providers (for now)
-- Skills: /start-session, /new-feature, /options, /explain-app
-- Agents: tester (tests from the spec), reviewer (spec, taste and docs check)
+- Skills: /start-session, /new-feature, /options, /explain-app (planned; no .claude/ folder is in the repo yet)
+- Agents: tester (tests from the spec), reviewer (spec, taste and docs check) (planned, same reason)
 - Connected tools (CLI or MCP): [ask]
 
 ## 6. Rules
 ### Guidelines (in CLAUDE.md, Claude may judge)
-- Follow the build order in plan_v3 section 9. Don't start AI work before step 3 shows the report is useful
-### Hard rules (enforced in .claude/settings.json)
+- For the Rust rewrite, follow the "Solve Order" at the top of each GitHub issue. For everything else, follow the build order in plan_v3 section 9. Don't start AI work before step 3 shows the report is useful
+### Hard rules (meant for .claude/settings.json; that file isn't in the repo, so nothing enforces them yet)
 - Never read .env files
 - Ask before git push
 
@@ -54,7 +61,7 @@ Claude reads these before building; the reviewer checks every change against the
 - [ ] My 3 to 5 rough points written before the spec interview
 - [ ] Spec in docs/specs/ with numbered acceptance criteria
 - [ ] Tests written from those criteria by the tester before the build, and passing (output pasted)
-- [ ] Lint and typecheck clean
+- [ ] Lint and typecheck clean (for Rust: fmt, clippy and tests, run by hand because CI doesn't cover them)
 - [ ] App clicked through against the spec, with a screenshot of each changed screen
 - [ ] Reviewer found no gaps against the spec, the taste rules or the docs
 - [ ] Docs match the code: APP.md, the spec, FEATURES.json, CHANGELOG.md and PROGRESS.md updated in the same PR
@@ -63,6 +70,7 @@ Claude reads these before building; the reviewer checks every change against the
 - [ ] Draft PR with Before and After
 - [ ] Preview deploy checked
 - [ ] ISSUES.md updated if anything went wrong
+- [ ] After the merge: CI on `main` passed and the GitHub issue is closed
 
 ## 9. Issue log
 See docs/ISSUES.md
@@ -80,3 +88,4 @@ See docs/ISSUES.md
 | - | - | - |
 | 2026-12-25 | Adopted the project-starter playbook. Filled it in from spec v2, plan v3 and the Windows review | To keep context and decisions in the repo instead of in chat |
 | 2026-12-25 | Plan v3 approved; all decisions changed to Agreed | Approval given in chat |
+| 2026-12-25 | Updated for the Rust rewrite: stack, commands, libraries, who works on what, `main` as default branch. Marked the .claude/ rules, skills and agents as not in the repo | Issue #3 merged, and the playbook still described a TypeScript-only project |
