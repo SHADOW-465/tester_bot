@@ -5,6 +5,7 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Issue #8 (`crates/qa-llm`): Rig `=0.47.1` Model Hub supporting shared and per-agent routing, CLI overrides, isolated `--env-file` loading, `--no-ai` bypass, `BudgetHook`, `FallbackHook`, `FallbackModelHandler`, `Redactor` (wrapping `rig::redact::text` + `gsk_` + exact secrets), and `rig::cassette::effect_log` offline replay. Spec: docs/specs/qa-llm.md
 - Issue #4 (Security & Report 11-file role packs under `crates/qa-agents/roles/security/` and `report/`): aligned 1:1 with `qa-core` schemas, `verify_report`, and `SecurityStep` constraints
 - Issue #3 (Rust workspace and `qa-core`): merged to main in PR #17 and closed. Spec: docs/specs/qa-core.md (three choices still to confirm)
 - Issue #2 (Shared role docs `TEAM_SOUL.md`, `README.md` & Functional 11-file role pack): merged to main in PR #14 and closed
@@ -32,6 +33,9 @@ Updated at the end of every session.
 
 ## Last session
 2026-12-25 (CI/CD): checked both pipelines (CD had never run; its first manual run passed), then fixed the gaps in PR #19 and turned on branch protection for main.
+
+## Earlier session
+2026-12-25 (issue #8): implemented `crates/qa-llm` on branch `issue-8-qa-llm` against `rig = "=0.47.1"` (`agent`, `cassette`, `reqwest`, `rustls`), drafted `docs/specs/qa-llm.md`, updated docs, and verified `cargo fmt`, `cargo clippy`, and `cargo test` offline.
 
 ## Earlier session
 2026-12-25 (issue #4): audited and aligned all 22 Security & Report role-pack files against `qa-core` (`types.rs`, `verify.rs`, `doc.rs`), verified all 35 role-pack files (LF/BOM/secrets/JSON), and ran `cargo fmt`, `cargo clippy`, and `cargo test --workspace` on Windows.

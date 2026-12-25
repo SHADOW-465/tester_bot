@@ -1,0 +1,45 @@
+# Website QA & Safety Checker — Configuration Example (`qa.toml`)
+#
+# Copy this file to `qa.toml` in your project root.
+# Unknown fields fail parsing (`#[serde(deny_unknown_fields)]`).
+# API keys NEVER go in this file — set them via environment variables or `--env-file .env`.
+# Leave `qa.toml` completely empty if you only run deterministic checks (`--no-ai`).
+
+# ---------------------------------------------------------------------------
+# Option A (Default): Single Shared LLM Across All 3 Agents
+# ---------------------------------------------------------------------------
+# Functional, Security, and Report agents all inherit `[model.default]`.
+# Supported providers: "ollama", "groq", "openai", "anthropic", "bedrock".
+#
+[model.default]
+provider = "groq"
+model = "llama-3.3-70b-versatile"
+fallback_model = "llama-3.1-8b-instant"
+temperature = 0.2
+max_tokens = 4096
+
+# ---------------------------------------------------------------------------
+# Option B (Optional): Per-Agent LLM Overrides (Multi-LLM Routing)
+# ---------------------------------------------------------------------------
+# Missing fields inherit from `[model.default]` ONLY when `provider` matches
+# `[model.default].provider`. If you switch an agent to a different provider,
+# you MUST also set `model` for that provider (and its own `fallback_model` if desired).
+# CLI overrides `--functional-model`, `--security-model`, `--report-model`
+# take precedence over this file.
+#
+# [model.functional]
+# provider = "groq"
+# model = "llama-3.3-70b-versatile"
+# temperature = 0.1
+#
+# [model.security]
+# provider = "anthropic"
+# model = "claude-sonnet-4-20250514"
+# temperature = 0.1
+# max_tokens = 4096
+#
+# [model.report]
+# provider = "ollama"
+# model = "qwen2.5:14b"
+# temperature = 0.2
+# max_tokens = 8192
