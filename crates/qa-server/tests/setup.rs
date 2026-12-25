@@ -156,16 +156,19 @@ async fn setup(options: &SetupOptions) -> (Result<(), SetupError>, String) {
     (result, String::from_utf8_lossy(&out).into_owned())
 }
 
-fn leftovers(dir: &Path) -> Vec<String> {
-    std::fs::read_dir(dir)
+/// No `*.part` file may stay behind.
+fn assert_no_leftovers(dir: &Path) {
+    let parts: Vec<String> = std::fs::read_dir(dir)
         .map(|entries| {
             entries
                 .flatten()
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|name| name.ends_with(".part"))
+                .map(|e| e.path())
+                .filter(|path| path.extension().is_some_and(|ext| ext == "part"))
+                .map(|path| path.display().to_string())
                 .collect()
         })
-        .unwrap_or_default()
+        .unwrap_or_default();
+    assert_eq!(parts, Vec::<String>::new(), "partial files left behind");
 }
 
 #[tokio::test]
@@ -195,7 +198,7 @@ async fn c4_3_installs_chromium_and_gitleaks() {
         !opts.cache_dir.join("LICENSE").exists(),
         "only gitleaks.exe is unzipped"
     );
-    assert!(leftovers(&opts.cache_dir).is_empty());
+    assert_no_leftovers(&opts.cache_dir);
 }
 
 #[tokio::test]
@@ -246,7 +249,7 @@ async fn c4_3_hash_mismatch_names_both_hashes_and_installs_nothing() {
         "actual hash missing: {error}"
     );
     assert!(!opts.cache_dir.join("gitleaks.exe").exists());
-    assert!(leftovers(&opts.cache_dir).is_empty());
+    assert_no_leftovers(&opts.cache_dir);
 }
 
 #[tokio::test]
@@ -266,7 +269,7 @@ async fn c4_3_hash_mismatch_leaves_an_existing_file_untouched() {
         std::fs::read(opts.cache_dir.join("gitleaks.exe")).unwrap(),
         b"older copy"
     );
-    assert!(leftovers(&opts.cache_dir).is_empty());
+    assert_no_leftovers(&opts.cache_dir);
 }
 
 #[tokio::test]
@@ -277,7 +280,7 @@ async fn c4_3_a_failed_download_leaves_no_partial_file() {
         let opts = options(&tmp.0, &server.url);
         let (result, _) = setup(&opts).await;
         assert!(matches!(result, Err(SetupError::Download(_))), "{result:?}");
-        assert!(leftovers(&opts.cache_dir).is_empty());
+        assert_no_leftovers(&opts.cache_dir);
         assert!(!opts.cache_dir.join("gitleaks.exe").exists());
     }
 }
@@ -298,7 +301,7 @@ async fn c4_3_rejects_a_zip_slip_entry_even_next_to_a_good_one() {
         "nothing escapes the cache folder"
     );
     assert!(!opts.cache_dir.join("gitleaks.exe").exists());
-    assert!(leftovers(&opts.cache_dir).is_empty());
+    assert_no_leftovers(&opts.cache_dir);
 }
 
 #[tokio::test]
@@ -322,7 +325,7 @@ async fn c4_3_rejects_an_oversized_entry() {
     assert!(matches!(error, SetupError::BadZip(_)), "{error}");
     assert!(error.to_string().contains("100 MiB"), "{error}");
     assert!(!opts.cache_dir.join("gitleaks.exe").exists());
-    assert!(leftovers(&opts.cache_dir).is_empty());
+    assert_no_leftovers(&opts.cache_dir);
 }
 
 #[tokio::test]
