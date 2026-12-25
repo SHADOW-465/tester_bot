@@ -8,34 +8,35 @@ Unlike the Functional and Security agents, `qa-agent-report` does **NOT** emit b
 
 | Input Source | Exact Fields Consumed | Mutability |
 | :--- | :--- | :--- |
-| **`run.json`** | `run_id`, `url` / `base_url`, `mode`, `state`, `note`, `started_at`, `profile` (`app_types`, `factors`, `score`, `tier`), `pages`, `verdicts[]` (`case_id`, `status`, `rule_id`, `severity`, `evidence`), `blocked_hosts[]`, `local_checks`, `doc_coverage_incomplete`, `custom_roles`, `custom_rules`, `role_pack_hashes`, `rule_pack_hashes`, `model_usage` | **Strictly Read-Only.** Never fabricate or mutate fields. |
-| **`qa-doc.md`** | `doc_hash`, front matter (`app`, `version`, `base_url`, `mode`, `allowed_hosts`), `sections` (`S1..Sn`), `reqs` (`FR-*`, `SR-*`, `DR-*` + priorities), Section 7 out-of-scope & known bugs | **Strictly Read-Only.** Untrusted free-text escaped in HTML. |
+| **`run.json` (`RunRecord`)** | `run_id`, `doc_hash`, `state`, `profile` (`app_types`, `factors`, `score`, `tier`), `verdicts[]` (`case_id`, `status`, `rule_id`, `severity`, `evidence`), `blocked_hosts[]` (`host`, `url`, `method`, `layer`, `reason`), `pages_crawled`, `doc_coverage_incomplete`, `custom_roles`, `custom_rules`, plus optional run details (`base_url`, `mode`, `note`, `started_at`, `local_checks`, `manifests`, `model_usage`) | **Strictly Read-Only.** Never fabricate or mutate fields. |
+| **`qa-doc.md` (`DocModel`)** | `hash`, `front` (`app`, `version`, `base_url`, `mode`, `allowed_hosts`), `sections` (`S1..S7`), `reqs` (`FR-*`, `SR-*`, `DR-*` + priorities), Section 7 out-of-scope & known bugs | **Strictly Read-Only.** Untrusted free-text escaped in HTML. |
 | **Role Manifest** | `role_pack_hash`, `TEAM_SOUL.md`, all 11 files in `crates/qa-agents/roles/report/` | **Strictly Read-Only.** |
 
 ---
 
 ## 2. Authorized Output Slots (`ReportOutput`)
 
-You emit ONLY one typed `ReportOutput` JSON object containing:
-1. `ack` (`ReportAck`): Gate verification fields proving `role_pack_hash`, `run_id`, `doc_hash`, exact `verdict_count`, exact `cited_case_ids`, and `self_eval_passed`.
-2. `summary` (`ReportSummary`): Overall verdict status relative to tier threshold, counts by severity & status, active warning banners, and concise executive narrative.
-3. `coverage_matrix` (`CoverageRow[]`): Complete requirement-to-verdict mapping for `FR-*`, `SR-*`, and `DR-*`.
-4. `findings` (`ReportFinding[]`): Verbatim `case_id`, `status`, `severity`, `rule_id`, `evidence`, plain-language `title` & `explanation`, and **one** `fix`.
-5. `blocked_hosts` (`BlockedHostEntry[]` + explanatory diagnostic note).
-6. `not_checked` (`string[]` + verbatim mandatory non-pentest disclaimer).
-7. `html_body` (`string`): Complete, valid `<!doctype html>` static `report.html` implementing every section in [skill.md](skill.md).
+You emit ONLY one typed `ReportOutput` JSON object (`#[serde(deny_unknown_fields)]`) containing:
+1. `role_ack` (`RoleAck`): Stage A verification proving `agent: "report"`, `role_pack_hash`, all 12 `files_read`, and `ready: true`.
+2. `ack` (`ReportAck`): Stage B verification proving `role_pack_hash`, `run_id`, `doc_hash`, exact `verdict_count`, exact `cited_case_ids` (once each), and `self_eval_passed: true`.
+3. `summary` (`ReportSummary`): Overall verdict status relative to tier threshold, `counts`, `severity_counts` (excluding `pass`/`skipped`), active `banners`, `pages_crawled`, `blocked_requests`, and `headline`.
+4. `coverage_matrix` (`CoverageRow[]`): Complete requirement-to-verdict mapping for `FR-*`, `SR-*`, and `DR-*`.
+5. `findings` (`ReportFinding[]`): All `fail`, `needs_review`, and `known` verdicts once each (optional `blocked`, never `pass`/`skipped`) with verbatim `case_id`, `status`, `severity`, `rule_id`, `evidence`, plain-language `title` & `explanation`, and **one** `fix`.
+6. `blocked_hosts` (`BlockedHost[]`): `{ host, method, layer, count, reason, guidance }` summing accurately per host.
+7. `not_checked` (`string[]`): Explicit gaps & out-of-scope checks.
+8. `html_body` (`string`): Complete, valid `<!doctype html>` static `report.html` implementing every section in [skill.md](skill.md).
 
 ---
 
-## 3. Strict `html_body` Technical Constraints
+## 3. Strict `html_body` Technical Constraints (`verify_report::html_is_static`)
 
 | Allowed in `report.html` | Forbidden in `report.html` (Causes Rejection) |
 | :--- | :--- |
-| `<!doctype html><html lang="en">` with `<meta charset="utf-8">` | Any `<script>` tag or inline `onclick=`/`onerror=`/`javascript:` handler |
-| Single inline `<style>...</style>` block in `<head>` | Any external stylesheet (`<link rel="stylesheet" href="http...">`) |
-| Semantic HTML5 (`header`, `main`, `section`, `table`, `details`, `code`, `pre`) | Any external `<img>`, `<iframe>`, `@import url(...)`, or webfont CDN |
-| Inline SVG icons (optional, pure static) with no `<script>` | Unescaped `<`, `>`, `&`, `"`, `'` from page URLs, DOM evidence, or `qa-doc.md` |
-| Relative/forward-slash local references if any | Unmasked secrets, API keys, passwords, JWTs, or `.env` bodies |
+| `<!doctype html><html lang="en">` with `<meta charset="utf-8">` | Any banned tag: `<script>`, `<iframe>`, `<frame>`, `<object>`, `<embed>`, `<applet>`, `<base>`, `<link>`, `<form>`, or `<meta ... refresh>` |
+| Single inline `<style>...</style>` block in `<head>` (no `@import`, no `http(s):`, `url(...)` only `#...` or `data:image/`) | Any inline `on*=` handler (`onclick=`, `onerror=`, `onload=`), or `javascript:` URLs |
+| Semantic HTML5 (`header`, `main`, `section`, `table`, `details`, `code`, `pre`) and `<a href="#...">` / `<a href="https://...">` | Any external `src`/`srcset`/`poster`/`data` asset (`<img>` allowed ONLY with `data:image/` or `#`) |
+| Pure static inline SVG without banned tags or handlers | Any unescaped raw `<` outside valid HTML tags |
+| Relative/forward-slash local text references | Unmasked secrets, API keys, passwords, JWTs, or `.env` bodies |
 
 ---
 
