@@ -21,7 +21,7 @@ In order: read the config and doc, check ownership, load rules and role packs, s
 2.1 `run_pipeline(options, cancel)` returns the final state: `completed`, `incomplete`, `rejected` or `failed`, and always leaves `run.json` and `report.html` behind
 2.2 A live site without a code, or with the wrong code, ends `rejected` before any request to it, and the report says why
 2.3 `--no-ai` runs end to end: built-in plans, no model calls, no API key needed, and the fallback report. The report states that no AI was used
-2.4 One shared model for all three agents, and separate `--functional-model`, `--security-model`, `--report-model` choices, both work. Both are covered offline with recorded model answers (cassettes), with zero network calls
+2.4 One shared model for all three agents, and separate `--functional-model`, `--security-model`, `--report-model` choices, both work. Offline, the model hub is built for both setups (`qa-llm`'s tests) and the pipeline runs with canned agent answers, so there are zero network calls. A run against a real model is not part of the tests
 2.5 If the report agent fails its checks twice, the fallback report is used and `REPORT FALLBACK USED` shows. If planning fails twice, the built-in plan is used and `DOC COVERAGE INCOMPLETE` shows
 2.6 `--rules-dir` and `--roles-dir` set `CUSTOM RULES` and `CUSTOM ROLES` when they change anything
 2.7 Budgets: pages, requests and total seconds. Hitting one ends the run `incomplete` with the reason, and the report still gets written
@@ -37,7 +37,7 @@ In order: read the config and doc, check ownership, load rules and role packs, s
 4.2 `qa lint-doc <file>` prints every problem with its line number (from `qa_core::doc::parse`), the document hash on success, and exits 0 or 2
 4.3 `qa setup` downloads Playwright's Chromium and gitleaks into `%LOCALAPPDATA%\ms-playwright` and `%LOCALAPPDATA%\qa\`, checks gitleaks against its pinned SHA-256 (`qa_runner::local::GITLEAKS_SHA256`) before using it, skips what is already there, and never leaves a half-downloaded file
 4.4 `qa doctor` checks the operating system, that the output and cache folders are writable, that Chromium is present, that each agent's model can be reached and its key is set (without ever printing the key), and that the guard's proxy can listen on `127.0.0.1`. Each line says OK, WARN or FAIL, and it exits 2 if anything FAILs
-4.5 `qa run` accepts `--url`, `--doc`, `--out`, `--env-file`, `--no-ai`, `--rules-dir`, `--roles-dir`, `--functional-model`, `--security-model`, `--report-model`, `--browser-path`, `--browser-channel`, `--code`, `--mode`, `--allow`, `--max-pages`, `--max-requests` and `--max-seconds`
+4.5 `qa run` accepts `--url`, `--doc`, `--out`, `--config`, `--env-file`, `--no-ai`, `--rules-dir`, `--roles-dir`, `--functional-model`, `--security-model`, `--report-model`, `--browser-path`, `--browser-channel`, `--code`, `--mode`, `--allow`, `--max-pages`, `--max-requests` and `--max-seconds`
 4.6 A missing or wrong option gives a clear message and exit code 2, never a crash
 
 ### 5. The web API (`serve.rs`, `qa serve`)
@@ -50,6 +50,12 @@ In order: read the config and doc, check ownership, load rules and role packs, s
 
 ### 6. Checks
 6.1 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and `npm run typecheck` pass (CI runs them on Windows)
+
+## Notes
+- `--max-seconds` bounds the whole run; the crawl gets a quarter of it
+- A run is `running` as soon as its folder exists, so `GET /v1/runs/{id}` works right after `POST /v1/runs`
+- The old TypeScript CLI also had `qa code` (print a new ownership code). It is not in this issue's command list, so it is not built: any random text can be the code
+- The dependency check in `qa serve` is off: requests carry no project folder
 
 ## Out of scope
 - Docker, systemd and the release ZIP (#13)
