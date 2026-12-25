@@ -5,15 +5,16 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Issue #5 (`qa-guard`): merged in PR #20. Spec: docs/specs/qa-guard.md
 - Issue #8 (`crates/qa-llm`): Rig `=0.47.1` Model Hub supporting shared and per-agent routing, CLI overrides, isolated `--env-file` loading, `--no-ai` bypass, `BudgetHook`, `FallbackHook`, `FallbackModelHandler`, `Redactor` (wrapping `rig::redact::text` + `gsk_` + exact secrets), and `rig::cassette::effect_log` offline replay. Spec: docs/specs/qa-llm.md
 - Issue #4 (Security & Report 11-file role packs under `crates/qa-agents/roles/security/` and `report/`): aligned 1:1 with `qa-core` schemas, `verify_report`, and `SecurityStep` constraints
 - Issue #3 (Rust workspace and `qa-core`): merged to main in PR #17 and closed. Spec: docs/specs/qa-core.md (three choices still to confirm)
 - Issue #2 (Shared role docs `TEAM_SOUL.md`, `README.md` & Functional 11-file role pack): merged to main in PR #14 and closed
 - `main` is now the default branch on GitHub (it was mvp-steps-1-3)
-- CI/CD fixes (PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
+- CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #5 (`qa-guard`) is next in the solve order for SHADOW-465
+- Issue #7 (`qa-rules`) is next for SHADOW-465. Then #9, which needs #5 and #7. #11 also waits on #10 (prithivi-007-AI)
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -24,7 +25,7 @@ Updated at the end of every session.
 ## Open questions for me
 - Issue #3 cites types and sections of plan_v3 that the copy in docs/design/ does not have. Is there a newer plan to commit?
 - Rust does not build on the dev laptop: the Visual Studio C++ build tools are missing. CI now builds it on Windows; install the tools too, for faster local checks?
-- OK the Proposed rows in docs/DECISIONS.md? Two come from issue #3 (the `qa-core` libraries, model settings falling back to [model.default]) and one from the MVP (no build step)
+- OK the Proposed rows in docs/DECISIONS.md? One comes from issue #3 (model settings falling back to [model.default]), one from the MVP (no build step) and one from the CI work (Rust CI on Windows with unpinned stable)
 - The agreed decision is one Groq model, but issue #8 asks for several AI providers and `qa-core` already accepts them in qa.toml. Which one holds?
 - Is this for sale? Spec v2 says to find one interested customer before going past build step 3
 - Which connected tools should Claude use?
@@ -32,10 +33,13 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
-2026-12-25 (CI/CD): checked both pipelines (CD had never run; its first manual run passed), then fixed the gaps in PR #19 and turned on branch protection for main.
+2026-12-25 (issue #5): Showmik chose tokio + hyper and reqwest + rustls. Built `qa-guard` from the issue, spec v2 and the TypeScript guard, and tightened two things: other hosts are checked for private addresses on localhost runs too, and the proxy always sends the checked Host header. Built and tested in CI on Windows.
 
 ## Earlier session
 2026-12-25 (issue #8): implemented `crates/qa-llm` on branch `issue-8-qa-llm` against `rig = "=0.47.1"` (`agent`, `cassette`, `reqwest`, `rustls`), drafted `docs/specs/qa-llm.md`, updated docs, and verified `cargo fmt`, `cargo clippy`, and `cargo test` offline.
+
+## Earlier session
+2026-12-25 (CI/CD): checked both pipelines (CD had never run; its first manual run passed), then fixed the gaps in PR #19 and turned on branch protection for main.
 
 ## Earlier session
 2026-12-25 (issue #4): audited and aligned all 22 Security & Report role-pack files against `qa-core` (`types.rs`, `verify.rs`, `doc.rs`), verified all 35 role-pack files (LF/BOM/secrets/JSON), and ran `cargo fmt`, `cargo clippy`, and `cargo test --workspace` on Windows.

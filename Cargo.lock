@@ -2538,6 +2538,7 @@ dependencies = [
  "http",
  "http-body",
  "httparse",
+ "httpdate",
  "itoa",
  "pin-project-lite",
  "smallvec",
@@ -4734,6 +4735,17 @@ dependencies = [
 [[package]]
 name = "qa-guard"
 version = "0.1.0"
+dependencies = [
+ "bytes",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "qa-core",
+ "reqwest 0.13.5",
+ "thiserror",
+ "tokio",
+ "url",
+]
 
 [[package]]
 name = "qa-llm"
