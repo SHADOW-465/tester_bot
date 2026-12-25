@@ -16,7 +16,7 @@ The app's owner, testing their own localhost, staging or live site. The first us
 | Per-agent model hub, hooks, redaction and cassette replay | specs/qa-llm.md | library built in Rust (crates/qa-llm). Ready for agents (#10) and CLI (#11) |
 | Profile and rule engine (app types, factors, tiers L1 to L3) | specs/qa-rules.md | library built in Rust (crates/qa-rules, rule packs in rules/). The tool uses it from #9 |
 | Checks without AI: crawler, headers, cookies, exposed files, TLS redirect, HTML report | specs/mvp-steps-1-3.md | built (src/checks.ts, src/report.ts). OSV and gitleaks not built |
-| Runner: steps and asserts | specs/runner.md (not written) | planned |
+| Runner: steps and asserts, crawler, fixed checks, local checks, fallback report | specs/qa-runner.md, specs/qa-runner-local-checks.md, specs/qa-runner-fallback-report.md | built in Rust (crates/qa-runner) with a Node Playwright sidecar (services/playwright-runner/main.ts), in three PRs (#24, #25, #26). The CLI uses it from #11 |
 | Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned. Role packs are written (crates/qa-agents/roles/), and the gate checks are in qa-core |
 | Windows release ZIP with qa setup, doctor and version | specs/windows-release.md (not written) | partly built: `qa version` works, and .github/workflows/cd.yml builds the ZIP and runs it against the fixture site from a read-only folder. No release yet. setup and doctor are planned |
 
@@ -36,7 +36,7 @@ results -> run.json -> verdict (severity vs tier) -> AI explains -> report.html
 Full diagrams: docs/design/plan_v3.md sections 6 and 7.
 
 ## The Rust workspace (in progress)
-The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `crates/qa-guard` (#5), `crates/qa-rules` (#7) and `crates/qa-llm` (#8) have code. `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
+The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `crates/qa-guard` (#5), `crates/qa-rules` (#7), `crates/qa-llm` (#8) and `crates/qa-runner` (#9, with the Node sidecar in `services/playwright-runner/`) have code. `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
 
 ## Where data lives
 - Project folder: qa.config.yaml, qa-doc.md, tests/cases/*.yaml

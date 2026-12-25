@@ -51,6 +51,10 @@ Rust starts `node services/playwright-runner/main.ts`. Each message is one JSON 
 6.1 `cargo test -p qa-runner` runs integration tests against a local fixture site with real Chromium: login and saved state (2.1), a refused outside host with zero hits on it (1.2), and fixed checks on known flaws (4.1). CI installs Node and Chromium for the Rust job
 6.2 `cargo fmt`, `cargo clippy -D warnings` and `npm run typecheck` (which covers the sidecar) pass
 
+## Notes
+- On Linux and macOS, killing the process tree is left to Playwright and the sidecar's own exit; Windows, the shipped platform, uses `taskkill /T /F`
+- `state_cookies` was added so `CK-01` also sees the logged-in cookies (names and flags only)
+
 ## Out of scope
 - Writing `run.json` and the CLI (#11), and the AI agents (#10)
 - `qa setup` downloading Chromium (#13). Tests use the Chromium that Playwright installs
