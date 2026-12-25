@@ -238,7 +238,7 @@ async fn exposed_files(sidecar: &Sidecar, start: &Url) -> Finding {
         }
         match signature {
             Some(signature) if looks_like(signature, &response.body) => {
-                exposed.push(format!("{path} is readable"))
+                exposed.push(format!("{path} is readable"));
             }
             Some(_) => {}
             None => possible.push(format!("{path} returned 200 ({content_type})")),
