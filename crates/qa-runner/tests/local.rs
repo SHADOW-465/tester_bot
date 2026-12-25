@@ -327,7 +327,7 @@ async fn c1_3_every_osv_request_goes_through_the_guard_proxy() {
     let (guard, proxy) = guard_proxy(&base).await;
     let findings = check_dependencies(&dir, &base, proxy.addr()).await;
     assert_eq!(osv.hits(), 1);
-    assert!(guard.blocked().is_empty());
+    assert_eq!(guard.blocked().len(), 0, "{:?}", guard.blocked());
     assert!(
         findings.iter().all(|f| f.outcome == Outcome::Passed),
         "{findings:?}"
