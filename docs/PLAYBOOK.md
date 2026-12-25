@@ -9,8 +9,8 @@ Last reviewed: 2026-12-25
 
 ## 2. Facts Claude can't see in the code
 - Stack and where it runs: the working tool is TypeScript run directly by Node (24 on the dev laptop and in CI, 26 LTS planned for release) with Playwright Chromium. It is moving to Rust one GitHub issue at a time (7 crates in crates/, edition 2024), keeping a Node Playwright sidecar for the browser. No AI is wired in yet. It runs locally on Windows 11. See docs/DECISIONS.md
-- Branches: `main` is the default branch, so "Closes #N" in a PR closes the issue when it merges
-- How changes reach users (deploy): planned as a GitHub Release ZIP for win-x64 (plan_v3 section 10). Nothing is released yet. Pushing a `v*` tag runs .github/workflows/cd.yml, which builds the ZIP and a draft release; it has never been run
+- Branches: `main` is the default branch, so "Closes #N" in a PR closes the issue when it merges. `main` is protected: a PR can merge only when the "CI Gate" check passes. Admins (SHADOW-465) can still push to it directly; others go through a PR. No force pushes or deleting `main`
+- How changes reach users (deploy): planned as a GitHub Release ZIP for win-x64 (plan_v3 section 10). Nothing is released yet. Pushing a `v*` tag runs .github/workflows/cd.yml: it runs CI, builds the ZIP, does a real run from the unpacked ZIP and then makes a draft release. It can also be started by hand (Actions > CD > Run workflow) to build and test the ZIP without releasing. The release step has never run
 - Who else changes the code: two GitHub accounts, going by issue assignment. SHADOW-465 has #3, 5, 7, 9, 11 and 13 (Rust core); prithivi-007-AI has #2, 4, 6, 8, 10 and 12 (role docs, AI, evaluation)
 - Secrets and env vars (names only): GROQ_API_KEY, TEST_USER_EMAIL, TEST_USER_PASS, plus any test account names listed in qa-doc.md
 - Knowledge base: docs/ (APP.md, specs/, FEATURES.json, DECISIONS.md, CHANGELOG.md, PROGRESS.md) and docs/design/ (spec_v2.md, plan_v3.md)
@@ -27,8 +27,7 @@ Plan v3, which includes spec v2, was approved on 2026-12-25, so every row from t
 - Rust format: cargo fmt --all --check
 - Rust lint: cargo clippy --workspace --all-targets --locked -- -D warnings
 - Rust tests: cargo test -p qa-core --locked
-- Rust lint and tests need a linker. On Windows that is the Visual Studio C++ build tools, which the dev laptop doesn't have, so they were run in Google Colab (Linux)
-- CI (.github/workflows/ci.yml) runs only the TypeScript checks. Run the Rust commands yourself before merging
+- Rust lint and tests need a linker. On Windows that is the Visual Studio C++ build tools, which the dev laptop doesn't have. CI runs all three on Windows (the "Rust (Windows)" job), so a PR is enough to check them
 
 ## 5. Toolbox
 - Files and components to copy: scope-guard-test.mjs (the guard prototype; location to confirm)
@@ -61,7 +60,7 @@ Claude reads these before building; the reviewer checks every change against the
 - [ ] My 3 to 5 rough points written before the spec interview
 - [ ] Spec in docs/specs/ with numbered acceptance criteria
 - [ ] Tests written from those criteria by the tester before the build, and passing (output pasted)
-- [ ] Lint and typecheck clean (for Rust: fmt, clippy and tests, run by hand because CI doesn't cover them)
+- [ ] Lint and typecheck clean, and CI green on the PR (it covers TypeScript and Rust)
 - [ ] App clicked through against the spec, with a screenshot of each changed screen
 - [ ] Reviewer found no gaps against the spec, the taste rules or the docs
 - [ ] Docs match the code: APP.md, the spec, FEATURES.json, CHANGELOG.md and PROGRESS.md updated in the same PR

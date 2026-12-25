@@ -33,10 +33,10 @@ jobs:
       zip_name: ${{ steps.meta.outputs.zip_name }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
@@ -71,12 +71,6 @@ jobs:
           # Copy runtime files and read-only assets
           Copy-Item -Path "package.json", "package-lock.json" -Destination $appDir
           Copy-Item -Path "src" -Destination (Join-Path $appDir "src") -Recurse
-          if (Test-Path "crates") {
-            Copy-Item -Path "crates" -Destination (Join-Path $stage "crates") -Recurse
-          }
-          if (Test-Path "docs") {
-            Copy-Item -Path "docs" -Destination (Join-Path $stage "docs") -Recurse
-          }
           foreach ($notice in @("LICENSE", "THIRD_PARTY_NOTICES", "THIRD_PARTY_NOTICES.md", "README.md")) {
             if (Test-Path $notice) {
               Copy-Item -Path $notice -Destination $stage
@@ -131,8 +125,83 @@ jobs:
           if ($exitCode -ne 0) { throw "Standalone qa.cmd version failed with exit code $exitCode" }
           if ($output -notmatch '^qa ') { throw "Unexpected qa.cmd version output: $output" }
 
+      - name: Get Playwright version
+        id: playwright-version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./dist/qa-v${{ steps.meta.outputs.version }}-win-x64/app/node_modules/playwright-core/package.json').version"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version" -Encoding utf8
+
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: node "dist\qa-v${{ steps.meta.outputs.version }}-win-x64\app\node_modules\playwright-core\cli.js" install chromium
+
+      - name: Smoke test a real run from a read-only folder
+        shell: pwsh
+        run: |
+          $zipName = "${{ steps.meta.outputs.zip_name }}"
+          $appDir = Join-Path $env:RUNNER_TEMP "qa-ro"
+          $outDir = Join-Path $env:RUNNER_TEMP "qa-out"
+          foreach ($d in @($appDir, $outDir)) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+          Expand-Archive -Path (Join-Path $PWD "dist\$zipName") -DestinationPath $appDir
+
+          foreach ($unwanted in @("crates", "docs")) {
+            if (Test-Path (Join-Path $appDir $unwanted)) { throw "The ZIP must not contain $unwanted/" }
+          }
+
+          # Read-only install folder (plan_v3 section 9), checked before it is trusted
+          # Explicit rights, not (W): (W) includes SYNCHRONIZE, and denying that stops qa.cmd from starting at all
+          icacls $appDir /deny "${env:USERNAME}:(OI)(CI)(WD,AD,WEA,WA,DC)" | Out-Null
+          $probe = Join-Path $appDir "write-probe.txt"
+          try { Set-Content -Path $probe -Value "x" -ErrorAction Stop; throw "The install folder is still writable" }
+          catch [System.UnauthorizedAccessException] { Write-Host "Install folder is read-only" }
+
+          # The fixture site is test scaffolding, so it runs on the runner's own Node
+          $fixture = Start-Process -FilePath (Get-Command node).Source -ArgumentList "tests/fixture.ts" -PassThru -NoNewWindow
+          $ready = $false
+          foreach ($i in 1..30) {
+            try { Invoke-WebRequest -Uri "http://127.0.0.1:4000/" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ready = $true; break } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $ready) { throw "Fixture site did not start" }
+
+          $oldPath = $env:PATH
+          Push-Location $env:RUNNER_TEMP
+          try {
+            $env:PATH = "$env:SystemRoot\System32"
+            & "$appDir\qa.cmd" run --url http://localhost:4000 --out $outDir --max-seconds 90
+            $exitCode = $LASTEXITCODE
+          } finally {
+            $env:PATH = $oldPath
+            Pop-Location
+            Stop-Process -Id $fixture.Id -Force -ErrorAction SilentlyContinue
+          }
+          if ($exitCode -ne 0) { throw "qa.cmd run failed with exit code $exitCode" }
+
+          $runDir = Get-ChildItem -Path $outDir -Directory | Select-Object -First 1
+          if (-not $runDir) { throw "No run folder in $outDir" }
+          foreach ($f in @("run.json", "report.html")) {
+            if (-not (Test-Path (Join-Path $runDir.FullName $f))) { throw "Missing $f" }
+          }
+          $run = Get-Content (Join-Path $runDir.FullName "run.json") -Raw | ConvertFrom-Json
+          Write-Host "state=$($run.state) pages=$($run.pages.Count) findings=$($run.findings.Count) blocked=$($run.blocked.Count)"
+          if ($run.state -ne "completed") { throw "Run state is $($run.state), expected completed" }
+          if ($run.pages.Count -lt 1) { throw "No pages crawled" }
+          if ($run.blocked.Count -lt 1) { throw "The guard blocked nothing on the fixture, which always tries to reach an outside host" }
+
+          Start-Sleep -Seconds 2
+          $left = Get-Process -Name chrome -ErrorAction SilentlyContinue
+          if ($left) { throw "$($left.Count) chrome process(es) still running after the run" }
+
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-release
           path: |
@@ -152,17 +221,18 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+      artifact-metadata: write
     timeout-minutes: 10
     steps:
       - name: Download release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: windows-release
           path: dist
 
       - name: Attest build provenance
         if: github.event.repository.private == false
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/${{ needs.package.outputs.zip_name }}
 
