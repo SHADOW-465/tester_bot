@@ -324,7 +324,8 @@ impl Guard {
         if self.mode == RunMode::Read && !matches!(method, "GET" | "HEAD" | "OPTIONS" | "CONNECT") {
             return Some(format!("{method} is not allowed in read-only mode"));
         }
-        if !owner_verified && !(method == "GET" && same_file(url, &self.ownership_url)) {
+        let ownership_request = method == "GET" && same_file(url, &self.ownership_url);
+        if !(owner_verified || ownership_request) {
             return Some("ownership of the site is not verified yet".to_owned());
         }
         None

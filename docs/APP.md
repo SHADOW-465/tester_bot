@@ -10,7 +10,7 @@ The app's owner, testing their own localhost, staging or live site. The first us
 ## Features
 | Feature | Spec | State |
 | - | - | - |
-| Guard: request filter + proxy + private-address block | specs/mvp-steps-1-3.md | built (src/guard.ts, src/browser.ts), tested on HTTP only |
+| Guard: request filter + proxy + private-address block | specs/mvp-steps-1-3.md, specs/qa-guard.md | in use: TypeScript (src/guard.ts, src/browser.ts), tested on HTTP only. Rust version built in crates/qa-guard (filter, ownership check, proxy with address pinning); the tool switches to it in #9 |
 | Test document loader and linter (qa-doc.md) | specs/qa-core.md | library built in Rust (crates/qa-core/src/doc.rs). The `qa lint-doc` command comes with issue #11 |
 | Shared types, qa.toml config and the checks on agent answers | specs/qa-core.md | library built in Rust (crates/qa-core). Nothing uses it yet |
 | Profile and rule engine (app types, factors, tiers L1 to L3) | specs/rules.md (not written) | planned |
@@ -35,7 +35,7 @@ results -> run.json -> verdict (severity vs tier) -> AI explains -> report.html
 Full diagrams: docs/design/plan_v3.md sections 6 and 7.
 
 ## The Rust workspace (in progress)
-The product is moving to Rust, issue by issue. Today only `crates/qa-core` has code. `qa-llm` (#8), `qa-guard` (#5), `qa-rules` (#7), `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
+The product is moving to Rust, issue by issue. Today `crates/qa-core` and `crates/qa-guard` have code. `qa-llm` (#8), `qa-rules` (#7), `qa-runner` (#9), `qa-agents` (#10, holds only the role packs) and `qa-server` (#11) have no code yet. The working tool is still the TypeScript one in `src/`.
 
 ## Where data lives
 - Project folder: qa.config.yaml, qa-doc.md, tests/cases/*.yaml

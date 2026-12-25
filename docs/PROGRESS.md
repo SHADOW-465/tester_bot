@@ -2,6 +2,7 @@
 Updated at the end of every session.
 
 ## In progress
+- Issue #5 (`qa-guard`): built on branch issue-5-qa-guard, draft PR #20 (stacked on #19). Spec: docs/specs/qa-guard.md
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
@@ -12,7 +13,7 @@ Updated at the end of every session.
 - CI/CD fixes (PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #5 (`qa-guard`) is next in the solve order for SHADOW-465
+- Issue #7 (`qa-rules`) is next in the solve order for SHADOW-465, after #5 merges
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -31,6 +32,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #5): Showmik chose tokio + hyper and reqwest + rustls. Built `qa-guard` from the issue, spec v2 and the TypeScript guard, and tightened two things: other hosts are checked for private addresses on localhost runs too, and the proxy always sends the checked Host header. Built and tested in CI on Windows.
+
+## Earlier session
 2026-12-25 (CI/CD): checked both pipelines (CD had never run; its first manual run passed), then fixed the gaps in PR #19 and turned on branch protection for main.
 
 ## Earlier session
