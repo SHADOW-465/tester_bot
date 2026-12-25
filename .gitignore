@@ -2,3 +2,4 @@ node_modules/
 qa-runs/
 .env
 .gstack/
+target/

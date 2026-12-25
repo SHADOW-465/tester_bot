@@ -1,0 +1,10 @@
+[package]
+name = "qa-guard"
+description = "Ownership check, request filter and SSRF-safe proxy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

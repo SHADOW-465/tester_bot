@@ -1,0 +1,10 @@
+[package]
+name = "qa-agents"
+description = "Role pack loading, read-before-work gates and the three agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
