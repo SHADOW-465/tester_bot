@@ -108,3 +108,30 @@
   modes: [full, read]
   min_tier: L1
   evidence: "Form fields have labels and images have alt text"
+
+- id: DEP-01
+  pack: base
+  agent: security
+  check: osv_dependencies
+  severity: high
+  modes: [full, read]
+  min_tier: L1
+  evidence: "No package in package-lock.json has a critical or high OSV advisory (project folder only)"
+
+- id: DEP-02
+  pack: base
+  agent: security
+  check: osv_dependencies
+  severity: low
+  modes: [full, read]
+  min_tier: L1
+  evidence: "No package in package-lock.json has a moderate, low or unrated OSV advisory (project folder only)"
+
+- id: SEC-01
+  pack: base
+  agent: security
+  check: gitleaks_secrets
+  severity: critical
+  modes: [full, read]
+  min_tier: L1
+  evidence: "gitleaks finds no secrets in the project folder"

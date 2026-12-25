@@ -6,5 +6,21 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[dependencies]
+qa-core.workspace = true
+qa-rules.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+bytes.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+qa-guard.workspace = true
+tokio.workspace = true
+
 [lints]
 workspace = true

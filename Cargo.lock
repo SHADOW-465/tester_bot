@@ -4773,6 +4773,20 @@ dependencies = [
 [[package]]
 name = "qa-runner"
 version = "0.1.0"
+dependencies = [
+ "bytes",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "qa-core",
+ "qa-guard",
+ "qa-rules",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
 
 [[package]]
 name = "qa-server"
