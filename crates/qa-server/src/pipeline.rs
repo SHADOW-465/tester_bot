@@ -197,6 +197,10 @@ enum Stop {
 }
 
 /// What `run.json` is built from, kept up to date as the run goes.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is a separate banner in the report"
+)]
 struct Progress {
     state: RunState,
     note: Option<String>,

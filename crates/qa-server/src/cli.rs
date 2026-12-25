@@ -454,7 +454,7 @@ mod tests {
         ] {
             let error = Cli::try_parse_from(&args).unwrap_err();
             assert_eq!(error.exit_code(), 2, "{args:?}");
-            assert!(!error.to_string().is_empty());
+            assert!(error.to_string().len() > 3, "{args:?}");
         }
     }
 
