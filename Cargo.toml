@@ -10,12 +10,14 @@ rust-version = "1.97.1"
 publish = false
 
 [workspace.dependencies]
+axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
 bytes = "1.12"
 http-body-util = "0.1.5"
 hyper = { version = "1.13", features = ["client", "server", "http1"] }
 hyper-util = { version = "0.1.22", features = ["tokio"] }
 qa-core = { path = "crates/qa-core" }
 qa-guard = { path = "crates/qa-guard" }
+qa-llm = { path = "crates/qa-llm" }
 qa-rules = { path = "crates/qa-rules" }
 regex = "1.13"
 # No system-proxy: a proxy set in Windows or the environment would route around the guard.

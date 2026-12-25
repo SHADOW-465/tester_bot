@@ -8,5 +8,6 @@
   { "id": "qa-rules", "name": "Rule packs (rules/*.yaml), app profiler, L1-L3 tiers, verdict engine", "spec": "docs/specs/qa-rules.md", "state": "library built, not used by the tool yet (#9)" },
   { "id": "qa-runner", "name": "Playwright sidecar, test steps, saved login, crawler, fixed checks, OSV and gitleaks, fallback report", "spec": "docs/specs/qa-runner.md", "state": "library built (PR #25), not used by the tool yet (#11)" },
   { "id": "ci-cd", "name": "CI (TypeScript and Rust on Windows) and CD (Windows ZIP with a real smoke run)", "spec": "docs/specs/ci-cd.md", "state": "built, release step not run yet" },
-  { "id": "qa-llm", "name": "Rig 0.47.1 per-agent model hub, BudgetHook/FallbackHook, redaction and cassette replay", "spec": "docs/specs/qa-llm.md", "state": "library built, offline tests passing" }
+  { "id": "qa-llm", "name": "Rig 0.47.1 per-agent model hub, BudgetHook/FallbackHook, redaction and cassette replay", "spec": "docs/specs/qa-llm.md", "state": "library built, offline tests passing" },
+  { "id": "qa-agents", "name": "Role pack loader, Read-Before-Work gates (RoleAck/DocAck/ReportAck) and 3 Rig agent microservices", "spec": "docs/specs/qa-agents.md", "state": "library built, offline cassette and HTTP tests passing" }
 ]
