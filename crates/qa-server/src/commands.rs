@@ -17,7 +17,6 @@ use crate::service::LiveRuns;
 use crate::setup::{SetupOptions, run_setup};
 
 /// `qa lint-doc`: 0 if the document is fine, 2 if it has problems.
-#[must_use]
 pub fn lint(args: &LintArgs) -> ExitCode {
     let output = lint_doc(&args.file);
     if output.ok {
