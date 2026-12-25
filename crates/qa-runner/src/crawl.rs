@@ -233,11 +233,17 @@ mod tests {
         }
     }
 
+    /// Each field is "name autocomplete type", as the sidecar sends it.
     fn form(method: &str, fields: &[&str]) -> FormFacts {
+        let has_type = |kind: &str| {
+            fields
+                .iter()
+                .any(|f| f.split_whitespace().last() == Some(kind))
+        };
         FormFacts {
             method: method.to_owned(),
-            has_password: fields.contains(&"password"),
-            has_file: fields.contains(&"file"),
+            has_password: has_type("password"),
+            has_file: has_type("file"),
             has_textarea: false,
             fields: fields.iter().map(|f| (*f).to_owned()).collect(),
         }
