@@ -103,7 +103,10 @@ fn c1_2_fallback_banner_and_every_active_banner() {
         let text = shown(&fallback_report(&run, &reqs()));
         assert!(text.contains(FALLBACK_BANNER), "{banner:?}");
         assert!(text.contains(banner.text()), "{banner:?}: {text}");
-        assert!(static_html_problems(&fallback_report(&run, &reqs())).is_empty());
+        assert_eq!(
+            static_html_problems(&fallback_report(&run, &reqs())),
+            Vec::<String>::new()
+        );
     }
 
     // DOC COVERAGE INCOMPLETE alone must not read as INCOMPLETE, and both can show.
@@ -200,7 +203,7 @@ fn c1_3_a_clean_run_passes_and_empty_sections_say_so() {
     assert!(text.contains("Findings to fix None."));
     assert!(text.contains("The guard blocked nothing."));
     assert!(text.contains("The test document lists no requirements."));
-    assert!(static_html_problems(&html).is_empty());
+    assert_eq!(static_html_problems(&html), Vec::<String>::new());
 }
 
 #[test]
@@ -263,7 +266,7 @@ fn c2_1_every_value_is_escaped() {
     // and two in the run details.
     assert_eq!(html.matches(escaped).count(), 11, "{html}");
     assert!(html.contains(&format!("{escaped}.test")));
-    assert!(static_html_problems(&html).is_empty());
+    assert_eq!(static_html_problems(&html), Vec::<String>::new());
 }
 
 #[test]

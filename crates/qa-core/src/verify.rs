@@ -940,6 +940,9 @@ It does not cover the full OWASP Top 10.</p><img src="data:image/png;base64,AA" 
             problems.iter().any(|p| p.contains("script")),
             "{problems:?}"
         );
-        assert!(!static_html_problems("<p>no doctype</p>").is_empty());
+        assert_ne!(
+            static_html_problems("<p>no doctype</p>"),
+            Vec::<String>::new()
+        );
     }
 }
