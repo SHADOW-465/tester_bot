@@ -1,0 +1,185 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish a draft GitHub Release (only valid when triggered on a v* tag)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Verify CI
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Build Windows ZIP
+    runs-on: windows-latest
+    needs: [ci]
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      zip_name: ${{ steps.meta.outputs.zip_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Read version and verify tag
+        id: meta
+        shell: pwsh
+        run: |
+          $pkgVersion = node -p "require('./package.json').version"
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $tagVersion = $env:GITHUB_REF -replace '^refs/tags/v', ''
+            if ($tagVersion -ne $pkgVersion) {
+              throw "Tag version ($tagVersion) does not match package.json version ($pkgVersion)."
+            }
+          }
+          $zipName = "qa-v$pkgVersion-win-x64.zip"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$pkgVersion" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "zip_name=$zipName" -Encoding utf8
+
+      - name: Stage Windows package
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $stage = Join-Path $PWD "dist\qa-v$version-win-x64"
+          $appDir = Join-Path $stage "app"
+          New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+
+          # Bundle the official signed node.exe unchanged
+          $nodeExe = (Get-Command node).Source
+          Copy-Item -Path $nodeExe -Destination (Join-Path $stage "node.exe")
+
+          # Copy runtime files and read-only assets
+          Copy-Item -Path "package.json", "package-lock.json" -Destination $appDir
+          Copy-Item -Path "src" -Destination (Join-Path $appDir "src") -Recurse
+          if (Test-Path "crates") {
+            Copy-Item -Path "crates" -Destination (Join-Path $stage "crates") -Recurse
+          }
+          if (Test-Path "docs") {
+            Copy-Item -Path "docs" -Destination (Join-Path $stage "docs") -Recurse
+          }
+          foreach ($notice in @("LICENSE", "THIRD_PARTY_NOTICES", "THIRD_PARTY_NOTICES.md", "README.md")) {
+            if (Test-Path $notice) {
+              Copy-Item -Path $notice -Destination $stage
+            }
+          }
+
+          # Install production dependencies only
+          Push-Location $appDir
+          npm ci --omit=dev
+          if ($LASTEXITCODE -ne 0) { throw "npm ci --omit=dev failed" }
+          Pop-Location
+
+          # Create launcher clearing NODE_OPTIONS (per docs/design/plan_v3.md section 10)
+          $launcher = @(
+            '@echo off',
+            'setlocal',
+            'set "NODE_OPTIONS="',
+            '"%~dp0node.exe" "%~dp0app\src\cli.ts" %*'
+          ) -join "`r`n"
+          Set-Content -Path (Join-Path $stage "qa.cmd") -Value $launcher -Encoding ascii
+
+      - name: Create ZIP archive and checksums
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $zipName = "${{ steps.meta.outputs.zip_name }}"
+          $stage = Join-Path $PWD "dist\qa-v$version-win-x64"
+          $zipPath = Join-Path $PWD "dist\$zipName"
+
+          Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -Force
+
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path (Join-Path $PWD "dist\checksums.txt") -Value "$hash  $zipName" -Encoding utf8
+
+      - name: Smoke test standalone ZIP without Node on PATH
+        shell: pwsh
+        run: |
+          $zipName = "${{ steps.meta.outputs.zip_name }}"
+          $verifyDir = Join-Path $env:RUNNER_TEMP "qa-zip-smoke"
+          if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
+          Expand-Archive -Path (Join-Path $PWD "dist\$zipName") -DestinationPath $verifyDir
+
+          $oldPath = $env:PATH
+          try {
+            $env:PATH = "$env:SystemRoot\System32"
+            $output = (& "$verifyDir\qa.cmd" version | Out-String).Trim()
+            $exitCode = $LASTEXITCODE
+          } finally {
+            $env:PATH = $oldPath
+          }
+          Write-Host "Smoke test output: $output"
+          if ($exitCode -ne 0) { throw "Standalone qa.cmd version failed with exit code $exitCode" }
+          if ($output -notmatch '^qa ') { throw "Unexpected qa.cmd version output: $output" }
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            dist/${{ steps.meta.outputs.zip_name }}
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish Draft Release
+    runs-on: ubuntu-latest
+    needs: [package]
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.create_release == true && startsWith(github.ref, 'refs/tags/v'))
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    timeout-minutes: 10
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: dist
+
+      - name: Attest build provenance
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ needs.package.outputs.zip_name }}
+
+      - name: Create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading updated assets."
+            gh release upload "$TAG" --repo "$REPO" --clobber dist/${{ needs.package.outputs.zip_name }} dist/checksums.txt
+          else
+            gh release create "$TAG" \
+              --repo "$REPO" \
+              --draft \
+              --generate-notes \
+              --title "$TAG" \
+              dist/${{ needs.package.outputs.zip_name }} dist/checksums.txt
+          fi
