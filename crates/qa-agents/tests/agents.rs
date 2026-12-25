@@ -108,10 +108,14 @@ fn roles_source_dir() -> PathBuf {
 fn copy_roles_dir(dst: &Path, crlf_with_bom: bool) {
     let src = roles_source_dir();
     let transform = |raw: &str| {
+        let lf = raw
+            .strip_prefix('\u{feff}')
+            .unwrap_or(raw)
+            .replace("\r\n", "\n");
         if crlf_with_bom {
-            format!("\u{feff}{}", raw.replace('\n', "\r\n"))
+            format!("\u{feff}{}", lf.replace('\n', "\r\n"))
         } else {
-            raw.to_owned()
+            lf
         }
     };
     let team = std::fs::read_to_string(src.join("TEAM_SOUL.md")).unwrap();
