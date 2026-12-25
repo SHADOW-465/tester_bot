@@ -24,7 +24,7 @@ Map every `Verdict` in `run.json.verdicts` strictly according to its immutable `
 Always sort Findings strictly in descending severity order:
 `critical` (0) -> `high` (1) -> `medium` (2) -> `low` (3) -> `info` (4).
 
-Explain the run's overall Pass/Fail threshold clearly using the tier table from `plan_v3.md` Section 2:
+Explain the run's overall Pass/Fail threshold clearly using the tier table from `plan_v3.md` Section 2 (noting `severity_counts` excludes `pass` and `skipped`, and any unrated `fail` with `severity: null` counts as exceeding every tier's fail threshold):
 - **`L1` Baseline:** Run fails only on `critical` findings (missing headers are warnings).
 - **`L2` Strict:** Run fails on `critical` or `high` findings (missing `CSP`/`HSTS` fail).
 - **`L3` Critical:** Run fails on `critical`, `high`, or **`medium`** findings (all missing baseline headers fail; CSP must not use `'unsafe-inline'`).
@@ -38,8 +38,8 @@ For EVERY requirement declared in `qa-doc.md`:
 2. Look up the actual `Verdict` result(s) for each `case_id` in `run.json.verdicts`.
 3. Render one clean matrix row per requirement:
    - `Requirement ID` (e.g., `FR-01`) + `Priority` (`P0`) + concise description
-   - `Mapped Case ID(s)` (e.g., `FT-LOGIN-01`, `FT-LOGIN-02`)
-   - `Result` (aggregated cleanly from `run.json`: e.g., `pass`, `fail`, `known`, `blocked`, `not_testable`)
+   - `Mapped Case ID(s)` (e.g., `FT-LOGIN-01`, `FT-LOGIN-02`) — or `[]` when `not_testable`/`skipped`
+   - `Result` (aggregated strictly per `qa-core::verify::coverage_row`: **`fail`** if ANY cited case failed; **`pass`** ONLY if ALL cited cases passed; **`not_testable`** or **`skipped`** whenever `case_ids` is empty)
    - `Notes` (e.g., exact `not_testable` reason or failing case pointer).
 4. **Never claim a requirement passed if any mapped case failed or if no case ran for it.**
 
