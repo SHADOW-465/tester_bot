@@ -3,5 +3,6 @@
   { "id": "checks", "name": "Crawler, headers, cookies, exposed files, TLS redirect, mixed content", "spec": "docs/specs/mvp-steps-1-3.md", "state": "built" },
   { "id": "report", "name": "report.html and run.json", "spec": "docs/specs/mvp-steps-1-3.md", "state": "built" },
   { "id": "cli", "name": "qa run / code / version", "spec": "docs/specs/mvp-steps-1-3.md", "state": "built" },
-  { "id": "qa-core", "name": "Rust workspace, shared types, qa.toml, qa-doc.md linter, answer checks", "spec": "docs/specs/qa-core.md", "state": "library built, not used by the tool yet" }
+  { "id": "qa-core", "name": "Rust workspace, shared types, qa.toml, qa-doc.md linter, answer checks", "spec": "docs/specs/qa-core.md", "state": "library built, not used by the tool yet" },
+  { "id": "ci-cd", "name": "CI (TypeScript and Rust on Windows) and CD (Windows ZIP with a real smoke run)", "spec": "docs/specs/ci-cd.md", "state": "built, release step not run yet" }
 ]

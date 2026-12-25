@@ -158,7 +158,8 @@ jobs:
           }
 
           # Read-only install folder (plan_v3 section 9), checked before it is trusted
-          icacls $appDir /deny "${env:USERNAME}:(OI)(CI)(W)" | Out-Null
+          # Explicit rights, not (W): (W) includes SYNCHRONIZE, and denying that stops qa.cmd from starting at all
+          icacls $appDir /deny "${env:USERNAME}:(OI)(CI)(WD,AD,WEA,WA,DC)" | Out-Null
           $probe = Join-Path $appDir "write-probe.txt"
           try { Set-Content -Path $probe -Value "x" -ErrorAction Stop; throw "The install folder is still writable" }
           catch [System.UnauthorizedAccessException] { Write-Host "Install folder is read-only" }

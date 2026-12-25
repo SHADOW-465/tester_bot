@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-25: The Windows ZIP no longer includes the `crates/` and `docs/` folders, which the tool never used
 - 2026-12-25: Added the Rust foundation (`crates/qa-core`, issue #3). Nothing changes for users yet
 - 2026-12-25: First working version. `qa run --url <site>` crawls a site through the guard and writes report.html and run.json (no AI yet)
 
