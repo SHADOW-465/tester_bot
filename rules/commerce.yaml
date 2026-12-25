@@ -1,0 +1,29 @@
+# Rule pack: commerce. Shops.
+# Fields: id, pack, agent, check, severity, modes, min_tier, evidence. Code runs every check.
+
+- id: COM-01
+  pack: commerce
+  agent: security
+  check: server_recalculates_price
+  severity: critical
+  modes: [full]
+  min_tier: L1
+  evidence: "A changed hidden price field is recalculated by the server (localhost or staging only)"
+
+- id: CART-01
+  pack: commerce
+  agent: functional
+  check: add_to_cart
+  severity: high
+  modes: [full]
+  min_tier: L1
+  evidence: "A product can be added to the cart"
+
+- id: CART-02
+  pack: commerce
+  agent: functional
+  check: checkout_reaches_test_payment
+  severity: high
+  modes: [full]
+  min_tier: L1
+  evidence: "Checkout reaches the payment provider's test mode"
