@@ -158,7 +158,6 @@ impl Limiter {
 ///
 /// The router needs the server to be started with connection info (as [`serve`] does) to rate
 /// limit per client IP; without it every caller shares one bucket.
-#[must_use]
 pub fn router(service: Arc<dyn RunService>, config: &ServeConfig) -> Router {
     let state = Arc::new(AppState {
         service,
