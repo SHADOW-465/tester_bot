@@ -235,6 +235,11 @@ mod tests {
         }
     }
 
+    /// A bundled pack as LF text, whatever line endings the checkout has.
+    fn bundled(index: usize) -> String {
+        normalize(BUNDLED[index].1)
+    }
+
     fn ids(rules: &[&Rule]) -> Vec<String> {
         rules.iter().map(|rule| rule.id.clone()).collect()
     }
@@ -276,7 +281,7 @@ mod tests {
     #[test]
     fn c1_2_unknown_and_missing_fields_are_errors() {
         let dir = temp_dir("fields");
-        let base = BUNDLED[0].1;
+        let base = bundled(0);
         fs::write(
             dir.join("base.yaml"),
             base.replacen("  min_tier: L1", "  min_tier: L1\n  extra: 1", 1),
@@ -296,10 +301,9 @@ mod tests {
     #[test]
     fn c1_3_every_problem_is_reported() {
         let dir = temp_dir("problems");
-        let base = BUNDLED[0]
-            .1
+        let base = bundled(0)
             .replacen("id: HDR-01", "id: hdr1", 1)
-            .replacen("pack: base", "pack: auth", 1)
+            .replacen("\n  pack: base", "\n  pack: auth", 1)
             .replacen("agent: security", "agent: report", 1)
             .replacen("check: header_hsts", "check: \"  \"", 1)
             .replacen("modes: [full, read]", "modes: []", 1)
@@ -323,9 +327,7 @@ mod tests {
         let dir = temp_dir("modes");
         fs::write(
             dir.join("ugc.yaml"),
-            BUNDLED[2]
-                .1
-                .replacen("modes: [full]", "modes: [full, full]", 1),
+            bundled(2).replacen("modes: [full]", "modes: [full, full]", 1),
         )
         .unwrap();
         let error = RuleSet::load(Some(&dir)).unwrap_err().to_string();
@@ -343,7 +345,7 @@ mod tests {
     #[test]
     fn c1_5_hashes_ignore_bom_and_line_endings() {
         let dir = temp_dir("hash");
-        let crlf = format!("\u{feff}{}", BUNDLED[1].1.replace('\n', "\r\n"));
+        let crlf = format!("\u{feff}{}", bundled(1).replace('\n', "\r\n"));
         fs::write(dir.join("auth.yaml"), crlf).unwrap();
         let custom = RuleSet::load(Some(&dir)).unwrap();
         let bundled = RuleSet::bundled().unwrap();
@@ -357,7 +359,7 @@ mod tests {
         fs::write(dir.join("notes.txt"), "ignored").unwrap();
         fs::write(
             dir.join("access.yaml"),
-            BUNDLED[5].1.replace("severity: high", "severity: critical"),
+            bundled(5).replace("severity: high", "severity: critical"),
         )
         .unwrap();
         let set = RuleSet::load(Some(&dir)).unwrap();
