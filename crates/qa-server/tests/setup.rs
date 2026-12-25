@@ -110,28 +110,31 @@ async fn serve(reply: Reply) -> Server {
 }
 
 /// A fake `node`: makes a `chromium-1234` folder inside `PLAYWRIGHT_BROWSERS_PATH`, or fails.
+#[cfg(windows)]
 fn fake_node(dir: &Path, works: bool) -> PathBuf {
-    if cfg!(windows) {
-        let path = dir.join("fake-node.bat");
-        let body = if works {
-            "@echo off\r\necho fake node %*\r\nmkdir \"%PLAYWRIGHT_BROWSERS_PATH%\\chromium-1234\"\r\n"
-        } else {
-            "@echo off\r\necho no network\r\nexit /b 1\r\n"
-        };
-        std::fs::write(&path, body).unwrap();
-        path
+    let path = dir.join("fake-node.bat");
+    let body = if works {
+        "@echo off\r\necho fake node %*\r\nmkdir \"%PLAYWRIGHT_BROWSERS_PATH%\\chromium-1234\"\r\n"
     } else {
-        use std::os::unix::fs::PermissionsExt as _;
-        let path = dir.join("fake-node.sh");
-        let body = if works {
-            "#!/bin/sh\necho fake node \"$@\"\nmkdir -p \"$PLAYWRIGHT_BROWSERS_PATH/chromium-1234\"\n"
-        } else {
-            "#!/bin/sh\necho no network\nexit 1\n"
-        };
-        std::fs::write(&path, body).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-        path
-    }
+        "@echo off\r\necho no network\r\nexit /b 1\r\n"
+    };
+    std::fs::write(&path, body).unwrap();
+    path
+}
+
+/// A fake `node`: makes a `chromium-1234` folder inside `PLAYWRIGHT_BROWSERS_PATH`, or fails.
+#[cfg(not(windows))]
+fn fake_node(dir: &Path, works: bool) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt as _;
+    let path = dir.join("fake-node.sh");
+    let body = if works {
+        "#!/bin/sh\necho fake node \"$@\"\nmkdir -p \"$PLAYWRIGHT_BROWSERS_PATH/chromium-1234\"\n"
+    } else {
+        "#!/bin/sh\necho no network\nexit 1\n"
+    };
+    std::fs::write(&path, body).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
 }
 
 fn options(root: &Path, url: &str) -> SetupOptions {
