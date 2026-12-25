@@ -92,21 +92,18 @@ impl RuleSet {
             })?;
             for entry in entries.flatten() {
                 let path = entry.path();
-                let is_yaml = path.extension().is_some_and(|ext| {
-                    ext.eq_ignore_ascii_case("yaml") || ext.eq_ignore_ascii_case("yml")
-                });
-                if !is_yaml {
+                let extension = path
+                    .extension()
+                    .and_then(|ext| ext.to_str())
+                    .map(str::to_ascii_lowercase);
+                if !matches!(extension.as_deref(), Some("yaml" | "yml")) {
                     continue;
                 }
                 let stem = path
                     .file_stem()
                     .and_then(|s| s.to_str())
                     .unwrap_or_default();
-                let known = PACKS.iter().any(|pack| *pack == stem);
-                let is_yml = path
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"));
-                if !known || is_yml {
+                if extension.as_deref() != Some("yaml") || !PACKS.contains(&stem) {
                     problems.push(format!(
                         "{}: not a rule pack; name it one of {}.yaml",
                         path.display(),

@@ -2,6 +2,7 @@
 Updated at the end of every session.
 
 ## In progress
+- Issue #7 (`qa-rules`): built on branch issue-7-qa-rules, draft PR #23. Spec: docs/specs/qa-rules.md (four choices to confirm)
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
@@ -14,7 +15,7 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #7 (`qa-rules`) is next for SHADOW-465. Then #9, which needs #5 and #7. #11 also waits on #10 (prithivi-007-AI)
+- Issue #9 (`qa-runner`) is next for SHADOW-465, once #7 merges. #11 also waits on #10 (prithivi-007-AI), and #13 on #9 and #11
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -33,6 +34,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-25 (issue #7): Showmik agreed the qa-core libraries row, so `qa-rules` reuses serde_yaml_ng. Merged #19 and #20 (Prithivi merged #20 at the same commit). Built the six rule packs, profiler, tiers and verdict engine; severities are set by tier, so `qa_core::verify::overall_status` decides warnings vs failures.
+
+## Earlier session
 2026-12-25 (issue #5): Showmik chose tokio + hyper and reqwest + rustls. Built `qa-guard` from the issue, spec v2 and the TypeScript guard, and tightened two things: other hosts are checked for private addresses on localhost runs too, and the proxy always sends the checked Host header. Built and tested in CI on Windows.
 
 ## Earlier session
