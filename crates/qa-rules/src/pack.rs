@@ -266,7 +266,8 @@ mod tests {
         for id in [
             "HDR-01", "HDR-02", "HDR-03", "HDR-04", "HDR-05", "HDR-06", "TLS-01", "EXP-01",
             "MIX-01", "LNK-01", "CON-01", "A11Y-01", "CK-01", "AUTH-01", "AUTH-02", "AUTH-03",
-            "XSS-01", "COM-01", "API-01", "API-02", "API-03", "ACC-01",
+            "XSS-01", "COM-01", "API-01", "API-02", "API-03", "ACC-01", "DEP-01", "DEP-02",
+            "SEC-01",
         ] {
             assert!(set.get(id).is_some(), "{id} is missing");
         }
@@ -399,7 +400,7 @@ mod tests {
                 .iter()
                 .all(|id| set.get(id).unwrap().pack == "base")
         );
-        assert_eq!(static_site.len(), 12);
+        assert_eq!(static_site.len(), 15);
 
         let saas_read = ids(&set.select(&profile(&[AppType::Saas], Tier::L2), RunMode::Read));
         assert!(saas_read.contains(&"AUTH-01".to_owned()));

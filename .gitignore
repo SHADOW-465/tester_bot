@@ -3,3 +3,4 @@ qa-runs/
 .env
 .gstack/
 target/
+.claude/worktrees/
