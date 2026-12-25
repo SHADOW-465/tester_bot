@@ -1,0 +1,50 @@
+# Website QA & Safety Checker: how the app works
+Last checked against the code: 2026-12-25 (steps 1 to 3 built, no AI; later rows are still the plan in docs/design/)
+
+## What it does
+A command-line tool that checks a web app its owner controls and writes one plain-language HTML report. Code decides pass or fail. Two AI agents only suggest tests and explain the results.
+
+## Who uses it
+The app's owner, testing their own localhost, staging or live site. The first user is Showmik.
+
+## Features
+| Feature | Spec | State |
+| - | - | - |
+| Guard: request filter + proxy + private-address block | specs/mvp-steps-1-3.md | built (src/guard.ts, src/browser.ts), tested on HTTP only |
+| Test document loader and linter (qa-doc.md) | specs/test-doc.md (not written) | planned |
+| Profile and rule engine (app types, factors, tiers L1 to L3) | specs/rules.md (not written) | planned |
+| Checks without AI: crawler, headers, cookies, exposed files, TLS redirect, HTML report | specs/mvp-steps-1-3.md | built (src/checks.ts, src/report.ts). OSV and gitleaks not built |
+| Runner: steps and asserts | specs/runner.md (not written) | planned |
+| Functional and Security agents with the DocAck gate | specs/agents.md (not written) | planned |
+| Windows release ZIP with qa setup, doctor and version | specs/windows-release.md (not written) | planned |
+
+## Main user flows (built today: only the first line of flow 1)
+0. Today: `npm run qa -- run --url http://localhost:3000` > ownership check (live sites only) > crawl through the guard > header, cookie, exposed-file and TLS checks > run.json + report.html. Try it: `npm run fixture` in one terminal, then `npm run qa -- run --url http://localhost:4000`
+1. Run: `qa run --doc qa-doc.md` > config and ownership check > doc lint and hash > crawl through the guard > profile and tier > agents return DocAck and cases > code checks them (the gate) > run functional cases, then security cases > verdict > report.html
+2. First setup: unzip > `qa setup` (browser, gitleaks) > `qa doctor`
+3. Write the test document: copy templates/qa-doc.md > fill it in following docs/WRITING_TEST_DOCS.md > `qa lint-doc`
+
+## Parts and how they connect
+```
+CLI -> scope (ownership, hosts, mode) -> doc loader -> crawler -> profile -> rules
+rules + doc -> Functional agent, Security agent -> gate -> runner + fixed checks
+runner / checks / crawler -> Playwright Chromium -> guard filter -> guard proxy -> your site
+results -> run.json -> verdict (severity vs tier) -> AI explains -> report.html
+```
+Full diagrams: docs/design/plan_v3.md sections 6 and 7.
+
+## Where data lives
+- Project folder: qa.config.yaml, qa-doc.md, tests/cases/*.yaml
+- Output: ./qa-runs/<id>/ holds run.json (saved after every step), cases/, report.html and screenshots
+- Cache: %LOCALAPPDATA%\qa\ and %LOCALAPPDATA%\ms-playwright (browser, gitleaks)
+- Outside services: Groq (page structure and findings only, never source code), OSV (package names and versions)
+
+## Where it runs
+On the user's Windows 11 machine. Planned release: a GitHub Releases ZIP (plan_v3 section 10).
+
+## Fragile or untested areas
+- Ownership match on a real live site is untested (tests only reach the refusal paths; the proxy refuses loopback addresses)
+- Severity is fixed per rule (no tiers yet). Console and failed-request findings can duplicate each other
+- Not tested yet in the guard: HTTPS sites, private address blocking, WebRTC, downloads, listed outside services
+- Read-only mode trusts that GET is harmless
+- Whether Smart App Control allows the qa.cmd launcher

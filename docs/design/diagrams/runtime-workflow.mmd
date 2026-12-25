@@ -1,0 +1,21 @@
+flowchart TD
+  A["qa run --doc qa-doc.md"] --> B{"Config and ownership OK?"}
+  B -- no --> X1["Rejected. No request sent"]
+  B -- yes --> C["Load and lint the doc, hash it"]
+  C --> D{"Lint passes?"}
+  D -- no --> X2["Stop and list the doc errors"]
+  D -- yes --> E["Crawl through the guard"]
+  E --> F["Profile: types, factors, tier"]
+  F --> G["Select rule packs"]
+  G --> H["Both agents read the whole doc and return DocAck + cases"]
+  H --> I{"Gate: hash, all sections, coverage, schema, mode"}
+  I -- "fails twice" --> J["Built-in rules only. Mark DOC COVERAGE INCOMPLETE"]
+  I -- pass --> K["Run functional cases. Save login state"]
+  K --> L["Run security cases and fixed checks with that state"]
+  J --> L
+  L --> M{"Any limit hit or run cancelled?"}
+  M -- yes --> N["Mark INCOMPLETE"]
+  M -- no --> O["Verdict: severity vs tier threshold"]
+  N --> O
+  O --> P["AI explains findings. Secrets masked"]
+  P --> Q["report.html: results, coverage map, blocked hosts, not checked"]

@@ -1,0 +1,22 @@
+# Decisions
+Newest first. One row per choice between tools or approaches. Run /options before deciding.
+Status: **Proposed** = written in a spec or plan but not yet OK'd by Showmik. **Agreed** = OK'd. Change the status only when the OK is given.
+
+| Date | Status | Decision | Options considered | Why | Reconsider when |
+| - | - | - | - | - | - |
+| 2026-12-25 | Agreed 2026-12-25 | MVP is CLI only (no desktop window yet), steps 1 to 3, no AI | Electron window over the CLI core; local web UI; CLI only | Follows plan_v3 as written; step 3 must prove the report is useful first | After step 3, if a window is wanted: Electron over the same src/ core |
+| 2026-12-25 | Proposed | Run TypeScript directly with Node type stripping (no build step); only runtime dependency is playwright-core; typescript and @types/node for typecheck only. Dev machine has Node 24, not Node 26 | tsc/esbuild build; tsx | Fewest moving parts for an MVP; Node 24 runs .ts natively. Node 26 stays the release target | Windows ZIP step (needs a bundle) |
+| 2026-12-25 | Agreed 2026-12-25 | Ship for Windows as a ZIP with the official signed node.exe, app/ and a qa.cmd launcher; a SEA qa.exe only later | One SEA qa.exe; ZIP with node.exe; installer | Playwright can't be bundled into one file; keeping Node's own signature means fewer SmartScreen and antivirus problems | Smart App Control blocks qa.cmd, or a single command name matters |
+| 2026-12-25 | Agreed 2026-12-25 | Release unsigned at first, with checksums.txt and build attestation; buy a paid OV certificate later | Azure Artifact Signing; SignPath Foundation; OV certificate; unsigned | Azure reportedly excludes India and SignPath bars probing tools (both unverified) | Before a public release, or if users are blocked by the warnings |
+| 2026-12-25 | Agreed 2026-12-25 | `qa setup` downloads the Chromium headless shell; it is not put in the ZIP | Bundle it; download it on setup | Download size; Playwright updates about every 6 weeks | Offline or locked-down installs are needed |
+| 2026-12-25 | Agreed 2026-12-25 | Check packages with the OSV API on package-lock.json instead of npm audit | npm audit; OSV API; skip the check | Works without Node or npm installed | Users need yarn or pnpm lockfiles |
+| 2026-12-25 | Agreed 2026-12-25 | Node 26 LTS | Node 22, 24, 26 | Node 22 reaches end of life in April 2027 | The next LTS |
+| 2026-12-25 | Agreed 2026-12-25 | Bundled souls, skills and rules are read-only; `--rules-dir` overrides them, with hashes in run.json | Locked only; overridable | Allows custom rules while showing any change | Never, unless tampering becomes an issue |
+| 2026-12-25 | Agreed 2026-12-25 | Two planner agents (Functional, Security), each with soul.md and skill.md; code enforces a DocAck read-the-whole-doc gate | One agent; an agent driving the browser live | Separate roles, while code still decides; the gate proves the doc was read | Agents keep failing the gate |
+| 2026-12-25 | Agreed 2026-12-25 | App types plus risk factors set the tier (L1 to L3), which sets how strict the checks are; the stricter of declared and detected factors wins | One fixed rule set; owner-chosen strictness | Strict where the risk is real | The tiers misjudge real apps |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | TypeScript on Node | Rust | Playwright runs natively on Node, and it is already in the stack | Never likely |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | Playwright Chromium, not Camofox | Camofox; Playwright Firefox | Nothing to hide from on owned sites; Chrome is what users see; disk size | Firefox coverage is needed (use Playwright Firefox) |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | One Groq model | Several providers | Already in the stack | Free limits are too low, or quality is poor |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | AI plans and explains; code runs the steps and decides results | AI drives the browser and grades itself | Defends against prompt injection; results can be trusted | Never |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | Full and read-only modes, plus an ownership code at /.well-known/qa-check.txt | One mode; any URL | QA needs writes; live sites must be safe | Never |
+| 2026-12-24 | Agreed 2026-12-25 (via plan v3) | One folder per run with run.json; one static report.html | Database; dashboard | One user, one run at a time | Several users, or CI history is needed |

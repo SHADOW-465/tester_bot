@@ -1,0 +1,54 @@
+flowchart LR
+  subgraph IN["Inputs"]
+    CFG["qa.config.yaml"]
+    DOC["qa-doc.md"]
+    DIR["Project folder, optional"]
+  end
+  subgraph CORE["Core"]
+    SCOPE["scope: ownership, hosts, mode"]
+    LOAD["doc: parse, lint, hash"]
+    CRAWL["checks/crawler"]
+    PROF["profile: types + factors to tier"]
+    RULES["rules: packs by type and tier"]
+  end
+  subgraph AG["Agents"]
+    FA["Functional: soul + skill"]
+    SA["Security: soul + skill"]
+    GATE["gate: DocAck, schema, coverage, mode"]
+  end
+  subgraph EX["Execution"]
+    RUN["runner: steps + asserts"]
+    FIX["checks: headers, cookies, exposed, local"]
+    GUARD["guard: filter + proxy + DNS"]
+    BR["Playwright Chromium"]
+  end
+  subgraph OUT["Output"]
+    STORE["run.json"]
+    VER["verdict: severity vs tier"]
+    EXPL["AI explains"]
+    REP["report.html"]
+  end
+  CFG --> SCOPE
+  DOC --> LOAD
+  SCOPE --> CRAWL
+  CRAWL --> PROF
+  LOAD --> PROF
+  PROF --> RULES
+  LOAD --> FA
+  LOAD --> SA
+  RULES --> FA
+  RULES --> SA
+  FA --> GATE
+  SA --> GATE
+  GATE --> RUN
+  RULES --> FIX
+  DIR --> FIX
+  CRAWL --> BR
+  RUN --> BR
+  FIX --> BR
+  BR --> GUARD
+  RUN --> STORE
+  FIX --> STORE
+  STORE --> VER
+  VER --> EXPL
+  EXPL --> REP
