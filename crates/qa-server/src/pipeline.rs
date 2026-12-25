@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use qa_agents::{
-    AgentBackend, AgentClient, AgentOrchestrator, AgentServiceEndpoints, FunctionalPlanOutcome,
+    AgentBackend, AgentOrchestrator, AgentServiceEndpoints, FunctionalPlanOutcome,
     FunctionalPlanRequest, HttpAgentClient, InProcessAgentClient, ReportOutcome, ReportRequest,
     RolePackStore, SecurityPlanOutcome, SecurityPlanRequest, merge_req_coverage,
 };

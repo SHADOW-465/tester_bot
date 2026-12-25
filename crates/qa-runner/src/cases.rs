@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::sidecar::Sidecar;
 
 /// Looks up an environment variable for a `${NAME}` placeholder. Tests pass their own.
-pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
+pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 
 /// The real environment.
 #[must_use]
