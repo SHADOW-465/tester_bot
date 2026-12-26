@@ -204,6 +204,8 @@ jobs:
           Start-Sleep -Seconds 2
           $left = Get-Process -Name chrome, chrome-headless-shell -ErrorAction SilentlyContinue
           if ($left) { throw "$($left.Count) browser process(es) still running after the run" }
+          # qa run exits 1 when the site fails its tier (allowed here); don't let that become this step's exit code
+          exit 0
 
       - name: Smoke test qa app (serves the page, protects the API)
         shell: pwsh
