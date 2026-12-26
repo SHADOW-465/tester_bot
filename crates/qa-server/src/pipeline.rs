@@ -274,7 +274,7 @@ impl Progress {
         };
         let summary = orchestrator.summary();
         // Asking for no AI is a choice, not a failure of the plan.
-        self.doc_incomplete = summary.doc_coverage_incomplete && !self.no_ai;
+        self.doc_incomplete |= summary.doc_coverage_incomplete && !self.no_ai;
         self.report_fallback |= summary.report_fallback_used;
         self.custom_roles |= summary.custom_roles;
         self.models = Some(summary.telemetry);
