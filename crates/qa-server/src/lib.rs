@@ -10,12 +10,14 @@
 //! - [`serve`]: the Axum web API (`qa serve`)
 //! - [`setup`], [`doctor`], [`lint`]: `qa setup`, `qa doctor` and `qa lint-doc`
 
+pub mod app;
 pub mod bridge;
 pub mod cli;
 pub mod commands;
 pub mod doctor;
 pub mod lint;
 pub mod pipeline;
+pub mod research;
 pub mod runs;
 pub mod serve;
 pub mod service;

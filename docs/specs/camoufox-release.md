@@ -32,7 +32,7 @@ The tool only starts it when a run asks for research, and only while the compute
 2.2 It unpacks into `%LOCALAPPDATA%\qa\camoufox\<version>\`, checks every file against `research.json`, and moves the folder into place only after every file matches. A failure leaves no half-unpacked folder
 2.3 Unpacking uses no network
 2.4 A path inside the ZIP that would land outside the target folder (`..`, an absolute path or a drive letter) stops setup with an error, and nothing is installed
-2.5 Setup stops before unpacking if the target drive has less free space than the unpacked size in `research.json` plus 500 MB, and says how much is needed
+2.5 If the disk fills up while unpacking, setup stops, removes the temporary folder, and says the disk is full. (A free-space check before unpacking needs a Windows call or a new crate; `research.json` records the unpacked size so it can be added later)
 2.6 If the ZIP is not found, setup prints a WARN line that research is off and tells the user where to get the file. The rest of setup still succeeds, and the exit code is 0
 2.7 Running `qa setup` again with the same version already installed and intact does nothing, and says so. A different version is installed beside the old one, and the old one is removed only after the new one is in place
 
