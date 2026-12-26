@@ -4,7 +4,7 @@ version: 1.0
 base_url: http://localhost:4000
 mode: full
 app_type: static
-factors: none
+factors: third_party_scripts
 allowed_hosts: localhost:4000
 ---
 # Fixture Site test document
