@@ -89,3 +89,4 @@ See docs/ISSUES.md
 | 2026-12-25 | Adopted the project-starter playbook. Filled it in from spec v2, plan v3 and the Windows review | To keep context and decisions in the repo instead of in chat |
 | 2026-12-25 | Plan v3 approved; all decisions changed to Agreed | Approval given in chat |
 | 2026-12-25 | Updated for the Rust rewrite: stack, commands, libraries, who works on what, `main` as default branch. Marked the .claude/ rules, skills and agents as not in the repo | Issue #3 merged, and the playbook still described a TypeScript-only project |
+| 2026-12-26 | Added the live-model testing lesson to ISSUES.md and CLAUDE.md Gotchas | The first real-model runs found three bugs that canned-answer tests could not |

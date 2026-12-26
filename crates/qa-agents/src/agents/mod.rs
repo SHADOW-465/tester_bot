@@ -476,7 +476,52 @@ fn build_over_handlers(
     if let Some(max_tokens) = cfg.max_tokens {
         builder = builder.max_tokens(u64::from(max_tokens));
     }
+    if let Some(params) = extra_params(cfg) {
+        builder = builder.additional_params(params);
+    }
     builder.build()
+}
+
+/// Ollama cuts a prompt to its default window (about 2048 tokens) without a word, so the model
+/// never sees the document or the role pack. 16384 fits the prompt plus a long answer.
+pub const OLLAMA_NUM_CTX: u32 = 16_384;
+
+/// Provider-specific request settings that `qa.toml` does not carry.
+fn extra_params(cfg: &AgentModelConfig) -> Option<serde_json::Value> {
+    (cfg.provider == qa_core::config::Provider::Ollama)
+        .then(|| serde_json::json!({ "num_ctx": OLLAMA_NUM_CTX }))
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+    use qa_core::config::Provider;
+
+    fn cfg(provider: Provider) -> AgentModelConfig {
+        AgentModelConfig {
+            provider,
+            model: "m".to_owned(),
+            fallback_model: None,
+            temperature: None,
+            max_tokens: None,
+        }
+    }
+
+    #[test]
+    fn c2_6_ollama_asks_for_a_big_context_window_and_others_do_not() {
+        assert_eq!(
+            extra_params(&cfg(Provider::Ollama)),
+            Some(serde_json::json!({ "num_ctx": 16384 }))
+        );
+        for other in [
+            Provider::Groq,
+            Provider::OpenAi,
+            Provider::Anthropic,
+            Provider::Bedrock,
+        ] {
+            assert_eq!(extra_params(&cfg(other)), None, "{other:?}");
+        }
+    }
 }
 
 /// Executes deterministic Stage A (`RoleAck`), Stage B (`DocAck`), and all `FunctionalCase`
