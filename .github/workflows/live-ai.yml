@@ -4,6 +4,8 @@ name: Live AI run
 # Needs the GROQ_API_KEY repository secret. Never runs on pull requests.
 on:
   workflow_dispatch:
+  push:
+    branches: [live-ai-groq-run]
 
 permissions:
   contents: read
