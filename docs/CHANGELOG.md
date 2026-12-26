@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-26: Local models on Ollama now get a 16K context window, so they see the whole test document instead of the first 2000 tokens. Found by running the tool with `llama3.1:8b` on Colab
 - 2026-12-26: A slow or stuck AI model can no longer cost you the whole run: the planners and the report agent each get a third of `--max-seconds`, then the built-in checks and the code-written report take over. A planner that gives no plan now says why on screen
 - 2026-12-26: Added `eval/` golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, `run_eval.py`), 13 reference cases (`tests/cases/*.yaml`), and Section 9 Done Criteria / Juice Shop integration tests (`crates/qa-server/tests/eval_done_criteria.rs`, issue #12).
 - 2026-12-25: Added `crates/qa-agents` (compile-time and `--roles-dir` role-pack loader, two-stage Read-Before-Work gates, three Rig `=0.47.1` agent microservices, Axum HTTP routers and `AgentOrchestrator`, issue #10). Not yet wired into the CLI

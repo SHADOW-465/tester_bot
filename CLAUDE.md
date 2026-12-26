@@ -31,4 +31,6 @@
 - Never send source code or unmasked secrets to the AI. API keys come from env vars and are never saved
 
 # Gotchas
+- Before committing after a merge, run `grep -rn "^<<<<<<<" .`; a failed script step inside a `&&` chain once let marker lines get committed
+- Test the AI path with a real model (Ollama on Colab, or a free Groq key), not only canned answers; canned answers hid three bugs
 - [add a line here each time Claude repeats a mistake]

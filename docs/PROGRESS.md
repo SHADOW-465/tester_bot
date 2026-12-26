@@ -5,6 +5,7 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Ollama context fix (branch `fix-ollama-context`, spec criterion 2.6 in docs/specs/qa-agents.md): every Ollama request now asks for `num_ctx` 16384
 - Slow-model fix (branch `fix-planner-timeout`, spec criteria 2.10 and 2.11 in docs/specs/qa-server.md): found by running the tool with real small models on Colab. Planners and the report agent now have their own time limits
 - Issue #12 (`eval/`, `tests/cases/`, `qa-server/tests/eval_done_criteria.rs`): golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, `run_eval.py`), 13 `plan_v3` Section 5 reference YAML cases, full Section 9 Done Criteria integration tests (`rig_cassette` replay, payment `L3` escalation, CRLF+BOM `doc_hash`, custom `soul.md` flags, read-mode `POST` gate, Juice Shop criterion 10 scoring), and `InProcessAgentClient::shares_planner_model` telemetry fix. Spec: docs/specs/qa-eval.md
 - Issue #11 (`qa-server`): merged in PR #28 (`qa` CLI, Ctrl+C cleanup, `qa serve`, `setup`, `doctor`, `lint-doc`). Spec: docs/specs/qa-server.md
