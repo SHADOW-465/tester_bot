@@ -1,0 +1,57 @@
+name: Live AI run
+
+# Manual only. Runs the real qa tool against the local fixture site with a real model.
+# Needs the GROQ_API_KEY repository secret. Never runs on pull requests.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: qa run with Groq
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build qa
+        run: cargo build --release --locked -p qa-server
+      - name: Start the fixture site
+        run: |
+          nohup node -e "import('./tests/fixture.ts').then(m=>m.startFixture({port:4000}).then(f=>console.log('fixture',f.url,f.outUrl)))" > fixture.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4000/ >/dev/null && break; sleep 1; done
+          cat fixture.log
+      - name: Run qa with gpt-oss-120b
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          set +e
+          ./target/release/qa run --doc docs/live-ai/qa-doc.md --config docs/live-ai/qa.toml --out live-runs --max-pages 5 --max-seconds 600 2>&1 | tee run.log
+          echo "exit code: ${PIPESTATUS[0]}"
+          true
+      - name: Summarize
+        if: always()
+        run: |
+          echo '## Live AI run' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 15 run.log >> "$GITHUB_STEP_SUMMARY" || true
+          for f in live-runs/*/run.json; do echo "--- $f"; head -c 6000 "$f"; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live-run
+          path: |
+            live-runs
+            run.log
+            fixture.log

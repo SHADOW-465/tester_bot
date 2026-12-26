@@ -1,0 +1,6 @@
+# Live AI test: every agent uses Groq's gpt-oss-120b. The key comes from GROQ_API_KEY.
+[model.default]
+provider = "groq"
+model = "openai/gpt-oss-120b"
+temperature = 0.2
+max_tokens = 2048
