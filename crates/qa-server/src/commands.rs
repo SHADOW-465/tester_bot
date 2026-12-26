@@ -193,7 +193,7 @@ async fn app_inner(args: AppArgs) -> Result<(), String> {
         profile: setup.cache_dir.join("app-profile"),
     };
     run_app(runs, options, |addr| {
-        println!("qa app is serving http://{addr}/ (close the window or press Ctrl+C to stop)")
+        println!("qa app is serving http://{addr}/ (close the window or press Ctrl+C to stop)");
     })
     .await
     .map_err(|error| error.to_string())

@@ -34,9 +34,12 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; f
 /// them gives 256 bits that can't be guessed from the port or the time.
 #[must_use]
 pub fn random_token() -> String {
+    use std::fmt::Write as _;
     (0_u64..4)
-        .map(|n| format!("{:016x}", RandomState::new().hash_one(n)))
-        .collect::<String>()
+        .fold(String::new(), |mut text, n| {
+            let _ = write!(text, "{:016x}", RandomState::new().hash_one(n));
+            text
+        })
         .chars()
         .take(32)
         .collect()
@@ -68,7 +71,6 @@ async fn page() -> impl IntoResponse {
 }
 
 /// The page at `/`, and the token-gated API for everything else.
-#[must_use]
 pub fn app_router(service: Arc<dyn RunService>, config: &ServeConfig) -> Router {
     Router::new()
         .route("/", get(page))

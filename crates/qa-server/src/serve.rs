@@ -337,14 +337,14 @@ async fn start_run(State(state): State<Arc<AppState>>, headers: HeaderMap, body:
 }
 
 async fn list_runs(State(state): State<Arc<AppState>>) -> Response {
-    match call(&state, |s| s.list()).await {
+    match call(&state, <dyn RunService>::list).await {
         Ok(runs) => Json(runs).into_response(),
         Err(response) => response,
     }
 }
 
 async fn app_info(State(state): State<Arc<AppState>>) -> Response {
-    match call(&state, |s| s.info()).await {
+    match call(&state, <dyn RunService>::info).await {
         Ok(info) => Json(info).into_response(),
         Err(response) => response,
     }

@@ -301,7 +301,7 @@ fn unpack(
         let mut entry = archive.by_index(index).map_err(bad)?;
         let raw = entry
             .name()
-            .map_or_else(|_| "an entry".to_owned(), |name| name.into_owned());
+            .map_or_else(|_| "an entry".to_owned(), std::borrow::Cow::into_owned);
         let Some(relative) = entry.enclosed_name() else {
             return Err(ResearchError::BadZip(format!(
                 "{raw} would land outside the folder"
