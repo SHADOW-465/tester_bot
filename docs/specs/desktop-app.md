@@ -54,4 +54,4 @@ The page shows only what the tool can really do today: start a check on a websit
 - Saving settings (API keys are never saved by the tool)
 
 ## Open questions
-- Should `qa app` become what double-clicking `qa.exe` does? Today `qa.exe` with no arguments prints help
+- Answered: double-clicking is `qa-app.exe`, a launcher with no console window (docs/specs/windows-installer.md). `qa.exe` with no arguments still prints help

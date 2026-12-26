@@ -28,7 +28,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   package:
-    name: Build Windows ZIPs
+    name: Build Windows ZIPs and installer
     runs-on: windows-latest
     needs: [ci]
     timeout-minutes: 60
@@ -36,6 +36,7 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       zip_name: ${{ steps.meta.outputs.zip_name }}
       research_name: ${{ steps.meta.outputs.research_name }}
+      setup_name: ${{ steps.meta.outputs.setup_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -68,6 +69,7 @@ jobs:
           Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version" -Encoding utf8
           Add-Content -Path $env:GITHUB_OUTPUT -Value "zip_name=qa-v$version-win-x64.zip" -Encoding utf8
           Add-Content -Path $env:GITHUB_OUTPUT -Value "research_name=qa-research-v$version-win-x64.zip" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "setup_name=qa-setup-v$version-win-x64.exe" -Encoding utf8
 
       - name: Build qa.exe
         run: cargo build --release --locked -p qa-server
@@ -115,7 +117,7 @@ jobs:
           foreach ($unwanted in @("crates", "docs")) {
             if (Test-Path (Join-Path $appDir $unwanted)) { throw "The ZIP must not contain $unwanted/" }
           }
-          foreach ($wanted in @("qa.exe", "node.exe", "qa.cmd", "app\services\playwright-runner\main.ts", "app\node_modules\playwright-core\package.json", "rules", "roles", "templates")) {
+          foreach ($wanted in @("qa.exe", "qa-app.exe", "qa.ico", "node.exe", "qa.cmd", "app\services\playwright-runner\main.ts", "app\node_modules\playwright-core\package.json", "rules", "roles", "templates")) {
             if (-not (Test-Path (Join-Path $appDir $wanted))) { throw "The ZIP is missing $wanted" }
           }
 
@@ -230,6 +232,68 @@ jobs:
             Write-Host "qa app OK at $addr, qa $($info.version)"
           } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
 
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $v = "${{ steps.meta.outputs.version }}"
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          $stage = (Resolve-Path "dist\qa-v$v-win-x64").Path
+          $out = (Resolve-Path "dist").Path
+          & $iscc "/DVersion=$v" "/DStage=$stage" "/DOut=$out" release\qa.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path "dist\${{ steps.meta.outputs.setup_name }}")) { throw "The installer was not written" }
+
+      - name: Smoke test the installer (install, launch, uninstall)
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "dist\${{ steps.meta.outputs.setup_name }}").Path
+          $dir = Join-Path $env:RUNNER_TEMP "qa-installed"
+          $log = Join-Path $env:RUNNER_TEMP "qa-install.log"
+          if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+          $p = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dir`"", "/LOG=`"$log`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 40; throw "The installer exited with $($p.ExitCode)" }
+          foreach ($f in "qa.exe", "qa-app.exe", "qa.ico", "node.exe", "app\services\playwright-runner\main.ts", "rules", "roles", "templates") {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "The install is missing $f" }
+          }
+          $lnk = Join-Path ([Environment]::GetFolderPath("Programs")) "Website QA.lnk"
+          if (-not (Test-Path $lnk)) { throw "No Start menu shortcut at $lnk" }
+
+          # 1.1: qa-app.exe must be a GUI-subsystem program (2), not a console one (3)
+          $bytes = [IO.File]::ReadAllBytes((Join-Path $dir "qa-app.exe"))
+          $subsystem = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 24 + 68)
+          if ($subsystem -ne 2) { throw "qa-app.exe subsystem is $subsystem, expected 2 (Windows GUI)" }
+
+          # 3.2: launch it the way the shortcut does, but without a window, on a known port
+          $env:QA_API_TOKEN = "ci-token-0123456789abcdef0123456789"
+          $port = 47231
+          $app = Start-Process -FilePath (Join-Path $dir "qa-app.exe") -ArgumentList "--no-window", "--port", $port, "--out", (Join-Path $env:RUNNER_TEMP "qa-installed-out") -PassThru
+          try {
+            $addr = "http://127.0.0.1:$port"
+            $ok = $false
+            foreach ($i in 1..30) { try { $page = Invoke-WebRequest -Uri "$addr/" -UseBasicParsing -TimeoutSec 2; $ok = $page.StatusCode -eq 200; break } catch { Start-Sleep -Seconds 1 } }
+            if (-not $ok) { throw "The installed app did not serve its page" }
+            try { Invoke-WebRequest -Uri "$addr/v1/app" -UseBasicParsing | Out-Null; throw "/v1/app answered without a token" }
+            catch { if ($_.Exception.Response.StatusCode.value__ -ne 401) { throw } }
+            Write-Host "Installed app OK at $addr"
+          } finally {
+            Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+            Get-Process -Name qa -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+
+          # 2.5: uninstall removes the folder and the shortcut
+          $un = Get-ChildItem $dir -Filter "unins*.exe" | Select-Object -First 1
+          if (-not $un) { throw "No uninstaller in $dir" }
+          Start-Process -FilePath $un.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+          foreach ($i in 1..30) { if (-not (Test-Path $dir)) { break }; Start-Sleep -Seconds 1 }
+          if (Test-Path (Join-Path $dir "qa.exe")) { throw "The uninstaller left the program files" }
+          if (Test-Path $lnk) { throw "The uninstaller left the Start menu shortcut" }
+          exit 0
+
       - name: Build the research ZIP
         shell: pwsh
         run: pwsh release/build-research.ps1 -Version "${{ steps.meta.outputs.version }}" -Out dist
@@ -254,7 +318,7 @@ jobs:
       - name: Write checksums
         shell: pwsh
         run: |
-          $lines = foreach ($name in @("${{ steps.meta.outputs.zip_name }}", "${{ steps.meta.outputs.research_name }}")) {
+          $lines = foreach ($name in @("${{ steps.meta.outputs.zip_name }}", "${{ steps.meta.outputs.research_name }}", "${{ steps.meta.outputs.setup_name }}")) {
             $h = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
             "$h  $name"
           }
@@ -267,6 +331,7 @@ jobs:
           path: |
             dist/${{ steps.meta.outputs.zip_name }}
             dist/${{ steps.meta.outputs.research_name }}
+            dist/${{ steps.meta.outputs.setup_name }}
             dist/checksums.txt
           if-no-files-found: error
           compression-level: 0
@@ -315,6 +380,7 @@ jobs:
           subject-path: |
             dist/${{ needs.package.outputs.zip_name }}
             dist/${{ needs.package.outputs.research_name }}
+            dist/${{ needs.package.outputs.setup_name }}
 
       - name: Create draft GitHub Release
         env:
@@ -322,7 +388,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
-          files="dist/${{ needs.package.outputs.zip_name }} dist/${{ needs.package.outputs.research_name }} dist/checksums.txt"
+          files="dist/${{ needs.package.outputs.zip_name }} dist/${{ needs.package.outputs.research_name }} dist/${{ needs.package.outputs.setup_name }} dist/checksums.txt"
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $TAG already exists; uploading updated assets."
             gh release upload "$TAG" --repo "$REPO" --clobber $files

@@ -51,6 +51,8 @@ On the user's Windows 11 machine. Release (docs/specs/release-pipeline.md, built
 
 `qa app` opens a desktop window (spec: docs/specs/desktop-app.md): the same `qa.exe` serves a page on 127.0.0.1 and opens it in an Edge or Chrome app window with its own profile folder. It can start a check on a website, show the run, show the report and the history, and show what is installed. It has no research step, plan approval, model picker or .md/.docx download yet. docs/design/ui-mockup.html is the design mockup with sample data and shows those later parts; its Home page, plan approval, per-test models, Camoufox research and .pdf/.docx download show how it could work; none of that is built.
 
+Windows install (spec: docs/specs/windows-installer.md): `qa-setup-vX.Y.Z-win-x64.exe` installs for the current user (no admin) to `%LOCALAPPDATA%\Programs\Website QA`, adds a Start menu shortcut and an optional desktop shortcut, and runs `qa setup`. The shortcuts start `qa-app.exe`, a launcher with no console window that runs `qa.exe app` hidden and shows a message box if it fails. The uninstaller is in Settings > Apps and keeps run history and browsers in `%LOCALAPPDATA%\qa`. The installer is unsigned, so SmartScreen warns on first run. It does not change `PATH`.
+
 ## Fragile or untested areas
 - The Rust toolchain in CI is the current stable one, not pinned, so a new Clippy lint can turn CI red without a code change
 - Ownership match on a real live site is untested (tests only reach the refusal paths; the proxy refuses loopback addresses)

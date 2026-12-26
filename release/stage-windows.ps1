@@ -11,7 +11,7 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 $app = Join-Path $stage 'app'
 New-Item -ItemType Directory -Force -Path (Join-Path $app 'services\playwright-runner') | Out-Null
 
-Copy-Item (Join-Path $repo 'target\release\qa.exe') $stage
+Copy-Item (Join-Path $repo 'target\release\qa.exe'), (Join-Path $repo 'target\release\qa-app.exe'), (Join-Path $repo 'release\qa.ico') $stage
 # The official, signed node.exe, unchanged
 Copy-Item (Get-Command node).Source (Join-Path $stage 'node.exe')
 
