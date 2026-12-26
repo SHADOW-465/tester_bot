@@ -492,38 +492,6 @@ fn extra_params(cfg: &AgentModelConfig) -> Option<serde_json::Value> {
         .then(|| serde_json::json!({ "num_ctx": OLLAMA_NUM_CTX }))
 }
 
-#[cfg(test)]
-mod context_tests {
-    use super::*;
-    use qa_core::config::Provider;
-
-    fn cfg(provider: Provider) -> AgentModelConfig {
-        AgentModelConfig {
-            provider,
-            model: "m".to_owned(),
-            fallback_model: None,
-            temperature: None,
-            max_tokens: None,
-        }
-    }
-
-    #[test]
-    fn c2_6_ollama_asks_for_a_big_context_window_and_others_do_not() {
-        assert_eq!(
-            extra_params(&cfg(Provider::Ollama)),
-            Some(serde_json::json!({ "num_ctx": 16384 }))
-        );
-        for other in [
-            Provider::Groq,
-            Provider::OpenAi,
-            Provider::Anthropic,
-            Provider::Bedrock,
-        ] {
-            assert_eq!(extra_params(&cfg(other)), None, "{other:?}");
-        }
-    }
-}
-
 /// Executes deterministic Stage A (`RoleAck`), Stage B (`DocAck`), and all `FunctionalCase`
 /// mode/host/secret/uniqueness checks on `plan`.
 ///
@@ -1021,4 +989,36 @@ where
         telemetry: telemetry.snapshot(),
         attempts,
     })
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+    use qa_core::config::Provider;
+
+    fn cfg(provider: Provider) -> AgentModelConfig {
+        AgentModelConfig {
+            provider,
+            model: "m".to_owned(),
+            fallback_model: None,
+            temperature: None,
+            max_tokens: None,
+        }
+    }
+
+    #[test]
+    fn c2_6_ollama_asks_for_a_big_context_window_and_others_do_not() {
+        assert_eq!(
+            extra_params(&cfg(Provider::Ollama)),
+            Some(serde_json::json!({ "num_ctx": 16384 }))
+        );
+        for other in [
+            Provider::Groq,
+            Provider::OpenAi,
+            Provider::Anthropic,
+            Provider::Bedrock,
+        ] {
+            assert_eq!(extra_params(&cfg(other)), None, "{other:?}");
+        }
+    }
 }
