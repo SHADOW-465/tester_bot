@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-26: A slow or stuck AI model can no longer cost you the whole run: the planners and the report agent each get a third of `--max-seconds`, then the built-in checks and the code-written report take over. A planner that gives no plan now says why on screen
 - 2026-12-25: Added `crates/qa-agents` (compile-time and `--roles-dir` role-pack loader, two-stage Read-Before-Work gates, three Rig `=0.47.1` agent microservices, Axum HTTP routers and `AgentOrchestrator`, issue #10). Not yet wired into the CLI
 - 2026-12-25: Added the Rust `qa` command and web API (`crates/qa-server`, issue #11): `qa run` with Ctrl+C handling, `qa serve`, `qa lint-doc`, `qa setup`, `qa doctor`, `qa version`. The TypeScript tool still works
 - 2026-12-25: Added the Rust runner and its Playwright sidecar (`crates/qa-runner`, `services/playwright-runner/`, issue #9). Nothing changes for users yet

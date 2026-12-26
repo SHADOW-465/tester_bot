@@ -6,6 +6,7 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Slow-model fix (branch `fix-planner-timeout`, spec criteria 2.10 and 2.11 in docs/specs/qa-server.md): found by running the tool with real small models on Colab. Planners and the report agent now have their own time limits
 - Issue #10 (`crates/qa-agents`): compile-time + `--roles-dir` role-pack verification (`TEAM_SOUL.md` + 11 files per agent), two-stage Read-Before-Work gates (`RoleAck`, `DocAck`, `ReportAck` + `verify_report`), 1-retry + safe degradation (`DOC COVERAGE INCOMPLETE` / `REPORT FALLBACK USED`), three Rig `=0.47.1` agent microservices (`functional`, `security`, `report`), Axum endpoints, and unified `AgentClient`/`AgentOrchestrator`. Spec: docs/specs/qa-agents.md
 - Issue #9 (`qa-runner`): merged in PR #25 (Playwright stdio sidecar, test steps, saved login, crawler, fixed checks, OSV + gitleaks, fallback HTML report). Specs: docs/specs/qa-runner.md, docs/specs/qa-runner-local-checks.md, docs/specs/qa-runner-fallback-report.md
 - Issue #7 (`qa-rules`): merged in PR #23 (rule packs in `rules/`, profiler, tiers L1-L3, verdict engine). Spec: docs/specs/qa-rules.md (four choices to confirm)

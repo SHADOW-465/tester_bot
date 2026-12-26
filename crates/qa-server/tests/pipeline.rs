@@ -258,6 +258,74 @@ async fn c2_4_and_c2_5_agent_cases_run_and_failed_planning_and_reports_are_flagg
     assert!(!file.to_string().contains(common::PASSWORD));
 }
 
+/// An agent that never answers, to stand in for a model that is far too slow.
+struct Stuck {
+    planners: bool,
+}
+
+impl AgentClient for Stuck {
+    fn plan_functional<'a>(
+        &'a self,
+        req: &'a FunctionalPlanRequest,
+    ) -> BoxFuture<'a, Result<FunctionalPlanOutcome, AgentError>> {
+        if self.planners {
+            Box::pin(std::future::pending())
+        } else {
+            Canned.plan_functional(req)
+        }
+    }
+
+    fn plan_security<'a>(
+        &'a self,
+        req: &'a SecurityPlanRequest,
+    ) -> BoxFuture<'a, Result<SecurityPlanOutcome, AgentError>> {
+        if self.planners {
+            Box::pin(std::future::pending())
+        } else {
+            Canned.plan_security(req)
+        }
+    }
+
+    fn generate_report<'a>(
+        &'a self,
+        _: &'a ReportRequest,
+    ) -> BoxFuture<'a, Result<ReportOutcome, AgentError>> {
+        Box::pin(std::future::pending())
+    }
+}
+
+#[tokio::test]
+async fn c2_10_planners_that_run_out_of_time_do_not_cost_the_built_in_checks() {
+    let site = start_site().await;
+    let mut options = options(doc(&site.url, "full"));
+    options.no_ai = false;
+    options.max_seconds = 24;
+    options.agents = Some(Agents::Custom(Arc::new(Stuck { planners: true })));
+    let (result, file, html) = run(options, "stuck-planners").await;
+
+    assert_eq!(result.state, RunState::Completed, "{:?}", result.note);
+    assert!(
+        !file["verdicts"].as_array().unwrap().is_empty(),
+        "the built-in checks must still run"
+    );
+    assert_eq!(file["doc_coverage_incomplete"], true);
+    assert!(html.contains("DOC COVERAGE INCOMPLETE"));
+}
+
+#[tokio::test]
+async fn c2_11_a_report_agent_that_runs_out_of_time_gives_way_to_the_code_report() {
+    let site = start_site().await;
+    let mut options = options(doc(&site.url, "full"));
+    options.no_ai = false;
+    options.max_seconds = 24;
+    options.agents = Some(Agents::Custom(Arc::new(Stuck { planners: false })));
+    let (result, file, html) = run(options, "stuck-report").await;
+
+    assert_eq!(result.state, RunState::Completed, "{:?}", result.note);
+    assert_eq!(file["report_fallback_used"], true);
+    assert!(html.contains("REPORT FALLBACK USED"));
+}
+
 #[tokio::test]
 async fn c2_8_the_verdict_comes_from_code_not_the_agent() {
     let site = start_site().await;

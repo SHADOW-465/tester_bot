@@ -27,6 +27,8 @@ In order: read the config and doc, check ownership, load rules and role packs, s
 2.7 Budgets: pages, requests and total seconds. Hitting one ends the run `incomplete` with the reason, and the report still gets written
 2.8 The verdict for every case and check comes from `qa_rules::decide`, and the overall outcome from `qa_core::verify::overall_status`. Nothing the AI writes can change either
 2.9 The exit code is 0 for a passed run, 1 if the run failed at the tier threshold, 2 for `rejected`, `failed`, or a usage error, and 3 for `incomplete`
+2.10 The two planners together get a third of `--max-seconds`. If they run out, the run carries on without AI cases: the built-in checks still run, the report shows DOC COVERAGE INCOMPLETE, and the run is not cut short
+2.11 The report agent gets a third of `--max-seconds`. If it runs out, the report that code writes is used and the report says REPORT FALLBACK USED
 
 ### 3. Stopping (Ctrl+C)
 3.1 Ctrl+C stops the sidecar and browser, marks the run `incomplete` with the note "Stopped by the user (Ctrl+C)", writes `run.json` and `report.html`, and exits. A second Ctrl+C exits at once
@@ -52,7 +54,7 @@ In order: read the config and doc, check ownership, load rules and role packs, s
 6.1 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and `npm run typecheck` pass (CI runs them on Windows)
 
 ## Notes
-- `--max-seconds` bounds the whole run; the crawl gets a quarter of it
+- `--max-seconds` bounds the whole run; the crawl gets a quarter of it, the planners a third and the report agent a third (never less than 2 seconds)
 - A run is `running` as soon as its folder exists, so `GET /v1/runs/{id}` works right after `POST /v1/runs`
 - The old TypeScript CLI also had `qa code` (print a new ownership code). It is not in this issue's command list, so it is not built: any random text can be the code
 - The dependency check in `qa serve` is off: requests carry no project folder
