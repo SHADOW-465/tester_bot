@@ -1,5 +1,5 @@
 # Spec: Camoufox research browser in the Windows release
-Date: 2026-12-26   Status: draft (waiting for Showmik's OK)
+Date: 2026-12-26   Status: agreed (Showmik, 2026-12-26); built except the research step itself
 
 ## My rough points (written before the interview)
 From Showmik on 2026-12-26:
