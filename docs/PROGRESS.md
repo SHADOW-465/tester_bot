@@ -5,7 +5,7 @@ Updated at the end of every session.
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
-- UI design mockup: docs/design/ui-mockup.html (9 pages, dialogs, light and dark, Christmas Material 3 theme with scenery and sounds, sample data only), built from Showmik's windows-ui-blueprint.md, which is not in the repo. Next: Showmik reviews it; building the real app needs a new decision and a spec
+- UI design mockup: docs/design/ui-mockup.html (Home composer with test choice, model search and offline preview, research then plan then approve, live progress with estimate, per-test reports with download, collapsible sidebar with history, 7-tab Settings; light and dark, Christmas Material 3 theme with scenery and sounds; sample data only), built from Showmik's windows-ui-blueprint.md, which is not in the repo. Next: Showmik reviews the new flow; building it needs the three new Proposed rows in DECISIONS.md OK'd and a spec
 - Issue #12 (`eval/`, `tests/cases/`, `qa-server/tests/eval_done_criteria.rs`): golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, `run_eval.py`), 13 `plan_v3` Section 5 reference YAML cases, full Section 9 Done Criteria integration tests (`rig_cassette` replay, payment `L3` escalation, CRLF+BOM `doc_hash`, custom `soul.md` flags, read-mode `POST` gate, Juice Shop criterion 10 scoring), and `InProcessAgentClient::shares_planner_model` telemetry fix. Spec: docs/specs/qa-eval.md
 - Issue #11 (`qa-server`): merged in PR #28 (`qa` CLI, Ctrl+C cleanup, `qa serve`, `setup`, `doctor`, `lint-doc`). Spec: docs/specs/qa-server.md
 - Issue #10 (`crates/qa-agents`): compile-time + `--roles-dir` role-pack verification (`TEAM_SOUL.md` + 11 files per agent), two-stage Read-Before-Work gates (`RoleAck`, `DocAck`, `ReportAck` + `verify_report`), 1-retry + safe degradation (`DOC COVERAGE INCOMPLETE` / `REPORT FALLBACK USED`), three Rig `=0.47.1` agent microservices (`functional`, `security`, `report`), Axum endpoints, and unified `AgentClient`/`AgentOrchestrator`. Spec: docs/specs/qa-agents.md
@@ -40,6 +40,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-26 (UI mockup, branch ui-mockup, draft PR #30): Showmik liked the look but found the flow hard to use, so Home became a composer above the footer (Security, Functionality or Both first; website, GitHub repo or local files; searchable model list, same or separate models; offline preview), followed by research, an editable plan to approve, live progress with an estimate, per-test reports with download, and a collapsible sidebar with History and Settings. Checked with a Playwright script in Chromium (no script errors, full flow, both themes, narrow screen). Three new Proposed rows in DECISIONS.md.
+
+## Earlier session
 2026-12-26 (issue #12): built `eval/` golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, stdlib-only `run_eval.py`), all 13 `tests/cases/*.yaml` reference cases, and `crates/qa-server/tests/eval_done_criteria.rs` (verifying Section 9 Done Criteria, shared/split `rig_cassette` replay, payment `L3` escalation, `CUSTOM ROLES` flags, read-mode `POST` gate, and OWASP Juice Shop parity scoring); fixed `InProcessAgentClient::shares_planner_model` forwarding in `qa-server`; also evaluated live Ollama `CyberCrew/notmythos-8b:latest` and conducted functional & security testing on `prithivi-007-AI/Mini-project`.
 
 ## Earlier session

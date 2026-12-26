@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QA checker mockup, Christmas edition</title>
-<meta name="claude:search" content="A clickable Christmas-themed design mockup of a Windows desktop app that checks a website for quality and basic security problems. Material 3 layout in warm red, holly green and gold on deep navy or cream, with falling snow, string lights, a tree of run ornaments, Santa's sleigh, reindeer, elves, bells and gifts to unwrap. Start a sample check, watch the sleigh deliver it and read the report, using sample data.">
+<meta name="claude:search" content="A clickable Christmas-themed design mockup of a Windows desktop app that checks a website, GitHub repo or local files for quality and basic security problems. Choose security, functionality or both, pick a connected model from a searchable list, approve a researched plan, watch the check run with an estimate, then download the report as .md, .pdf or .docx. Collapsible sidebar with history and settings. Sample data.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..600,0..1,0&icon_names=add,arrow_back,cancel,celebration,check,check_circle,close,content_copy,crop_square,dark_mode,dashboard,data_object,delete,description,dns,download,error,folder_open,health_and_safety,help,history,info,light_mode,more_vert,open_in_new,pending,play_arrow,play_circle,print,progress_activity,radio_button_unchecked,refresh,remove,replay,routine,save,search,settings,skip_next,stop_circle,upload_file,verified_user,visibility,visibility_off,volume_off,volume_up,warning&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..600,0..1,0&icon_names=add,arrow_back,article,auto_awesome,bolt,cancel,celebration,check,check_circle,close,cloud,content_copy,crop_square,dark_mode,dashboard,data_object,delete,description,dns,done_all,download,error,expand_more,fact_check,folder_open,health_and_safety,help,history,home,info,light_mode,lock,memory,menu,menu_open,more_vert,pending,picture_as_pdf,play_arrow,print,progress_activity,radio_button_unchecked,refresh,remove,replay,routine,save,search,settings,shield,skip_next,stop_circle,travel_explore,tune,verified_user,visibility,visibility_off,volume_off,volume_up,warning,wifi,wifi_off&display=block" rel="stylesheet">
 <style>
 /* Layout: Material 3 navigation rail and top app bar over a night sky (light theme: a snowy morning). A string of lights under the title bar,
    icicles under the app bar, snow on every card, and a snowy scene with gifts to unwrap at the foot of each page.
@@ -38,6 +38,7 @@
 :root[data-theme="dark"]{--md-surface:#030c27;--md-surface-bright:#222b47;--md-surface-dim:#030c27;--md-surface-container-lowest:#000000;--md-surface-container-low:#08122d;--md-surface-container:#0e1833;--md-surface-container-high:#151e3a;--md-surface-container-highest:#1b2540;--md-on-surface:#dfe4ff;--md-on-surface-variant:#a1aacc;--md-outline:#6b7494;--md-outline-variant:#3e4764;--md-inverse-surface:#faf8ff;--md-inverse-on-surface:#4b5472;--md-primary:#fe5c50;--md-on-primary:#320001;--md-primary-container:#c8352e;--md-on-primary-container:#ffffff;--md-primary-fixed:#c8352e;--md-primary-fixed-dim:#b72823;--md-on-primary-fixed:#ffffff;--md-on-primary-fixed-variant:#ffeae8;--md-secondary:#59a36e;--md-on-secondary:#001808;--md-secondary-container:#1e6b3c;--md-on-secondary-container:#dfffe2;--md-secondary-fixed:#1e6b3c;--md-secondary-fixed-dim:#0b5f31;--md-on-secondary-fixed:#ffffff;--md-on-secondary-fixed-variant:#9ce9ae;--md-tertiary:#d9a93a;--md-on-tertiary:#402d00;--md-tertiary-container:#ca9c2d;--md-on-tertiary-container:#312200;--md-tertiary-fixed:#d9a93a;--md-tertiary-fixed-dim:#ca9c2d;--md-on-tertiary-fixed:#322300;--md-on-tertiary-fixed-variant:#573f00;--md-error:#fe5b56;--md-on-error:#310002;--md-error-container:#920413;--md-on-error-container:#ffc1bc;--md-error-fixed:#fb5853;--md-error-fixed-dim:#e94c48;--md-on-error-fixed:#000000;--md-on-error-fixed-variant:#5c0007;--silver:#c9d1de;--sapphire:#8fb0ff;--sapphire-c:#1b3070;--sky1:#030a22;--sky2:#0a1a48;--sky3:#16306c;--star-o:1;--aur:.45;--hill1:#0c1a45;--hill2:#12266a;--ground:#e9f0ff;--ground2:#bccbea;--moon:#fff6d6;--moon-glow:rgba(190,210,255,.55);--flake-rgb:255,255,255;color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+body:has(#app.folded) #toasts{left:104px}
 body{font:14px/1.45 var(--font-body);color:var(--on-s);background:var(--surf);overflow:hidden}
 .ms{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:22px;line-height:1;display:inline-block;width:1em;overflow:hidden;white-space:nowrap;vertical-align:-5px;flex:none;font-variation-settings:"FILL" 0,"GRAD" 0,"opsz" 24}
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -79,7 +80,7 @@ code,.mono{font-family:var(--mono);font-size:12px}
 @keyframes glow{50%{opacity:.35}}
 
 /* window frame */
-#app{position:relative;z-index:1;display:grid;height:100%;grid-template-columns:84px minmax(0,1fr);grid-template-rows:34px 30px 72px minmax(0,1fr) 30px;grid-template-areas:"title title" "lights lights" "rail top" "rail main" "status status"}
+#app{position:relative;z-index:1;display:grid;height:100%;grid-template-columns:var(--rail,292px) minmax(0,1fr);transition:grid-template-columns .25s ease;grid-template-rows:34px 30px 72px minmax(0,1fr) 30px;grid-template-areas:"title title" "lights lights" "rail top" "rail main" "status status"}
 #titlebar,#lights,#status{background:var(--chrome);color:#dfe4ff}
 #titlebar{grid-area:title;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px}
 #titlebar .tlogo{width:22px;height:20px}
@@ -97,20 +98,33 @@ code,.mono{font-family:var(--mono);font-size:12px}
 #lights[data-mode=chase] .bulb circle{animation:chase 1.8s linear infinite;animation-delay:calc(var(--i) * .1s)}
 #lights[data-mode=off] .bulb circle{opacity:.16;filter:none}
 
-/* navigation rail */
-#side{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0;background:var(--s-low);border-right:1px solid var(--out-v);overflow-y:auto;scrollbar-width:none}
-.fab{position:relative;width:56px;height:56px;border:0;border-radius:18px;margin:14px 0 14px;background:var(--pri-c);color:var(--on-pri-c);box-shadow:var(--e3);cursor:pointer;flex:none;transition:transform .2s,border-radius .2s}
+/* sidebar: new check, history, settings. It folds to an icon rail. */
+#side{grid-area:rail;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px;background:var(--s-low);border-right:1px solid var(--out-v);overflow:hidden auto;scrollbar-width:thin}
+.menu-b{align-self:flex-start;flex:none}
+.fab{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;height:56px;border:0;border-radius:18px;margin:8px 0 10px;background:var(--pri-c);color:var(--on-pri-c);box-shadow:var(--e3);font:700 15px var(--font-body);cursor:pointer;flex:none;transition:transform .2s,border-radius .2s}
 .fab:hover{transform:translateY(-2px);border-radius:14px}
-.fab .ms{font-size:28px;vertical-align:-7px}
+.fab .ms{font-size:26px;vertical-align:0}
 .fabhat{position:absolute;left:-9px;top:-17px;width:34px;height:30px;transform:rotate(-14deg);pointer-events:none}
-.ri{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;padding:3px 0 5px;border:0;background:none;color:var(--on-sv);font:600 11.5px var(--font-body);cursor:pointer}
-.ri .pill{position:relative;display:grid;place-items:center;width:56px;height:32px;border-radius:16px;overflow:hidden;transition:background .2s}
-.ri:hover .pill{background:color-mix(in srgb,var(--on-s) 9%,transparent)}
-.ri[aria-current]{color:var(--on-s)}
-.ri[aria-current] .pill{background:var(--sec-c);color:var(--on-sec-c)}
-.ri[aria-current] .ms{font-variation-settings:"FILL" 1,"GRAD" 0,"opsz" 24}
-.ri[data-arg=new]{display:none}
-.ri .count{position:absolute;top:2px;right:8px;min-width:16px;height:16px;border-radius:8px;background:var(--err);color:var(--surf);font-size:10px;line-height:16px;font-weight:700;text-align:center;padding:0 4px}
+.nd{position:relative;display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;border:0;border-radius:24px;background:none;color:var(--on-sv);font:600 14px var(--font-body);cursor:pointer;text-align:left;flex:none}
+.nd:hover{background:color-mix(in srgb,var(--on-s) 9%,transparent);color:var(--on-s)}
+.nd[aria-current]{background:var(--sec-c);color:var(--on-sec-c)}
+.nd[aria-current] .ms{font-variation-settings:"FILL" 1,"GRAD" 0,"opsz" 24}
+.nd .lbl{flex:1;white-space:nowrap} .nd small{font-weight:500;font-size:12px;opacity:.8}
+.nd .count{position:absolute;top:6px;left:32px;min-width:16px;height:16px;border-radius:8px;background:var(--err);color:var(--surf);font-size:10px;line-height:16px;font-weight:700;text-align:center;padding:0 4px}
+.hist{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px;overflow-y:auto;min-height:48px;flex:0 1 auto;scrollbar-width:thin}
+.hi{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:14px;background:none;color:var(--on-s);font:inherit;text-align:left;cursor:pointer;flex:none}
+.hi:hover{background:color-mix(in srgb,var(--on-s) 9%,transparent)}
+.hi[aria-current]{background:var(--sec-c);color:var(--on-sec-c)}
+.hi .dot{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#0000 45%),var(--b);box-shadow:0 0 6px color-mix(in srgb,var(--b) 70%,transparent)}
+.hi .t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.hi b{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1 0 8px}
+#app.folded{--rail:84px}
+.folded #side{align-items:center;padding:12px 0}
+.folded .menu-b{align-self:center}
+.folded .fab{width:56px} .folded .fab .lbl,.folded .nd .lbl,.folded .nd small,.folded .hist{display:none}
+.folded .nd{width:56px;padding:0;justify-content:center} .folded .nd .count{left:30px}
 
 /* top app bar */
 #top{grid-area:top;position:relative;display:flex;align-items:center;gap:8px;padding:0 18px;background:var(--s-low);border-bottom:1px solid var(--out-v);z-index:2}
@@ -263,7 +277,7 @@ dialog h2{font:700 22px/1.25 var(--font-display)}
 dialog .btn{background:none;color:var(--pri);padding:0 14px}
 dialog .btn.danger{box-shadow:none}
 dialog .btn.primary{background:none;color:var(--pri)}
-#toasts{position:fixed;left:104px;bottom:44px;display:flex;flex-direction:column;gap:8px;max-width:min(440px,calc(100vw - 32px));z-index:7}
+#toasts{position:fixed;left:312px;bottom:44px;display:flex;flex-direction:column;gap:8px;max-width:min(440px,calc(100vw - 32px));z-index:7}
 #toasts div{background:var(--inv);color:var(--on-inv);border-left:5px solid var(--ter);border-radius:8px;padding:13px 16px;box-shadow:var(--e3);animation:slide .25s ease-out}
 #toasts div.ok{border-left-color:#4fcf7a} #toasts div.bad{border-left-color:#ff5a4e} #toasts div.warn{border-left-color:#ffcf5c}
 .menu{position:fixed;z-index:7;background:var(--s-high);border-radius:12px;padding:6px 0;display:flex;flex-direction:column;min-width:180px;box-shadow:var(--e3)}
@@ -298,17 +312,79 @@ dialog .btn.primary{background:none;color:var(--pri)}
 .wave{transform-box:fill-box;transform-origin:0 100%;animation:ring 2.6s ease-in-out infinite}
 .scene .hint{fill:#34456f;font:600 13px var(--font-body)}
 .scene [data-act]:focus-visible{outline:3px solid var(--ter);outline-offset:3px}
+/* home composer, model picker, stages, plan and progress */
+.composer{position:sticky;bottom:-18px;z-index:3;display:flex;flex-direction:column;gap:12px;background:var(--s-high);box-shadow:var(--e3);border-top:3px solid var(--pri-c)}
+.ask h2{margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--out);background:var(--s-low);color:var(--on-s);font:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.tile:hover{background:var(--s-top);transform:translateY(-1px)}
+.tile .ms{font-size:28px;color:var(--pri)}
+.tile b{display:block;font-size:15px} .tile small{display:block;color:var(--on-sv);font-size:12px;line-height:1.35}
+.tile[aria-pressed=true]{background:var(--sec-c);color:var(--on-sec-c);border-color:transparent}
+.tile[aria-pressed=true] .ms,.tile[aria-pressed=true] small{color:inherit}
+.tile[aria-pressed=true]::after{content:"\2713";position:absolute;right:14px;top:10px;font-weight:700}
+.picked .tile{padding:8px 14px} .picked .tile small{display:none}
+.crow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.crow>.grow{flex:1 1 220px}
+.crow.end{align-items:center;justify-content:flex-end}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0} .fld .lab{font-weight:600;font-size:13px;color:var(--on-sv)}
+.pick{display:flex;align-items:center;gap:10px;height:48px;width:100%;padding:0 12px;border:1px solid var(--out);border-radius:12px;background:var(--surf);color:var(--on-s);font:inherit;cursor:pointer;text-align:left}
+.pick:hover{border-color:var(--on-s)} .pick.bad{border-color:var(--bad-fg)}
+.pick .nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.pick b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pick small{color:var(--on-sv);font-size:12px}
+.why{font-size:13px}
+.opts{border-top:1px solid var(--out-v);padding-top:12px}
+.pickm{width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;padding:8px;gap:4px;overflow:hidden}
+.pickm .srch{display:flex;align-items:center;gap:8px;border:1px solid var(--out);border-radius:12px;padding:0 10px;background:var(--surf);color:var(--on-sv)}
+.pickm .srch input{border:0;background:none;box-shadow:none;padding:10px 0;outline:none}
+.pickm #plist{overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:0}
+.pickm .mh,.dl .mh{font:700 11px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--on-sv);padding:10px 12px 4px}
+.pickm .mi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:10px}
+.pickm .mi:hover:not(:disabled){background:color-mix(in srgb,var(--on-s) 9%,transparent)}
+.pickm .mi[aria-selected=true]{background:var(--sec-c);color:var(--on-sec-c)}
+.pickm .mi:disabled{opacity:.5;cursor:not-allowed}
+.pickm .mi .nm{flex:1;min-width:0;display:flex;flex-direction:column} .pickm .mi small{opacity:.75;font-size:12px}
+.pickm .mi.foot{border-top:1px solid var(--out-v);border-radius:0 0 10px 10px;margin-top:4px;color:var(--pri)}
+.pad{padding:10px 12px;margin:0}
+.dl{min-width:270px;padding:8px} .dl .dlr{display:flex;gap:6px;padding:0 4px 8px}
+.dl .dlr button{display:flex;gap:6px;align-items:center;border:1px solid var(--out-v);border-radius:10px;padding:8px 12px}
+#stage{display:flex;flex-direction:column;gap:18px}
+.stages{display:flex;list-style:none;margin:0;padding:0}
+.stages li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12.5px;font-weight:600;color:var(--on-sv)}
+.stages li+li::before{content:"";position:absolute;top:16px;right:50%;width:100%;height:3px;background:var(--out-v)}
+.stages li.done+li::before,.stages li.active::before{background:var(--sec)}
+.stages .dot{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--s-top);color:var(--on-sv);font-weight:700}
+.stages .dot .ms{font-size:20px}
+.stages li.done .dot{background:var(--sec);color:var(--on-sec)}
+.stages li.active{color:var(--on-s)} .stages li.active .dot{background:var(--pri-c);color:var(--on-pri-c);box-shadow:var(--e3)}
+.steps small{display:block;color:var(--on-sv);font-size:12px} .steps li.active small{color:inherit;opacity:.85}
+.eta{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap} .eta b{font:700 32px/1 var(--font-display);color:var(--pri)}
+.pi{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--out-v);border-radius:14px;cursor:pointer}
+.pi b{font-weight:600} .pi small{display:block;color:var(--on-sv);font-size:12px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto}
+.bub{max-width:min(560px,85%);padding:10px 14px;border-radius:18px;line-height:1.4}
+.bub.ai{background:var(--s-top);border-bottom-left-radius:6px;align-self:flex-start}
+.bub.you{background:var(--pri-c);color:var(--on-pri-c);border-bottom-right-radius:6px;align-self:flex-end}
+.sticky{position:sticky;bottom:-18px;z-index:3}
+.nowline{display:flex;gap:14px;align-items:flex-start} .nowline .ms{font-size:32px;color:var(--pri)} .nowline p{margin:2px 0 0}
+.spin .ms{animation:spin 1s linear infinite}
+.eta2{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--on-sv)} .eta2 b{color:var(--on-s);font-size:15px}
+.bgl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px} .bgl li{display:flex;gap:10px;align-items:center;font-size:13px} .bgl .ms{color:var(--ter);font-size:18px}
+.trk{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pri-c);color:var(--on-pri-c);font:700 16px var(--font-display)}
 @media (max-width:860px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:34px 30px 64px minmax(0,1fr) 64px 30px;grid-template-areas:"title" "lights" "top" "main" "rail" "status"}
-  #side{flex-direction:row;justify-content:space-around;padding:4px;border-right:0;border-top:1px solid var(--out-v);gap:0}
-  .fab{display:none} .ri[data-arg=new]{display:flex}
-  .ri{flex:1;width:auto;min-width:0;padding:2px 0} .ri .pill{width:44px} .ri .label{display:none} .ri[aria-current] .label{display:block;font-size:10px}
+  #side{flex-direction:row;justify-content:space-around;align-items:center;padding:4px 8px;border-right:0;border-top:1px solid var(--out-v);gap:4px;overflow:hidden}
+  .menu-b,.hist,.sp,.nd small,.fabhat{display:none}
+  .fab{margin:0;height:48px;padding:0 18px;border-radius:16px;width:auto!important}
+  .nd{flex:1;flex-direction:column;justify-content:center;gap:2px;height:52px;padding:0!important;width:auto!important;border-radius:14px;font-size:11px} .nd .lbl{display:block!important;flex:none}
+  .tiles{grid-template-columns:minmax(0,1fr)} .stages li{font-size:11px}
   #top{padding:0 10px} #top h1{font-size:19px} #top .tag{display:none}
   #main{padding:16px 12px 12px}
   .cols,.cols.two{grid-template-columns:minmax(0,1fr)}
   .greet{grid-template-columns:minmax(0,1fr)} .tree{justify-self:center}
   .greet .script{font-size:52px}
-  #toasts{left:12px;bottom:112px}
+  #toasts{left:12px!important;bottom:112px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#flyer{display:none}}
 </style>
@@ -531,204 +607,336 @@ The newsletter form is known to be broken.
 `;
 
 const RUNS = [
-  {id:'20261226091412',url:'http://localhost:3000',mode:'full',ai:true,tier:'L2',state:'completed',outcome:'FailedTierThreshold',pages:18,reqs:212,blocked:7},
-  {id:'20261225184030',url:'https://staging.example.com',mode:'read',ai:true,tier:'L2',state:'completed',outcome:'Passed',pages:22,reqs:301,blocked:3},
-  {id:'20261225102201',url:'http://localhost:4000',mode:'full',ai:false,tier:'L1',state:'incomplete',outcome:'Incomplete',pages:25,reqs:500,blocked:1},
-  {id:'20261224170915',url:'https://shop.example.com',mode:'read',ai:false,tier:'—',state:'rejected',outcome:'Rejected',pages:0,reqs:0,blocked:0},
-  {id:'20261224090000',url:'http://localhost:3000',mode:'full',ai:true,tier:'L2',state:'completed',outcome:'Passed',pages:17,reqs:198,blocked:4},
+  {id:'20261226091412',url:'http://localhost:3000',mode:'full',ai:true,tier:'L2',state:'completed',outcome:'FailedTierThreshold',pages:18,reqs:212,blocked:7,tests:'both',models:{security:'groq|openai/gpt-oss-120b',functionality:'groq|openai/gpt-oss-120b'}},
+  {id:'20261225184030',url:'https://staging.example.com',mode:'read',ai:true,tier:'L2',state:'completed',outcome:'Passed',pages:22,reqs:301,blocked:3,tests:'security',models:{security:'groq|llama-3.3-70b-versatile'}},
+  {id:'20261225102201',url:'http://localhost:4000',mode:'full',ai:true,tier:'—',state:'incomplete',outcome:'Incomplete',pages:25,reqs:500,blocked:1,tests:'functionality',models:{functionality:'ollama|llama3.1:8b'}},
+  {id:'20261224170915',url:'https://shop.example.com',mode:'read',ai:false,tier:'—',state:'rejected',outcome:'Rejected',pages:0,reqs:0,blocked:0,tests:'both',models:{}},
+  {id:'20261224090000',url:'http://localhost:3000',mode:'full',ai:true,tier:'L2',state:'completed',outcome:'Passed',pages:17,reqs:198,blocked:4,tests:'both',models:{security:'groq|openai/gpt-oss-120b',functionality:'ollama|qwen2.5-coder:7b'}},
 ];
 
 const S = {
-  page:'dashboard', folded:false, theme:'dark', runs:RUNS.slice(), current:RUNS[0].id, live:null,
-  setupNeeded:false, allBanners:false, server:false, setupRunning:false, setupLog:'', doctorAt:'09:12',
-  form:{url:'http://localhost:3000', doc:'C:\\projects\\print-shop\\qa-doc.md', out:'qa-runs', mode:'full', host:'', hosts:['localhost'], code:'', showCode:false,
-        noai:false, config:'', env:'', fm:'', sm:'', rm:'', pages:25, reqs:500, secs:900, browser:'', channel:'Playwright Default', rules:'', roles:'', backend:'cli', advanced:false},
+  page:'dashboard', folded:false, online:true, theme:'dark', runs:RUNS.slice(), current:RUNS[0].id, live:null,
+  setupNeeded:false, allBanners:false, server:false, setupRunning:false, setupLog:'', doctorAt:'09:12', planAsk:'',
+  conn:[
+    {id:'groq', name:'Groq', local:false, env:'GROQ_API_KEY', on:true, models:['openai/gpt-oss-120b','llama-3.3-70b-versatile','qwen/qwen3-32b']},
+    {id:'ollama', name:'Ollama', local:true, host:'http://127.0.0.1:11434', on:true, models:['llama3.1:8b','qwen2.5-coder:7b','mistral:7b']},
+    {id:'openai', name:'OpenAI', local:false, env:'OPENAI_API_KEY', on:false, models:['gpt-4.1','gpt-4.1-mini']},
+    {id:'anthropic', name:'Anthropic', local:false, env:'ANTHROPIC_API_KEY', on:false, models:['claude-sonnet-5-6','claude-haiku-5-5']},
+  ],
+  form:{tests:null, kind:'site', url:'http://localhost:3000', repo:'https://github.com/acme/print-shop', local:'C:\\projects\\print-shop', sec:'groq|openai/gpt-oss-120b', fun:'groq|openai/gpt-oss-120b', same:true, about:'', research:true, opts:false,
+        doc:'C:\\projects\\print-shop\\qa-doc.md', out:'qa-runs', mode:'full', host:'', hosts:['localhost'], code:'', showCode:false, pages:25, reqs:500, secs:900},
   doc:{app:'print-shop', version:'1.0', base_url:'http://localhost:3000', mode:'full', app_type:['shop'], factors:['login','payments'], hosts:['localhost'], host:'',
        accounts:[['user','TEST_USER_EMAIL','TEST_USER_PASS']], body:TEMPLATE_BODY, view:'split', dirty:false, problems:[], hash:''},
-  report:{tab:1, zoom:100, q:'', status:'All', sev:'All', impact:'All', sort:'Severity'}, map:{q:'', code:'All'},
-  hist:{q:'', state:'All', mode:'All', ai:'All', tier:'All'},
+  report:{tab:0, which:'security', zoom:100, q:'', status:'All', sev:'All', impact:'All', sort:'Severity'}, map:{q:'', code:'All'},
+  hist:{q:'', state:'All', mode:'All', tests:'All', tier:'All'},
   doctor:{noai:false, config:'qa.toml', env:'.env', browser:''},
   api:{addr:'127.0.0.1:8080', tokenFile:'', max:2, rate:30, mode:'in-process', f:'http://127.0.0.1:8081', s:'http://127.0.0.1:8082', r:'http://127.0.0.1:8083', noai:false, out:'qa-runs', config:'', env:'', rules:'', roles:'', browser:''},
-  prefs:{tab:0, routing:'Single shared model', provider:'groq', model:'openai/gpt-oss-120b', fallback:'', temp:0.2, tokens:4096, env:'.env', out:'qa-runs', rules:'', roles:'', browser:'Playwright Default', pages:25, reqs:500, secs:900, confirmDelete:true, warnClose:true, dirty:false},
+  prefs:{tab:0, temp:0.2, tokens:4096, research:true, depth:'Normal', env:'.env', out:'qa-runs', rules:'', roles:'', browser:'Playwright Default', pages:25, reqs:500, secs:900, confirmDelete:true, warnClose:true, dirty:false},
 };
 
-const PAGES = {dashboard:['Dashboard','dashboard'], new:['New run','play_circle'], live:['Live run','progress_activity'], report:['Run report','description'],
-  doc:['Test document','upload_file'], history:['Run history','history'], doctor:['Setup & doctor','health_and_safety'], server:['API server','dns'], prefs:['Settings','settings']};
-const NAV = ['dashboard','new','doc','history','doctor','server','prefs'];
-const running = () => S.live && ['RUNNING','STOPPING...'].includes(S.live.state);
+const PAGES = {dashboard:['Home','home'], live:['Check in progress','progress_activity'], report:['Run report','description'], history:['Run history','history'], prefs:['Settings','settings']};
+/* old page names still work: new = Home, the rest live in Settings */
+const ALIAS = {new:['dashboard'], doc:['prefs',2], doctor:['prefs',3], server:['prefs',4]};
+const running = () => S.live && ['RESEARCHING','AWAITING APPROVAL','RUNNING','STOPPING...'].includes(S.live.state);
 const runById = id => S.runs.find(r=>r.id===id);
 const isLocal = u => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:\/]|$)/i.test(u.trim());
+const cap = s => s[0].toUpperCase()+s.slice(1);
+const TESTLABEL = {security:'Security only', functionality:'Functionality only', both:'Security + Functionality'};
+const TESTSHORT = {security:'Security', functionality:'Functionality', both:'Both'};
 
-/* ---------- shell: navigation rail, top app bar, status bar ---------- */
-const RAIL = {dashboard:['Home','dashboard'], new:['New run','play_circle'], live:['Live','progress_activity'], doc:['Test doc','upload_file'], history:['History','history'], doctor:['Setup','health_and_safety'], server:['API','dns'], prefs:['Settings','settings']};
+/* models are 'provider|model', or 'none' for built-in checks without AI */
+const prov = id => S.conn.find(c=>c.id===id);
+const mparts = v => { const i = v.indexOf('|'); return i<0 ? null : [v.slice(0,i), v.slice(i+1)]; };
+const modelLabel = v => mparts(v) ? mparts(v)[1] : 'No AI (built-in)';
+const modelOK = v => { const m = mparts(v); if (!m) return true; const c = prov(m[0]); return !!c && c.on && c.models.includes(m[1]) && (c.local || S.online); };
+const isApi = v => { const m = mparts(v); return !!m && !prov(m[0])?.local; };
+const modelsUsed = () => { const f = S.form, t = f.tests, o = {}; if (t!=='functionality') o.security = f.sec; if (t!=='security') o.functionality = t==='both' && f.same ? f.sec : f.fun; return o; };
+const netNeeds = () => { const f = S.form, n = [];
+  if (f.kind==='site' && !isLocal(f.url)) n.push('website link'); if (f.kind==='repo') n.push('GitHub repo');
+  const api = Object.values(modelsUsed()).filter(isApi); if (api.length) n.push([...new Set(api.map(v=>prov(mparts(v)[0])?.name))].join(' and ')+' model');
+  return n; };
+const blockReason = () => { const f = S.form; if (!f.tests) return 'Choose what to check first.';
+  if (!{site:f.url, repo:f.repo, local:f.local}[f.kind].trim()) return 'Add what to test.';
+  if (Object.values(modelsUsed()).some(v=>!modelOK(v))) return S.online ? 'Pick a model that is connected.' : 'No internet: pick a local Ollama model or No AI.';
+  if (!S.online && netNeeds().length) return 'No internet: choose a local folder or a localhost address.';
+  if (S.setupNeeded) return 'Run setup first (Settings, Setup and health).';
+  if (running()) return 'A check is already running.';
+  return ''; };
+/* ---------- shell: collapsible sidebar (new check, history, settings), top app bar, status bar ---------- */
+const ORN = {Passed:'#d9a93a', FailedTierThreshold:'#c62e2e', Incomplete:'#c9d1de', Rejected:'#2f5fb8'};
+const ornColor = r => r.state==='running' ? '#3fae6a' : ORN[r.outcome] || '#c9d1de';
+const hostOf = u => /^https?:\/\//.test(u) ? u.replace(/^https?:\/\//,'').replace(/\/.*$/,'') : u.replace(/^github\.com\//,'').split(/[\\/]/).filter(Boolean).pop() || u;
+const shortDate = id => `${id.slice(6,8)}/${id.slice(4,6)} ${id.slice(8,10)}:${id.slice(10,12)}`;
 function shell(){
-  const items = NAV.slice(); if (S.live) items.splice(2,0,'live');
-  const here = S.page==='report' ? 'history' : S.page;
-  $('#side').innerHTML = `<button class="fab" data-act="go" data-arg="new" title="New run (Ctrl+N)" aria-label="New run">${ic('add')}<svg class="fabhat" aria-hidden="true"><use href="#i-hat"/></svg></button>`
-    + items.map(p=>`<button class="ri" data-act="go" data-arg="${p}" ${here===p?'aria-current="page"':''} title="${PAGES[p][0]}"><span class="pill">${ic(RAIL[p][1])}</span><span class="label">${RAIL[p][0]}</span>${p==='doctor'&&S.setupNeeded?'<span class="count">2</span>':''}${p==='live'&&running()?'<span class="count">1</span>':''}</button>`).join('');
+  $('#app').classList.toggle('folded', S.folded);
+  const f = S.folded, here = S.page==='report' ? 'history' : S.page;
+  const cur = (p) => here===p ? 'aria-current="page"' : '';
+  const hist = S.runs.length ? S.runs.slice(0,12).map(r=>{ const live = r.state==='running';
+    return `<button class="hi" ${S.page==='report'&&S.current===r.id?'aria-current="page"':''} data-act="${live?'go':'open'}" data-arg="${live?'live':r.id}" title="${esc(r.url)}"><i class="dot" style="--b:${ornColor(r)}"></i><span class="t"><b>${esc(hostOf(r.url))}</b><small>${TESTSHORT[r.tests||'both']} · ${shortDate(r.id)}${live?' · running':''}</small></span></button>`; }).join('')
+    : '<p class="muted pad">No checks yet.</p>';
+  $('#side').innerHTML = `<button class="ib menu-b" data-act="fold" aria-expanded="${!f}" aria-label="${f?'Expand':'Collapse'} the sidebar" title="${f?'Expand':'Collapse'} the sidebar">${ic(f?'menu':'menu_open')}</button>
+    <button class="fab ext" data-act="go" data-arg="dashboard" ${cur('dashboard')} title="New check (Ctrl+N)">${ic('add')}<span class="lbl">New check</span><svg class="fabhat" aria-hidden="true"><use href="#i-hat"/></svg></button>
+    <button class="nd hhead" data-act="go" data-arg="history" ${cur('history')} title="Run history">${ic('history')}<span class="lbl">History</span><small>See all</small></button>
+    <div class="hist" role="list" aria-label="Recent checks">${hist}</div><span class="sp"></span>
+    <button class="nd" data-act="go" data-arg="prefs" ${cur('prefs')} title="Settings">${ic('settings')}<span class="lbl">Settings</span>${S.setupNeeded?'<span class="count">2</span>':''}</button>`;
   const state = running() ? S.live.state : 'Idle', r = S.page==='report' ? runById(S.current) : null;
   const themes = {system:'routine', light:'light_mode', dark:'dark_mode'};
+  const pre = running() && ['RESEARCHING','AWAITING APPROVAL'].includes(state);
   $('#top').innerHTML = `<div class="ttl"><h1>${PAGES[S.page][0]}</h1><p class="tag">${r?`Run ${r.id} on ${esc(r.url)}`:TAGLINE[S.page]}</p></div><span class="gap"></span>
-    ${state==='Idle'?'':chip(state==='RUNNING'?'Running':'Stopping...', state==='RUNNING'?'brand':'warn')}
-    ${running()?btn('Stop run','askStop',{icon:'stop_circle',kind:'danger small'}):''}
+    ${state==='Idle'?'':chip({RESEARCHING:'Researching','AWAITING APPROVAL':'Needs your OK',RUNNING:'Running','STOPPING...':'Stopping...'}[state], state==='AWAITING APPROVAL'||state==='STOPPING...'?'warn':'brand')}
+    ${running()?btn(pre?'Cancel check':'Stop run','askStop',{icon:'stop_circle',kind:'danger small'}):''}
     <button class="ib" data-act="sound" aria-pressed="${S.sound}" title="Jingle sounds: ${S.sound?'on':'off'}" aria-label="Jingle sounds: ${S.sound?'on':'off'}">${ic(S.sound?'volume_up':'volume_off')}</button>
     <button class="ib" data-act="santa" title="Call Santa" aria-label="Call Santa">${ic('celebration')}</button>
     <button class="ib" data-act="theme" title="Theme: ${S.theme}" aria-label="Theme: ${S.theme}">${ic(themes[S.theme])}</button>`;
   const need = S.setupNeeded;
   $('#status').innerHTML = `<button data-act="go" data-arg="doctor">qa 0.1.0 &nbsp; node 24.11 &nbsp; playwright ${need?'not found':'1.57'}</button>
     <span>${chip(need?'Needs setup':'Ready', need?'warn':'ok')}</span>
+    <button data-act="net" title="Preview what happens without internet">${ic(S.online?'wifi':'wifi_off')} Internet: ${S.online?'online':'offline (preview)'}</button>
     <button data-act="go" data-arg="server">${ic('dns')} API server: ${S.server?'listening '+esc(S.api.addr):'off'}</button>
-    <button data-act="toast" data-arg="The app opens ${esc(S.form.out)} in File Explorer.">${ic('folder_open')} ./${esc(S.form.out)}</button>
     <button class="end" data-act="states">${ic('info')} Sample data. Preview other states</button>`;
 }
 
-/* ---------- 1 dashboard ---------- */
+/* ---------- home: greeting, stats and the composer where a check starts ---------- */
 const reportBtn = r => r.state==='running' ? btn('Live monitor','go',{kind:'small',arg:'live'}) : btn('Open report','open',{kind:'small',arg:r.id});
 const startedAt = id => `${id.slice(0,4)}-${id.slice(4,6)}-${id.slice(6,8)} ${id.slice(8,10)}:${id.slice(10,12)}`;
 const setupBanner = () => S.setupNeeded ? `<div class="banner">${ic('warning')}<span class="grow">Chromium and gitleaks are not installed, so checks can't run yet.</span>${btn('Run setup now','setup',{kind:'primary small'})}${btn('View diagnostics','go',{kind:'small',arg:'doctor'})}</div>` : '';
-/* The greeting card: every run hangs on the tree as an ornament. Click one to open its report. */
-const ORN = {Passed:'#d9a93a', FailedTierThreshold:'#c62e2e', Incomplete:'#c9d1de', Rejected:'#2f5fb8'};
 const SLOTS = [[50,30],[38,49],[63,50],[28,70],[52,71],[72,73]];
 function greeting(){
   const runs = S.runs.slice(0,SLOTS.length);
   const legend = [['Passed','#d9a93a'],['Failed','#c62e2e'],['Incomplete','#c9d1de'],['Rejected','#2f5fb8'],...(runs.some(r=>r.state==='running')?[['Running','#3fae6a']]:[])]
     .map(([n,c])=>`<span><i style="--b:${c}"></i>${n}</span>`).join('');
   const orns = runs.map((r,i)=>{
-    const live = r.state==='running', c = live ? '#3fae6a' : ORN[r.outcome] || '#c9d1de', label = `${startedAt(r.id)}, ${r.url}: ${live?'running':r.outcome}`;
-    return `<button class="orn" style="left:${SLOTS[i][0]}%;top:${SLOTS[i][1]}%;--b:${c};animation-delay:${(-i*.7).toFixed(1)}s" data-act="${live?'go':'open'}" data-arg="${live?'live':r.id}" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 40 52" aria-hidden="true"><use href="#i-ball"/></svg></button>`;
+    const live = r.state==='running', label = `${startedAt(r.id)}, ${r.url}: ${live?'running':r.outcome}`;
+    return `<button class="orn" style="left:${SLOTS[i][0]}%;top:${SLOTS[i][1]}%;--b:${ornColor(r)};animation-delay:${(-i*.7).toFixed(1)}s" data-act="${live?'go':'open'}" data-arg="${live?'live':r.id}" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 40 52" aria-hidden="true"><use href="#i-ball"/></svg></button>`;
   }).join('');
   return `<section class="panel greet"><div><span class="script">Check it twice</span><h2>before you ship.</h2>
-    <p>Every run hangs on the tree as an ornament. Click one to read its report.</p><div class="legend">${legend}</div>
-    <div class="row">${btn('Start a check','go',{icon:'play_arrow',kind:'primary',arg:'new'})}${btn('Run history','go',{arg:'history'})}</div></div>
+    <p>${S.runs.length?'Every check hangs on the tree as an ornament. Click one to read its report.':"Santa's list is empty. Choose what to check below and your first ornament will hang here."}</p><div class="legend">${legend}</div></div>
     <div class="tree"><svg viewBox="0 0 120 160" aria-hidden="true"><use href="#i-tree"/></svg>${orns}</div></section>`;
 }
-
+const TESTS = [['security','Security','shield','Weak spots: cookies, headers, logins, exposed files.'],['functionality','Functionality','fact_check','Does it work: sign in, search, cart, forms.'],['both','Both','done_all','Run both and get two reports.']];
+const modelBtn = (which,label) => { const v = S.form[which], m = mparts(v), ok = modelOK(v), c = m && prov(m[0]);
+  return `<div class="fld"><span class="lab">${label}</span><button class="pick ${ok?'':'bad'}" data-act="pick" data-arg="${which}" aria-haspopup="listbox" aria-label="${label}: ${esc(modelLabel(v))}">${ic(m?(c?.local?'memory':'cloud'):'bolt')}<span class="nm"><b>${esc(modelLabel(v))}</b><small>${m?`${esc(c?.name||m[0])} · ${c?.local?'local':'online'}${ok?'':' · unavailable'}`:'Built-in checks, no AI'}</small></span>${ic('expand_more')}</button></div>`; };
+function pickList(which, q){
+  q = q.trim().toLowerCase(); const cur = S.form[which];
+  const mi = (v,name,sub,tag,ok) => `<button class="mi" role="option" aria-selected="${cur===v}" data-act="setModel" data-arg="${which}|${v}" ${ok?'':'disabled'}><span class="nm"><b>${esc(name)}</b><small>${esc(sub)}</small></span>${tag}${cur===v?ic('check'):''}</button>`;
+  const none = !q || 'no ai built-in checks offline'.includes(q) ? mi('none','No AI','Built-in checks only. No key needed, works offline.',chip('Offline','ok'),true) : '';
+  const groups = S.conn.filter(c=>c.on).map(c=>{ const items = c.models.filter(m=>`${c.name} ${m}`.toLowerCase().includes(q)); if (!items.length) return '';
+    const ok = c.local || S.online;
+    return `<div class="mh">${c.name} · ${c.local?'on this PC':'online'}</div>` + items.map(m=>mi(`${c.id}|${m}`, m, c.local?'Runs on this PC, works offline':ok?'Needs internet':'Needs internet (you are offline)', c.local?chip('Local','ok'):chip('Online','brand'), ok)).join(''); }).join('');
+  const empty = !S.conn.some(c=>c.on) ? '<p class="muted pad">No API or Ollama is connected yet.</p>' : (!none && !groups ? `<p class="muted pad">No model matches "${esc(q)}".</p>` : '');
+  return none + groups + empty + `<button class="mi foot" data-act="connectMore">${ic('add')}<span class="nm"><b>Connect an API or Ollama</b><small>Opens Settings, Models</small></span></button>`;
+}
+const ownRow = () => { const f = S.form; return `<div class="crow own"><div>${chip('Live site: needs your ownership code','warn')}</div><div class="grow">${field('Ownership code','form.code',{type:f.showCode?'text':'password', extra:'autocomplete="off"'})}</div><button class="btn small" data-act="flip" data-arg="form.showCode" aria-label="Show or hide the code">${ic(f.showCode?'visibility_off':'visibility')}</button>${btn('How it works','ownership',{kind:'small',icon:'help'})}</div>`; };
+const optionsPanel = () => { const f = S.form; return `<div class="opts cols two">
+  <div class="stack">${seg('form.mode',[['full','Full'],['read','Read-only']])}<span class="muted">${f.mode==='full'?'Allows state-changing requests to listed hosts.':'Only GET, HEAD and OPTIONS.'}</span>
+    ${sw('Look up the best way to test on the web first (needs internet)','form.research')}
+    ${field('Test document (optional)','form.doc')}<div class="row">${btn('Browse','browse',{kind:'small',arg:'a qa-doc.md file'})}${btn('Edit','go',{kind:'small',arg:'doc'})}${btn('Reset options','reset',{kind:'small'})}</div></div>
+  <div class="stack"><label class="field">Additional allowed hosts<input id="form.host" type="text" data-bind="form.host" data-enter="addHost" value="${esc(f.host)}" placeholder="Type a hostname and press Enter"></label>
+    <div class="tags">${f.hosts.map((h,i)=>`<button class="chip" data-act="delHost" data-arg="${i}" aria-label="Remove ${esc(h)}">${esc(h)} ${ic('close')}</button>`).join('')}</div>
+    <div class="row">${['pages','reqs','secs'].map((k,i)=>`<div class="grow">${field(['Max pages','Max requests','Max seconds'][i],'form.'+k,{type:'number',extra:'min="1"'})}</div>`).join('')}</div></div></div>`; };
+function composer(){
+  const f = S.form, t = f.tests;
+  const ask = `<div class="ask"><h2>What should I check?</h2><div class="tiles" role="group" aria-label="What to check">${TESTS.map(([v,l,i,d])=>`<button class="tile" aria-pressed="${t===v}" data-act="tests" data-arg="${v}">${ic(i)}<span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>`;
+  if (!t) return `<section class="panel composer nocap">${ask}</section>`;
+  const tg = {site:['form.url','Website link','http://localhost:3000'], repo:['form.repo','GitHub repository link','https://github.com/you/your-app'], local:['form.local','Folder or file on this PC','C:\\projects\\my-app']}[f.kind];
+  const slots = t==='security' ? [['sec','Model for the security test']] : t==='functionality' ? [['fun','Model for the functionality test']] : f.same ? [['sec','Model for both tests']] : [['sec','Security model'],['fun','Functionality model']];
+  const net = netNeeds(), why = blockReason();
+  const netChip = net.length ? (S.online ? chip('Uses internet: '+net.join(', '),'brand') : chip('Offline: '+net.join(', ')+' need internet','bad')) : chip('Works offline: local model and local files','ok');
+  return `<section class="panel composer nocap picked">${ask}
+    <div class="crow">${seg('form.kind',[['site','Web link'],['repo','GitHub repo'],['local','Local files']])}<div class="grow">${field(tg[1],tg[0],{ph:tg[2]})}</div>${f.kind==='local'?btn('Browse','browse',{kind:'small',arg:'a folder or file'}):''}</div>
+    ${f.kind==='site' && !isLocal(f.url) ? ownRow() : ''}
+    <div class="crow">${slots.map(([w,l])=>`<div class="grow">${modelBtn(w,l)}</div>`).join('')}${t==='both'?`<div>${sw('Same model for both','form.same')}</div>`:''}</div>
+    <div class="crow"><div class="grow">${field('About the app (optional)','form.about',{ph:'e.g. online shop built with Next.js. Leave blank and the model works it out.'})}</div></div>
+    ${f.opts ? optionsPanel() : ''}
+    <div class="crow end">${netChip}<span class="muted grow why" role="status">${esc(why)}</span>${btn(f.opts?'Fewer options':'More options','flip',{kind:'small',icon:'tune',arg:'form.opts'})}${btn('Make a plan','begin',{icon:'travel_explore',kind:'primary',off:!!why})}</div></section>`;
+}
 function dashboard(){
   const done = S.runs.filter(r=>r.state!=='running').slice(0,10), last = done[0];
   const art = (id, vars='') => `<svg class="art" aria-hidden="true"><use href="#${id}" style="${vars}"/></svg>`;
   const stat = (l,v,a) => `<div class="panel stat nocap">${a}<span class="muted">${l}</span><b>${v}</b></div>`;
   return `${setupBanner()}${greeting()}
-  <div class="stats hang">${stat('Total runs',S.runs.length,art('i-gift','--g:#c62e2e'))}${stat('Last outcome', last?chip(last.outcome):'None yet',art('i-bell'))}${stat('Passed / failed, last 10', `${done.filter(r=>r.outcome==='Passed').length} / ${done.filter(r=>r.outcome!=='Passed').length}`,art('i-mint'))}${stat('Blocked requests, last run', last?last.blocked:0,art('i-cane'))}</div>
-  <section class="panel"><h2>Quick check</h2><div class="stack">
-    <div class="cols">${field('Target URL','form.url',{ph:'http://localhost:3000'})}<div class="row">${`<div class="grow">${field('Test document','form.doc')}</div>`}${btn('Browse','browse',{kind:'small',arg:'a qa-doc.md file'})}</div></div>
-    <div class="row">${sw('No-AI mode','form.noai')}<span class="grow"></span>${btn('More options','go',{arg:'new'})}${btn('Start check','start',{icon:'play_arrow',kind:'primary',off:running()||S.setupNeeded})}</div></div></section>
-  <section class="panel"><div class="row"><h2 class="grow">Recent runs</h2>${btn('View all history','go',{kind:'small',arg:'history'})}</div>
-    ${S.runs.length ? table(['Run ID','Base URL','Mode','Tier','State','Outcome','Started',''], S.runs.slice(0,6).map(r=>[`<code>${r.id}</code>`,esc(r.url),r.mode,r.tier,chip(r.state),r.outcome?chip(r.outcome):'—',startedAt(r.id),`<div class="row" style="flex-wrap:nowrap">${reportBtn(r)}${btn('Folder','toast',{kind:'small',arg:`The app opens qa-runs/${r.id}/ in File Explorer.`})}</div>`]))
-    : `<div class="empty"><svg viewBox="0 0 80 92" aria-hidden="true"><use href="#i-santa"/></svg><div><b>Santa's list is empty.</b><p class="muted">No runs yet. Write a test document, then start your first check.</p><div class="row">${btn('Create qa-doc.md from template','template')}${btn('Start first run','go',{kind:'primary',arg:'new'})}</div></div></div>`}</section>`;
+  <div class="stats hang">${stat('Total checks',S.runs.length,art('i-gift','--g:#c62e2e'))}${stat('Last outcome', last?chip(last.outcome):'None yet',art('i-bell'))}${stat('Passed / failed, last 10', `${done.filter(r=>r.outcome==='Passed').length} / ${done.filter(r=>r.outcome!=='Passed').length}`,art('i-mint'))}${stat('Blocked requests, last run', last?last.blocked:0,art('i-cane'))}</div>
+  ${composer()}`;
 }
 
-/* ---------- 2 new run ---------- */
-function newRun(){
-  const f = S.form, noai = f.noai;
-  return `${setupBanner()}<div class="cols two">
-  <section class="panel stack"><h2>Target and test document</h2>
-    ${field('Target URL','form.url',{ph:'Overrides base_url in qa-doc.md'})}
-    <div id="urlwarn">${isLocal(f.url)?'':chip('Live site: needs an ownership code','warn')}</div>
-    ${field('Test document','form.doc')}
-    <div class="row">${btn('Browse','browse',{kind:'small',arg:'a qa-doc.md file'})}${btn('Edit','go',{kind:'small',arg:'doc'})}${btn('Create from template','template',{kind:'small'})}</div>
-    <div id="lintbadge">${lintBadge()}</div>
-    ${field('Output folder','form.out')}
-  </section>
-  <section class="panel stack"><h2>Scope, safety and ownership</h2>
-    <div class="row">${seg('form.mode',[['full','Full'],['read','Read-only']])}<span class="muted grow">${f.mode==='full'?'Allows state-changing requests to listed hosts.':'Only GET, HEAD and OPTIONS. OSV batch checks use POST, so they are blocked.'}</span></div>
-    <label class="field">Additional allowed hosts<input id="form.host" type="text" data-bind="form.host" data-enter="addHost" value="${esc(f.host)}" placeholder="Type a hostname and press Enter"></label>
-    <div class="tags">${f.hosts.map((h,i)=>`<button class="chip" data-act="delHost" data-arg="${i}" aria-label="Remove ${esc(h)}">${esc(h)} ${ic('close')}</button>`).join('')}</div>
-    <div class="row"><div class="grow">${field('Ownership code','form.code',{type:f.showCode?'text':'password', extra:'autocomplete="off"'})}</div><button class="btn small" data-act="flip" data-arg="form.showCode" aria-label="Show or hide the code">${ic(f.showCode?'visibility_off':'visibility')}</button></div>
-    <span class="muted">For live sites, publish this exact text at <code>https://&lt;host&gt;/.well-known/qa-check.txt</code>. It is never saved.</span>
-    <div class="row">${btn('Copy path','copy',{kind:'small',icon:'content_copy',arg:'/.well-known/qa-check.txt'})}${btn('How ownership check works','ownership',{kind:'small',icon:'help'})}</div>
-  </section>
-  <section class="panel stack"><h2>AI agents and models</h2>
-    ${sw('Skip AI agents (no-AI)','form.noai')}
-    ${noai?'<div class="banner">'+ic('info')+'<span class="grow">Built-in plans and deterministic fallback report will be used. No API key required.</span></div>':''}
-    ${field('Config file (qa.toml)','form.config',{ph:'Defaults to qa.toml next to qa-doc.md'})}
-    <div class="row"><div class="grow">${field('Env file','form.env',{ph:'Optional .env file'})}</div>${btn('Clear','clear',{kind:'small',arg:'form.env'})}</div>
-    ${[['Functional agent model','form.fm'],['Security agent model','form.sm'],['Report agent model','form.rm']].map(([l,p])=>field(l,p,{ph:'provider/model or model', extra:noai?'disabled':''})).join('')}
-  </section>
-  <section class="panel stack"><h2>Execution budgets</h2>
-    ${field('Max pages','form.pages',{type:'number',extra:'min="1"'})}
-    ${field('Max requests','form.reqs',{type:'number',extra:'min="1"'})}
-    ${field('Max seconds','form.secs',{type:'number',extra:'min="10"'})}
-    <span class="muted">The crawl gets a quarter of the total time.</span>
-    ${btn(f.advanced?'Hide advanced':'Show advanced','flip',{kind:'small',icon:'settings',arg:'form.advanced'})}
-    ${f.advanced?`${field('Custom browser path (.exe)','form.browser')}${select('Browser channel','form.channel',['Playwright Default','msedge','chrome','Custom'])}
-      ${field('Custom rules folder','form.rules')}<span class="chip">Sets the CUSTOM RULES banner if modified</span>
-      ${field('Custom roles folder','form.roles')}<span class="chip">Sets the CUSTOM ROLES banner if modified</span>
-      <span class="muted">Execution backend</span>${seg('form.backend',[['cli','Local CLI (qa.exe)'],['api','Local API (qa serve)']])}
-      <span class="muted">${f.backend==='cli'?'Includes OSV and gitleaks folder checks.':'Sends document text only. Project-folder checks are off.'}</span>`:''}
-  </section></div>
-  <div class="panel row end dock" style="position:sticky;bottom:-18px;z-index:1">
-    ${btn('Lint document','lint')}${btn('Reset defaults','reset')}${btn('Check readiness','readiness')}
-    ${btn('Start run','start',{icon:'play_arrow',kind:'primary',off:running()||!f.doc.trim()||S.doc.problems.length>0||S.setupNeeded})}</div>`;
-}
-const lintBadge = () => !S.form.doc.trim() ? chip('Choose a test document to start','warn')
-  : S.doc.problems.length ? `<button class="chip bad" data-act="go" data-arg="doc">${ic('error')}${errs(S.doc.problems.length)} found. Click to view</button>`
-  : chip(S.doc.hash ? `Valid (hash: ${S.doc.hash.slice(0,8)}...)` : 'Valid','ok');
-
-/* ---------- 3 live monitor ---------- */
-const STEPS = ['Read config and lint qa-doc.md','Verify ownership','Load rules and role packs','Start guard proxy and Chromium','Crawl site','Build app profile and risk tier','AI planning','Run functional cases','Run security cases','Fixed checks and local folder checks','Compute verdicts','Write report.html'];
+/* ---------- a check from first question to report: research, plan, your OK, testing ---------- */
+const STEPS = [
+  {k:'cfg',t:'both',n:'Read config and test document',say:'Reading qa.toml and checking the test document for mistakes.'},
+  {k:'own',t:'both',n:'Verify ownership',say:'Looking for your ownership code at /.well-known/qa-check.txt.'},
+  {k:'rules',t:'both',n:'Load rules and agent documents',say:'Loading the rule packs and the agent documents for this run.'},
+  {k:'proxy',t:'both',n:'Start guard proxy and browser',say:'Starting the guard proxy, then opening Chromium behind it.'},
+  {k:'crawl',t:'both',n:'Crawl the site',say:'Following links from the first page, 25 pages at most.'},
+  {k:'prof',t:'both',n:'Build app profile and risk tier',say:'Working out which pages matter most.'},
+  {k:'plan',t:'both',n:'Apply the approved plan',say:'Turning each approved check into steps the browser can run.',ai:'turning the plan into steps'},
+  {k:'fun',t:'functionality',n:'Run functionality cases',say:'Signing in, searching and adding to the cart like a customer.',ai:'checking each page against the requirements'},
+  {k:'sec',t:'security',n:'Run security cases',say:'Sending safe probes: cookies, headers, logins and exposed files.',ai:'choosing the next probe'},
+  {k:'local',t:'security',n:'Fixed checks and local folder checks',say:'Scanning the project folder for leaked secrets and old packages.'},
+  {k:'verd',t:'both',n:'Compute verdicts',say:'Code decides every pass or fail. The AI cannot change a result.'},
+  {k:'rep',t:'both',n:'Write the report',say:'Writing the report you asked for. The AI explains each result.',ai:'writing plain-language explanations'},
+];
+const RESEARCH = [['Understand the app'],['Read the agent documents'],['Search the web with Camoufox'],['Combine everything into a plan']];
+const APPS = {type:'Online shop', stack:['Next.js','Stripe','PostgreSQL']};
+const PAGESEQ = ['/','/login','/products','/cart','/checkout','/account'];
 const STEP_ICON = {pending:'radio_button_unchecked', active:'progress_activity', done:'check_circle', skipped:'skip_next', failed:'cancel'};
 const clock = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const gauge = (l,v,max,text) => `<div class="panel stat nocap"><span class="muted">${l}</span><b>${text}</b><div class="tube" role="progressbar" aria-label="${l}" aria-valuenow="${v}" aria-valuemax="${max}"><i style="width:${Math.min(100,100*v/max)}%"></i></div></div>`;
 const gauges = L => gauge('Pages crawled',L.pages,L.max.pages,`${L.pages} / ${L.max.pages}`)+gauge('Requests used',L.reqs,L.max.reqs,`${L.reqs} / ${L.max.reqs}`)+gauge('Elapsed time',L.secs,L.max.secs,`${clock(L.secs)} / ${clock(L.max.secs)}`)+gauge('Blocked requests',L.blocked,20,L.blocked);
-const stepList = L => L.steps.map((s,i)=>`<li class="${s}">${ic(STEP_ICON[s])}<span>${i+1}. ${STEPS[i]}${i===6&&!L.ai?' (built-in plan)':''}<span class="muted" hidden></span></span></li>`).join('');
-function liveHead(L){
-  const over = !running();
-  return `<div class="row"><h2 class="mono">${L.id}</h2>${btn('Copy','copy',{kind:'small',icon:'content_copy',arg:L.id})}<span class="grow">${esc(L.url)}</span>
-    ${chip(L.mode.toUpperCase(),'')}${chip(L.ai?'AI ON':'NO-AI','')}${chip(L.state, L.state==='RUNNING'?'brand':L.state==='COMPLETED'?'ok':L.state==='REJECTED'?'bad':'warn')}</div>
-    <div class="row end">${running()?btn('Stop run','stop',{kind:'danger',icon:'stop_circle',off:L.state!=='RUNNING'}):''}${L.state==='STOPPING...'?btn('Force quit','force',{kind:'danger'}):''}
-    ${btn('Open run folder','toast',{icon:'folder_open',arg:`The app opens qa-runs/${L.id}/.`})}${over?btn('Open report','open',{kind:'primary',icon:'description',arg:L.id}):''}</div>`;
-}
-const pct = L => Math.round(100*L.steps.filter(s=>s==='done'||s==='skipped').length/STEPS.length);
+const stepList = L => L.list.map((s,i)=>`<li class="${L.steps[i]}">${ic(STEP_ICON[L.steps[i]])}<span>${i+1}. ${s.n}${s.k==='plan'&&!L.ai?' (built-in plan)':''}</span></li>`).join('');
+const STAGES = ['Research','Plan','Your OK','Testing','Report'];
+const stages = L => { const at = {RESEARCHING:0,'AWAITING APPROVAL':2,RUNNING:3,'STOPPING...':3,REJECTED:3,INCOMPLETE:4,COMPLETED:5}[L.state];
+  return `<ol class="stages" aria-label="Progress of this check">${STAGES.map((n,i)=>`<li class="${i<at?'done':i===at?'active':''}" ${i===at?'aria-current="step"':''}><span class="dot">${i<at?ic('check'):i+1}</span>${n}</li>`).join('')}</ol>`; };
+const pct = L => L.list.length ? Math.round(100*L.steps.filter(s=>s==='done'||s==='skipped').length/L.list.length) : 0;
 const sleighAt = p => `calc((100% - 152px) * ${p/100})`;
 const route = L => { const p = pct(L); return `<section class="panel"><div class="route" id="route"><div class="track"><div class="rfill" style="width:${p}%"></div></div><svg class="rsleigh" style="left:${sleighAt(p)}" aria-hidden="true"><use href="#i-sleigh"/></svg><svg class="rend" aria-hidden="true"><use href="#i-gift"/></svg><span class="rtxt">${p}% delivered</span></div></section>`; };
 function paintRoute(){ const L = S.live, s = $('#route .rsleigh'); if (!s) return; const p = pct(L); $('#route .rfill').style.width = p+'%'; s.style.left = sleighAt(p); $('#route .rtxt').textContent = L.state==='COMPLETED' ? 'Delivered!' : `${p}% delivered`; }
+
+/* 1 research */
+function researchBody(L){
+  return `<section class="panel stack"><div class="row"><h2 class="grow">Finding the best way to test ${esc(hostOf(L.url))}</h2>${btn('Cancel','askStop',{kind:'danger small'})}</div>
+    <ol class="steps">${RESEARCH.map(([n],x)=>`<li class="${L.res[x]}">${ic(STEP_ICON[L.res[x]])}<span><b>${n}</b>${L.res[x]==='skipped'?' (skipped)':''}<small>${esc(L.said[x]||'Waiting')}</small></span></li>`).join('')}</ol>
+    <pre class="log" id="rlog">${esc(L.feed.join('\n'))}</pre></section>`;
+}
+function researchScript(L){
+  const lead = modelLabel(Object.values(L.models).find(v=>mparts(v)) || 'none'), n = (L.tests==='both'?2:1)*11+1, s = [];
+  s.push([0, L.about ? `Using your description: "${L.about}"` : L.ai ? `Asking ${lead} to work out the app type and tech stack from the first page it can see.` : 'No model chosen, so the built-in guess is used.']);
+  s.push([0, L.about ? 'Matched your words to an app type.' : `Guess: ${APPS.type}, built with ${APPS.stack.join(', ')}.`]);
+  s.push([1, `Reading ${n} agent documents: soul.md, skill.md, workflow.md, playbooks.md and more.`], [1, 'Loaded 6 rule packs: base, auth, access, api, commerce, ugc.']);
+  if (L.web) s.push([2,'Camoufox opened a private window. Searches carry only the app type and tech stack, never your URL, code or secrets.'], [2,`Searching: "${APPS.stack[0]} security testing checklist"`], [2,`Searching: "${APPS.type.toLowerCase()} checkout test cases"`], [2,'Read 14 pages from 5 sites: owasp.org, portswigger.net, nextjs.org, docs.stripe.com, web.dev.']);
+  else s.push([2, S.online ? 'Web research is turned off. Using the agent documents only.' : 'No internet. Skipping the web search and using the agent documents only.']);
+  s.push([3,'Merging what the documents say with what the web says.'], [3,'Writing the plan and an estimate.']);
+  return s;
+}
+function rtick(){
+  const L = S.live; if (!L || L.state!=='RESEARCHING') return;
+  const [x, say] = L.script.shift();
+  L.res = L.res.map((v,i)=> i<x ? (v==='skipped'?v:'done') : i===x ? 'active' : 'pending');
+  if (x===2 && !L.web) L.res[2] = 'skipped';
+  L.said[x] = say; L.feed.push(say); note(say);
+  if (!L.script.length){
+    clearInterval(timer); L.res = L.res.map(v=>v==='skipped'?v:'done'); makePlan(L); L.state = 'AWAITING APPROVAL';
+    toast('Plan ready. Please look it over.','ok'); shell(); if (S.page==='live') render(); return;
+  }
+  paintLive();
+}
+
+/* 2 plan: what the agents and the web suggest, editable, with an estimate */
+const etaOf = L => Math.round(2 + L.plan.filter(x=>x.on).reduce((a,x)=>a+x.m,0));
+const etaBy = (L,t) => Math.round(L.plan.filter(x=>x.on&&x.t===t).reduce((a,x)=>a+x.m,0));
+function makePlan(L){
+  L.type = L.about || APPS.type; L.stack = L.about ? '' : APPS.stack.join(', ');
+  const s0 = L.stack.split(',')[0].trim() || 'Framework', it = (t,title,m,src) => ({t,title,m,src,on:true});
+  L.plan = [
+    it('security','Session cookies are HttpOnly, Secure and SameSite',1,'docs'), it('security','Security headers: CSP, HSTS, framing and referrer rules',1,'docs'),
+    it('security','Login, logout and session handling',1.5,'web: owasp.org'), it('security',"One customer cannot read another customer's orders",2,'docs'),
+    it('security','Exposed files: /.env, /.git, backups and source maps',.5,'docs'), it('security','Search and form inputs: reflected XSS and SQL error probes',2,'web: portswigger.net'),
+    it('security',`${s0} specifics: framework data routes and debug pages`,1,'web: nextjs.org'), it('security','Old packages and leaked secrets in the project folder',1,'docs'),
+    it('functionality','Sign in with a test account',1,'docs'), it('functionality','Search shows matching products',1,'docs'), it('functionality','Add to cart and the total is right',1.5,'docs'),
+    it('functionality','Every link on the first 25 pages loads',1.5,'docs'), it('functionality','Checkout in the payment sandbox',2,'web: docs.stripe.com'),
+    it('functionality','Forms explain empty and wrong input',1,'web: web.dev'), it('functionality','Layout works on a 390 px wide phone screen',1,'web: web.dev'),
+  ].filter(x => (L.tests==='both' || x.t===L.tests) && (L.web || x.src==='docs'));
+  const n = L.plan.length;
+  L.chat = [{who:'ai', text:`I read ${(L.tests==='both'?2:1)*11+1} agent documents${L.web?' and 14 web pages':''}. The plan has ${n} checks and should take about ${etaOf(L)} minutes. Is this plan OK? Shall I proceed?`}];
+}
+function planBody(L){
+  const ts = L.tests==='both' ? ['security','functionality'] : [L.tests], lead = modelLabel(Object.values(L.models).find(v=>mparts(v)) || 'none');
+  const col = t => `<section class="panel stack"><div class="row">${ic(t==='security'?'shield':'fact_check')}<h2 class="grow">${cap(t)} checks</h2><span class="muted">about ${etaBy(L,t)} min</span></div>
+    ${L.plan.map((x,i)=>x.t!==t?'':`<label class="pi"><input id="live.plan.${i}.on" class="switch" type="checkbox" data-bind="live.plan.${i}.on" ${x.on?'checked':''}><span class="grow"><b>${esc(x.title)}</b><small>${x.src==='you'?'You asked for this':x.src==='docs'?'From the agent documents':'From the web: '+esc(x.src.slice(5))}</small></span><span class="muted num">${x.m} min</span></label>`).join('')}</section>`;
+  return `<section class="panel stack"><div class="row"><h2 class="grow">Here is the plan</h2>${chip(TESTLABEL[L.tests],'brand')}</div>
+    <div class="eta"><b>About ${etaOf(L)} min</b><span class="muted">estimated: ${ts.map(t=>`${cap(t)} ${etaBy(L,t)} min`).join(', ')}, plus setup and the report</span></div>
+    <div class="cols two"><div>${field('App type','live.type')}</div><div>${field('Tech stack','live.stack',{ph:'e.g. Next.js, Stripe, PostgreSQL'})}</div></div>
+    <div class="row">${L.about?chip('From you','ok'):chip(L.ai?`Guessed by ${lead}`:'Built-in guess','warn')}<span class="muted">Wrong? Fix it here and the plan uses it.</span></div>
+    <div class="tags"><span class="muted">Sources</span>${chip('Agent documents','ok')}${L.web?chip('Web: owasp.org, portswigger.net, nextjs.org, docs.stripe.com, web.dev','brand'):chip('No web research','')}</div></section>
+  <div class="cols">${ts.map(col).join('')}</div>
+  <section class="panel stack"><h2>Talk to the planner</h2><div class="chat" id="chat">${L.chat.map(c=>`<div class="bub ${c.who}">${esc(c.text)}</div>`).join('')}</div>
+    <div class="row"><div class="grow">${field('Anything to change or add?','planAsk',{ph:'e.g. also test the coupon code field', extra:'data-enter="planAdd"'})}</div>${btn('Add to plan','planAdd',{icon:'add'})}</div></section>
+  <div class="panel row dock sticky nocap"><b class="grow">Is this plan OK? Shall I proceed?</b>${btn('Cancel','askStop',{kind:'danger'})}${btn(`Approve and start (about ${etaOf(L)} min)`,'approve',{icon:'play_arrow',kind:'primary'})}</div>`;
+}
+function approve(){
+  const L = S.live; if (!L || L.state!=='AWAITING APPROVAL') return;
+  if (!L.plan.some(x=>x.on)) return toast('Turn on at least one check.','warn');
+  L.eta = etaOf(L); L.state = 'RUNNING'; L.list = STEPS.filter(s => s.t==='both' || L.tests==='both' || s.t===L.tests);
+  L.steps = L.list.map(()=>'pending'); L.steps[0] = 'active'; L.i = 0; L.secs = 0;
+  note(`Plan approved: ${L.plan.filter(x=>x.on).length} checks, about ${L.eta} min.`); note(L.list[0].say);
+  toast(`Approved. Estimated time: about ${L.eta} min.`,'ok'); render(); clearInterval(timer); timer = setInterval(tick, 900);
+}
+
+/* 3 testing: progress, what is happening now, and what runs behind the scenes */
+const here = L => L.list[Math.min(L.i, L.list.length-1)];
+const bg = L => { const s = here(L), m = Object.values(L.models).find(v=>mparts(v));
+  return [['language',`Browser: Chromium is on ${PAGESEQ[L.i % PAGESEQ.length]}`], ['shield',`Guard: ${L.reqs} requests allowed, ${L.blocked} blocked`], m && s.ai ? ['auto_awesome',`${modelLabel(m)} is ${s.ai}`] : null, ['folder_open',`${L.pages} pages visited so far`]].filter(Boolean); };
+function nowBody(L){
+  const over = !running(), p = pct(L), left = Math.max(1, Math.ceil(L.eta*(1-p/100)));
+  return `<h2>${over?'Finished':'Right now'}</h2>
+    <div class="nowline"><span class="${over?'':'spin'}">${ic(over?(L.state==='COMPLETED'?'check_circle':'cancel'):'progress_activity')}</span><div><b>${over?cap(L.state.toLowerCase()):esc(here(L).n)}</b><p class="muted">${over?'':esc(here(L).say)}</p></div></div>
+    <div class="eta2"><span><b>${p}%</b> done</span><span>Elapsed <b>${clock(L.secs)}</b></span>${over?'':`<span>About <b>${left} min</b> left of ${L.eta}</span>`}</div>
+    ${over?'':`<h3>Behind the scenes</h3><ul class="bgl">${bg(L).map(([i,t])=>`<li>${ic(i)}<span>${esc(t)}</span></li>`).join('')}</ul><span class="muted">Sample run: the demo moves about 70 times faster than a real check.</span>`}`;
+}
+const trackPct = (L,t) => { const ix = L.list.map((s,i)=>i).filter(i=>L.list[i].t==='both'||L.list[i].t===t); return Math.round(100*ix.filter(i=>L.steps[i]==='done'||L.steps[i]==='skipped').length/ix.length); };
+function tracks(L){
+  return `<h2>Progress by test</h2>${(L.tests==='both'?['security','functionality']:[L.tests]).map(t=>{ const p = trackPct(L,t);
+    return `<div class="trk"><div class="row">${ic(t==='security'?'shield':'fact_check')}<b class="grow">${cap(t)} test</b><span class="num">${p}%</span></div><div class="tube" role="progressbar" aria-label="${t} progress" aria-valuenow="${p}" aria-valuemax="100"><i style="width:${p}%"></i></div><span class="muted">${L.plan.filter(x=>x.t===t&&x.on).length} checks · ${esc(modelLabel(L.models[t]))}</span></div>`; }).join('')}`;
+}
+function liveHead(L){
+  const over = !running();
+  return `<div class="row"><h2 class="mono">${L.id}</h2>${btn('Copy','copy',{kind:'small',icon:'content_copy',arg:L.id})}<span class="grow">${esc(L.url)}</span>
+    ${chip(TESTLABEL[L.tests],'')}${chip(L.mode.toUpperCase(),'')}${chip(L.state, L.state==='RUNNING'?'brand':L.state==='COMPLETED'?'ok':L.state==='REJECTED'?'bad':'warn')}</div>
+    <div class="row end">${running()?btn('Stop run','stop',{kind:'danger',icon:'stop_circle',off:L.state!=='RUNNING'}):''}${L.state==='STOPPING...'?btn('Force quit','force',{kind:'danger'}):''}
+    ${btn('Open run folder','toast',{icon:'folder_open',arg:`The app opens qa-runs/${L.id}/.`})}${over?btn('Open report','open',{kind:'primary',icon:'description',arg:L.id}):''}</div>`;
+}
+function testBody(L){
+  return `<section class="panel stack" id="livehead">${liveHead(L)}</section>${route(L)}
+  <div class="cols"><section class="panel stack" id="now">${nowBody(L)}</section><section class="panel stack" id="tracks">${tracks(L)}</section></div>
+  <section class="panel"><h2>Steps</h2><ol class="steps" id="steps">${stepList(L)}</ol></section>
+  <div class="stats" id="gauges">${gauges(L)}</div>
+  <section class="panel stack"><div class="row"><h2 class="grow">What is happening</h2>${sw('Auto-scroll','liveAuto')}${btn('Copy log','copy',{kind:'small',icon:'content_copy',arg:L.log.join('\n')})}</div><pre class="log" id="log">${esc(L.log.join('\n'))}</pre></section>`;
+}
 function live(){
   const L = S.live;
-  if (!L) return `<div class="panel"><p>No run is active.</p>${btn('New run','go',{kind:'primary',arg:'new'})}</div>`;
-  return `<section class="panel stack" id="livehead">${liveHead(L)}</section>
-  ${route(L)}
-  <section class="panel"><h2>Pipeline</h2><ol class="steps" id="steps">${stepList(L)}</ol></section>
-  <div class="stats" id="gauges">${gauges(L)}</div>
-  <section class="panel stack"><div class="row"><h2 class="grow">Event feed</h2>${sw('Auto-scroll','liveAuto')}${btn('Copy log','copy',{kind:'small',icon:'content_copy',arg:L.log.join('\n')})}</div><pre class="log" id="log">${esc(L.log.join('\n'))}</pre></section>`;
+  if (!L) return `<div class="panel"><p>No check is running.</p>${btn('Start a check','go',{kind:'primary',arg:'dashboard'})}</div>`;
+  return `<div class="panel nocap" id="stages">${stages(L)}</div><div id="stage">${L.state==='RESEARCHING'?researchBody(L):L.state==='AWAITING APPROVAL'?planBody(L):testBody(L)}</div>`;
 }
 S.liveAuto = true; S.sound = false; S.gifts = new Set(); S.elf = 0;
 const note = t => S.live.log.push(`${new Date().toTimeString().slice(0,8)}  ${t}`);
 let timer;
-function start(){
-  if (running()) return;
-  const f = S.form, local = isLocal(f.url), id = new Date().toISOString().replace(/\D/g,'').slice(0,14);
-  const L = S.live = {id, url:f.url.replace(/\/\/[^@\/]*@/,'//').replace(/[?#].*/,''), mode:f.mode, ai:!f.noai, state:'RUNNING', steps:STEPS.map(()=>'pending'), i:0, pages:0, reqs:0, secs:0, blocked:0,
-    max:{pages:+f.pages||25, reqs:+f.reqs||500, secs:+f.secs||900}, log:[], local, hasCode:!!f.code.trim()};
-  f.code = '';
-  S.runs.unshift({id, url:L.url, mode:L.mode, ai:L.ai, tier:'—', state:'running', outcome:'', pages:0, reqs:0, blocked:0});
-  L.steps[0] = 'active'; note(STEPS[0]); go('live'); burst(); clearInterval(timer); timer = setInterval(tick, 900);
+function begin(){
+  const why = blockReason(); if (why) return toast(why,'warn');
+  const f = S.form, t = f.tests, tgt = {site:f.url, repo:f.repo, local:f.local}[f.kind], id = new Date().toISOString().replace(/\D/g,'').slice(0,14), models = modelsUsed();
+  const L = S.live = {id, kind:f.kind, url:f.kind==='site' ? tgt.replace(/\/\/[^@\/]*@/,'//').replace(/[?#].*/,'') : tgt, mode:f.mode, tests:t, models, ai:Object.values(models).some(v=>mparts(v)), about:f.about.trim(),
+    web:S.online && f.research && S.prefs.research, state:'RESEARCHING', res:RESEARCH.map(()=>'pending'), said:[], feed:[], plan:[], chat:[], type:'', stack:'', local:f.kind!=='site'||isLocal(tgt), hasCode:!!f.code.trim(),
+    log:[], list:[], steps:[], i:0, pages:0, reqs:0, secs:0, blocked:0, eta:0, max:{pages:+f.pages||25, reqs:+f.reqs||500, secs:+f.secs||900}};
+  f.code = ''; S.planAsk = ''; L.script = researchScript(L);
+  S.runs.unshift({id, url:L.url, mode:L.mode, ai:L.ai, tier:'—', state:'running', outcome:'', pages:0, reqs:0, blocked:0, tests:t, models});
+  go('live'); burst(); clearInterval(timer); timer = setInterval(rtick, 1000);
 }
 function tick(){
   const L = S.live; if (L.state !== 'RUNNING') return;
-  L.secs += 7;
-  if (L.i===1 && !L.local && !L.hasCode){ L.steps[1]='failed'; note('Ownership code missing. Stopped before sending requests to the site.'); return finish('rejected'); }
-  L.steps[L.i] = L.i===1 && L.local ? 'skipped' : 'done';
-  note(`${L.steps[L.i]==='skipped'?'Skipped':'Done'}: ${STEPS[L.i]}`);
+  L.secs += 7; const s = L.list[L.i];
+  if (s.k==='own' && !L.local && !L.hasCode){ L.steps[L.i]='failed'; note('Ownership code missing. Stopped before sending requests to the site.'); return finish('rejected'); }
+  L.steps[L.i] = s.k==='own' && L.local ? 'skipped' : 'done';
+  note(`${L.steps[L.i]==='skipped'?'Skipped':'Done'}: ${s.n}`);
   L.i++;
   if (L.i>4){ L.pages=Math.min(18,L.max.pages); L.reqs=Math.min(L.max.reqs, L.reqs+31); L.blocked=Math.min(7,L.blocked+1); }
-  if (L.i === STEPS.length) return finish('completed');
-  L.steps[L.i] = 'active';
+  if (L.i === L.list.length) return finish('completed');
+  L.steps[L.i] = 'active'; note(L.list[L.i].say);
   paintLive();
 }
 function paintLive(){
   const L = S.live; if (S.page!=='live') return;
-  $('#livehead').innerHTML = liveHead(L); $('#steps').innerHTML = stepList(L); $('#gauges').innerHTML = gauges(L); paintRoute();
+  if (L.state==='RESEARCHING'){ $('#stage').innerHTML = researchBody(L); const r = $('#rlog'); r.scrollTop = r.scrollHeight; return; }
+  if (!$('#livehead')) return;
+  $('#stages').innerHTML = stages(L); $('#livehead').innerHTML = liveHead(L); $('#now').innerHTML = nowBody(L); $('#tracks').innerHTML = tracks(L);
+  $('#steps').innerHTML = stepList(L); $('#gauges').innerHTML = gauges(L); paintRoute();
   const log = $('#log'); log.textContent = L.log.join('\n'); if (S.liveAuto) log.scrollTop = log.scrollHeight;
 }
 function finish(state){
   clearInterval(timer);
-  const L = S.live, r = runById(L.id);
-  const outcome = state==='rejected'?'Rejected':state==='incomplete'?'Incomplete':'FailedTierThreshold';
+  const L = S.live, r = runById(L.id), fun = L.tests==='functionality';
+  const outcome = state==='rejected'?'Rejected':state==='incomplete'?'Incomplete':fun?'Passed':'FailedTierThreshold';
   L.state = state.toUpperCase();
   L.steps = L.steps.map(s=>s==='active'?'skipped':s);
-  Object.assign(r, {state, outcome, tier:state==='rejected'?'—':'L2', pages:L.pages, reqs:L.reqs, blocked:L.blocked});
+  Object.assign(r, {state, outcome, tier:state==='rejected'||fun?'—':'L2', pages:L.pages, reqs:L.reqs, blocked:L.blocked});
   S.current = L.id;
-  toast({rejected:'Run rejected: the ownership code is missing.', incomplete:'INCOMPLETE: stopped by the user. A partial report was written.', completed:'Failed at the Tier L2 threshold.'}[state], state==='incomplete'?'warn':'bad');
+  toast({rejected:'Run rejected: the ownership code is missing.', incomplete:'INCOMPLETE: stopped by the user. A partial report was written.', completed:fun?'Your functionality report is ready.':'Your security report is ready. It failed the Tier L2 threshold.'}[state], state==='incomplete'?'warn':state==='completed'&&fun?'ok':'bad');
   if (S.page==='live'){ paintLive(); if (state==='completed') setTimeout(()=>{ if (S.page==='live') act.open(L.id); }, 1600); }
   if (state==='completed'){ burst(); fly(); if (S.sound) jingle(); }
   shell();
@@ -738,6 +946,10 @@ function stopRun(){
   S.live.state = 'STOPPING...'; note('Stop requested. Closing Chromium cleanly.'); shell(); paintLive();
   timer && clearInterval(timer);
   timer = setTimeout(()=>{ note('Stopped by the user'); finish('incomplete'); }, 3500);
+}
+function cancelPlan(){
+  clearInterval(timer); const id = S.live.id; S.runs = S.runs.filter(r=>r.id!==id); S.live = null;
+  toast('Check cancelled. Nothing was tested.'); go('dashboard');
 }
 
 /* ---------- 4 report ---------- */
@@ -752,7 +964,23 @@ const FINDINGS = [
   ['ST-EXP-01','EXPOSED-ENV','Pass','Critical','GET /.env returned 404'],
 ];
 const SEV = ['Critical','High','Medium','Low','Info'];
-const findingsFor = r => r.outcome==='Rejected' ? [] : r.outcome==='Passed' ? FINDINGS.map(f=>f[2]==='Fail'&&f[3]==='High' ? [f[0],f[1],'Pass',f[3],'Set-Cookie: session=••••••; HttpOnly; Secure'] : f) : FINDINGS;
+const findingsFor = r => (r.outcome==='Rejected' ? [] : r.outcome==='Passed' ? FINDINGS.map(f=>f[2]==='Fail'&&f[3]==='High' ? [f[0],f[1],'Pass',f[3],'Set-Cookie: session=••••••; HttpOnly; Secure'] : f) : FINDINGS)
+  .filter(f => !r.tests || r.tests==='both' || (r.tests==='security') === f[0].startsWith('ST-'));
+const testsOf = r => r.tests==='both' || !r.tests ? ['security','functionality'] : [r.tests];
+const reportMd = (r, w) => `# ${cap(w)} report
+
+- Target: ${r.url}
+- Run: ${r.id}
+- Outcome: ${r.outcome}
+
+## Findings
+
+| Case | Rule | Status | Severity | Evidence |
+|---|---|---|---|---|
+${findingsFor(r).filter(f=>f[0].startsWith(w==='security'?'ST-':'FT-')).map(f=>`| ${f[0]} | ${f[1]} | ${f[2]} | ${f[3]} | ${f[4].replace(/\|/g,'\\|')} |`).join('\n')}
+
+_${DISCLAIMER}_
+`;
 const failsRun = (f,tier) => f[2]==='Fail' && SEV.indexOf(f[3]) <= ({L1:0,L2:1,L3:2}[tier] ?? 1);
 const impact = (f,tier) => f[2]!=='Fail' ? '—' : failsRun(f,tier) ? chip('Fails run','bad') : chip('Warning only','warn');
 function banners(r){
@@ -764,9 +992,10 @@ function banners(r){
 function reportTab(r){
   const all = findingsFor(r), o = S.report, i = o.tab;
   const count = (col,v) => all.filter(f=>f[col]===v).length;
-  if (i===0) return `<div class="row">${btn('Zoom out','zoom',{kind:'small',arg:-10})}<span class="num">${o.zoom}%</span>${btn('Zoom in','zoom',{kind:'small',arg:10})}${btn('Print','toast',{kind:'small',icon:'print',arg:'The app opens the Windows print dialog.'})}<span class="grow"></span>${chip('Sandboxed: no scripts, no network','ok')}</div>
-    <article class="sheet" style="zoom:${o.zoom/100}"><h2>Website QA and safety report</h2><p>${esc(r.url)}, run ${r.id}. Outcome: <b>${r.outcome}</b>.</p>
-    ${table(['Case','Status','Severity','Evidence'], all.map(f=>[f[0],f[2],f[3],esc(f[4])]), 'No cases ran.')}<p><i>${DISCLAIMER}</i></p></article>`;
+  if (i===0) { const ws = testsOf(r), w = ws.includes(o.which) ? o.which : ws[0], rows = all.filter(f=>f[0].startsWith(w==='security'?'ST-':'FT-'));
+    return `<div class="row">${ws.length>1?seg('report.which',[['security','Security report'],['functionality','Functionality report']]):chip(cap(w)+' report','brand')}<span class="grow"></span>${btn('Zoom out','zoom',{kind:'small',arg:-10})}<span class="num">${o.zoom}%</span>${btn('Zoom in','zoom',{kind:'small',arg:10})}${btn('Print','toast',{kind:'small',icon:'print',arg:'The app opens the Windows print dialog.'})}</div>
+    <article class="sheet" style="zoom:${o.zoom/100}"><h2>${cap(w)} report</h2><p>${esc(r.url)}, run ${r.id}. Outcome: <b>${r.outcome}</b>.</p>
+    ${table(['Case','Status','Severity','Evidence'], rows.map(f=>[f[0],f[2],f[3],esc(f[4])]), 'No cases ran.')}<p><i>${DISCLAIMER}</i></p></article>`; }
   if (i===1) return `<div class="cols"><section class="panel stack"><h2>Overall outcome</h2><div>${chip(r.outcome)}</div><span class="muted">Exit code ${({Passed:0,FailedTierThreshold:1,Incomplete:3}[r.outcome] ?? 2)}. Decided by code. AI cannot change it.</span>
       <h3>Status counts</h3><div class="tags">${['Pass','Fail','Known','NeedsReview','Blocked','Skipped'].map(s=>chip(`${s} ${count(2,s)}`,TONE[s]||'')).join('')}</div>
       <h3>Severity</h3><div class="tags">${SEV.map(s=>chip(`${s} ${count(3,s)}`,TONE[s]||'')).join('')}</div></section>
@@ -778,22 +1007,23 @@ function reportTab(r){
     return `<div class="row"><div class="grow">${field('Search','report.q',{type:'search',ph:'Case ID, rule ID or text'})}</div>${select('Status','report.status',['All','Fail','NeedsReview','Known','Pass','Blocked','Skipped'])}${select('Severity','report.sev',['All',...SEV])}${select('Tier impact','report.impact',['All','Fails run','Warning only'])}${select('Sort','report.sort',['Severity','Case ID'])}</div>
       <div id="findings">${table(['Case ID','Rule ID','Status','Severity','Tier impact','Evidence'], rows.map(f=>[`<code>${f[0]}</code>`,f[1],chip(f[2]),chip(f[3]),impact(f,r.tier),`<details><summary>Show</summary><code>${esc(f[4])}</code></details>`]), 'No findings match these filters.')}</div>`;
   }
-  if (i===3) return table(['Requirement','Priority','Description','Cases','Coverage'], [['FR-1','P0','Sign in with a test account','FT-LOGIN-01','Pass'],['FR-2','P0','Cart shows the total','FT-CART-02','NeedsReview'],['FR-3','P1','Search shows matches','FT-SEARCH-01','Skipped'],['SR-1','P0','Session cookies are HttpOnly and Secure','ST-COOKIE-01',r.outcome==='Passed'?'Pass':'Fail'],['SR-2','P1','Pages send a Content-Security-Policy','ST-HDR-01','Fail'],['DR-1','P0','No access to other customers\' orders','—','NotTestable']].map(x=>[...x.slice(0,4),chip(x[4])]));
+  if (i===3) return table(['Requirement','Priority','Description','Cases','Coverage'], [['FR-1','P0','Sign in with a test account','FT-LOGIN-01','Pass'],['FR-2','P0','Cart shows the total','FT-CART-02','NeedsReview'],['FR-3','P1','Search shows matches','FT-SEARCH-01','Skipped'],['SR-1','P0','Session cookies are HttpOnly and Secure','ST-COOKIE-01',r.outcome==='Passed'?'Pass':'Fail'],['SR-2','P1','Pages send a Content-Security-Policy','ST-HDR-01','Fail'],['DR-1','P0',"No access to other customers' orders",'—','NotTestable']]
+    .filter(x => r.tests==='both' || !r.tests || (r.tests==='functionality') === x[0].startsWith('FR')).map(x=>[...x.slice(0,4),chip(x[4])]));
   if (i===4) return `<p>${r.blocked} requests blocked: <span class="chip">fonts.googleapis.com, filter, host not allowed</span></p>`+table(['Method','URL','Host','Layer','Reason'], r.blocked?[['GET','https://fonts.googleapis.com/css2','fonts.googleapis.com','filter','Host not allowed'],['POST','https://analytics.example.net/collect','analytics.example.net','proxy','Host not allowed']]:[], 'No requests were blocked.');
   if (i===5) { const m=S.map; const pages=[['/',200,'start'],['/login',200,'/'],['/products',200,'/'],['/cart',200,'/products'],['/old-sale',404,'/'],['/blog',301,'/'],['/live-chat',0,'/account']].filter(p=>p[0].includes(m.q) && (m.code==='All'|| (m.code==='0/Failed'?p[1]===0:m.code==='4xx/5xx'?p[1]>=400:String(p[1])[0]===m.code[0])));
     return `<div class="row"><div class="grow">${field('Search URL','map.q',{type:'search'})}</div>${select('HTTP status','map.code',['All','2xx','3xx','4xx/5xx','0/Failed'])}</div><div id="mapt">${table(['URL','HTTP status','Discovered from'], r.pages?pages:[], 'No pages match.')}</div>`; }
   const hash = 'b7e2c94a1f0d5e6638ac2d41f9b07c3e5a8d1b64c2f7e9035d4a6b1c8e0f2a97';
-  return `<div class="cols"><section class="panel"><h2>Run</h2>${table(['Field','Value'], [['Run ID',r.id],['Started (UTC)',startedAt(r.id)],['Duration','1m 24s'],['Base URL',esc(r.url)],['Mode',r.mode],['no_ai',!r.ai],['Requests used',r.reqs],['doc_hash',`<code>${hash.slice(0,20)}…</code> ${btn('Copy','copy',{kind:'small',arg:hash})}`]])}</section>
+  return `<div class="cols"><section class="panel"><h2>Run</h2>${table(['Field','Value'], [['Run ID',r.id],['Started (UTC)',startedAt(r.id)],['Duration','1m 24s'],['Base URL',esc(r.url)],['Tests',TESTLABEL[r.tests||'both']],['Mode',r.mode],['no_ai',!r.ai],['Requests used',r.reqs],['doc_hash',`<code>${hash.slice(0,20)}…</code> ${btn('Copy','copy',{kind:'small',arg:hash})}`]])}</section>
     <section class="panel stack"><h2>Pack hashes</h2>${table(['Pack','SHA-256'], [['rules/baseline','<code>4f1c…9ab2</code>'],['rules/shop','<code>a03e…17cd</code>'],['role: functional','<code>77d9…e410</code>'],['role: security','<code>12ab…c9f3</code>']])}</section></div>
-    <section class="panel"><h2>Model use</h2>${table(['Agent','Provider','Model','Fallback used','Input tokens','Output tokens'], r.ai?['functional','security','report'].map((a,n)=>[a,'groq','openai/gpt-oss-120b','No',[8120,7440,3105][n],[1290,1102,870][n]]):[], 'No AI was used in this run.')}</section>`;
+    <section class="panel"><h2>Model use</h2>${table(['Agent','Provider','Model','Fallback used','Input tokens','Output tokens'], r.ai ? [['functional','functionality'],['security','security'],['report',null]].filter(([a,t])=>!t||testsOf(r).includes(t)).map(([a,t],n)=>{ const v = t ? r.models?.[t] : Object.values(r.models||{}).find(x=>mparts(x)), m = v && mparts(v); return m ? [a,m[0],m[1],'No',[8120,7440,3105][n],[1290,1102,870][n]] : null; }).filter(Boolean) : [], 'No AI was used in this run.')}</section>`;
 }
 function report(){
   const r = runById(S.current) || S.runs[0];
   if (!r) return `<div class="panel">No report to show. ${btn('New run','go',{kind:'primary',arg:'new'})}</div>`;
   return `<div class="row">${btn('Back to history','go',{kind:'small',icon:'arrow_back',arg:'history'})}<span class="grow"></span>
-    ${btn('Open in browser','toast',{kind:'small',icon:'open_in_new',arg:'The app opens report.html in your default browser.'})}${btn('Export HTML','toast',{kind:'small',icon:'download',arg:'The app asks where to save a copy of report.html.'})}${btn('Open folder','toast',{kind:'small',icon:'folder_open',arg:`The app opens qa-runs/${r.id}/.`})}${btn('View run.json','json',{kind:'small',icon:'data_object',arg:r.id})}${btn('Re-run','rerun',{kind:'small',icon:'replay',arg:r.id})}${btn('Delete run','askDelete',{icon:'delete',kind:'danger small',arg:r.id})}</div>
+    ${btn('Download report','dlmenu',{kind:'primary small',icon:'download',arg:r.id})}${btn('Open folder','toast',{kind:'small',icon:'folder_open',arg:`The app opens qa-runs/${r.id}/.`})}${btn('View run.json','json',{kind:'small',icon:'data_object',arg:r.id})}${btn('Re-run','rerun',{kind:'small',icon:'replay',arg:r.id})}${btn('Delete run','askDelete',{icon:'delete',kind:'danger small',arg:r.id})}</div>
   ${banners(r)}
-  ${tabs('report.tab',['HTML report','Overview','Findings','Coverage','Blocked requests','Crawl map','Metadata and AI'])}
+  ${tabs('report.tab',['Report','Overview','Findings','Coverage','Blocked requests','Crawl map','Metadata and AI'])}
   ${reportTab(r)}
   <p class="muted"><i>${DISCLAIMER}</i></p>`;
 }
@@ -829,7 +1059,7 @@ function doc(){
   const sections = ['Overview','Routes','Functional','Security','Data rules','Outside services','Out of scope'];
   const editor = `<section class="panel stack"><div class="row"><div class="tags grow">${sections.map((s,i)=>`<button class="chip" data-act="jump" data-arg="## S${i+1}">S${i+1} ${s}</button>`).join('')}</div><span id="tok">${tokenChip()}</span></div>
     <textarea id="raw" data-bind="doc.body" spellcheck="false" aria-label="Test document body">${esc(d.view==='raw'?fullDoc():d.body)}</textarea></section>`;
-  return `<div class="row">${btn('New from template','template',{icon:'add'})}${btn('Open','browse',{icon:'folder_open',arg:'a .md file'})}${btn('Save','save',{icon:'save'})}${btn('Save as','browse',{arg:'a new .md file'})}${btn('Validate','lint',{icon:'verified_user'})}${btn('Use in new run','useDoc',{kind:'primary'})}
+  return `<div class="row">${btn('New from template','template',{icon:'add'})}${btn('Open','browse',{icon:'folder_open',arg:'a .md file'})}${btn('Save','save',{icon:'save'})}${btn('Save as','browse',{arg:'a new .md file'})}${btn('Validate','lint',{icon:'verified_user'})}${btn('Use in the next check','useDoc',{kind:'primary'})}
     <span class="grow"></span>${d.dirty?chip('Unsaved changes','warn'):''}${seg('doc.view',[['split','Split'],['form','Form + sections'],['raw','Raw Markdown']])}</div>
   <div class="${d.view==='split'?'cols':'stack'}">${d.view==='raw'?'':form}${editor}</div>
   <section class="panel stack"><h2>Lint results</h2>${d.problems.length ? `<div>${chip(errs(d.problems.length),'bad')}</div>${d.problems.map(p=>`<button class="btn" style="justify-content:flex-start" data-act="jump" data-arg="${esc(p[2])}">Line ${p[0]}: ${esc(p[1])}</button>`).join('')}`
@@ -847,11 +1077,11 @@ async function lint(){
 }
 
 /* ---------- 6 history ---------- */
-const histRows = () => { const h=S.hist; return S.runs.filter(r => (r.id+r.url).toLowerCase().includes(h.q.toLowerCase()) && (h.state==='All'||r.state===h.state) && (h.mode==='All'||r.mode===h.mode) && (h.ai==='All'||(h.ai==='AI')===r.ai) && (h.tier==='All'||r.tier===h.tier)); };
-const histTable = () => table(['Run ID','Target URL','Started (UTC)','Mode','AI','Tier','State','Outcome','Pages / reqs','Blocked',''], histRows().map(r=>[`<code>${r.id}</code>`,esc(r.url),startedAt(r.id),r.mode,r.ai?'AI':'No-AI',r.tier,chip(r.state),r.outcome?chip(r.outcome):'—',`${r.pages} / ${r.reqs}`,r.blocked,
+const histRows = () => { const h=S.hist; return S.runs.filter(r => (r.id+r.url).toLowerCase().includes(h.q.toLowerCase()) && (h.state==='All'||r.state===h.state) && (h.mode==='All'||r.mode===h.mode) && (h.tests==='All'||h.tests===(r.tests||'both')) && (h.tier==='All'||r.tier===h.tier)); };
+const histTable = () => table(['Run ID','Target','Started (UTC)','Tests','Mode','Tier','State','Outcome','Pages / reqs','Blocked',''], histRows().map(r=>[`<code>${r.id}</code>`,esc(r.url),startedAt(r.id),TESTSHORT[r.tests||'both'],r.mode,r.tier,chip(r.state),r.outcome?chip(r.outcome):'—',`${r.pages} / ${r.reqs}`,r.blocked,
   `<div class="row" style="flex-wrap:nowrap">${r.state==='running'?reportBtn(r):btn('View report','open',{kind:'small',arg:r.id})}${btn('Folder','toast',{kind:'small',arg:`The app opens qa-runs/${r.id}/.`})}<button class="btn small" data-act="more" data-arg="${r.id}" aria-label="More actions for ${r.id}">${ic('more_vert')}</button></div>`]), S.runs.length?'No runs match these filters.':'No runs yet. Start one with New run.');
 const history_ = () => `<div class="row"><div class="grow">${field('Search','hist.q',{type:'search',ph:'Run ID or base URL'})}</div>
-  ${select('State','hist.state',['All','running','completed','incomplete','rejected','failed'])}${select('Mode','hist.mode',['All','full','read'])}${select('AI','hist.ai',['All','AI','No-AI'])}${select('Tier','hist.tier',['All','L1','L2','L3'])}</div>
+  ${select('State','hist.state',['All','running','completed','incomplete','rejected','failed'])}${select('Mode','hist.mode',['All','full','read'])}${select('Tests','hist.tests',['All','security','functionality','both'])}${select('Tier','hist.tier',['All','L1','L2','L3'])}</div>
   <div class="row">${btn('Refresh','toast',{icon:'refresh',arg:'Run history is up to date.'})}${btn('Open runs folder','toast',{icon:'folder_open',arg:'The app opens qa-runs/ in File Explorer.'})}${btn('Change folder','go',{arg:'prefs'})}</div>
   <section class="panel" id="hist">${histTable()}</section>`;
 
@@ -895,39 +1125,59 @@ function server(){
     ${table(['Method and path','Auth'], ['POST /v1/runs','GET /v1/runs/{id}','GET /v1/runs/{id}/report','POST /v1/runs/{id}/cancel'].map(p=>[`<code>${p}</code>`,'Bearer token']))}</section>`;
 }
 
-/* ---------- 9 settings ---------- */
-function prefs(){
+/* ---------- settings: models and connections, research, test document, setup, API server, files, appearance ---------- */
+const keySet = c => c.local || c.env !== 'ANTHROPIC_API_KEY';
+function modelsTab(){
   const p = S.prefs;
-  const block = name => `<section class="panel stack"><h2><code>[model.${name}]</code></h2>${select('Provider','prefs.provider',['groq','ollama','openai','anthropic','bedrock'])}${p.provider==='bedrock'?chip('Bedrock is not available in this build','warn'):''}${field('Model ID','prefs.model')}${field('Fallback model','prefs.fallback',{ph:'Optional'})}
-    <div class="row"><label class="field grow">Temperature<input id="temp-${name}" type="range" min="0" max="2" step="0.1" data-bind="prefs.temp" value="${p.temp}"></label><input type="number" min="0" max="2" step="0.1" data-bind="prefs.temp" value="${p.temp}" style="width:76px" aria-label="Temperature value"></div>${field('Max tokens','prefs.tokens',{type:'number'})}</section>`;
-  let body;
-  if (p.tab===0) body = `<div class="row">${seg('prefs.routing',[['Single shared model','Single shared model'],['Per-agent overrides','Per-agent overrides']])}</div>
-    <div class="cols">${(p.routing==='Single shared model'?['default']:['functional','security','report']).map(block).join('')}</div>
-    <div class="row">${btn('Save qa.toml','savePrefs',{kind:'primary',icon:'save'})}${btn('Reload from disk','toast',{arg:'qa.toml was reloaded.'})}${btn('Open raw qa.toml','toast',{arg:'The app opens qa.toml.'})}${btn('Test connectivity','go',{arg:'doctor'})}</div>`;
-  if (p.tab===1) body = `<section class="panel stack"><div class="row"><div class="grow">${field('Default .env file','prefs.env')}</div>${btn('Clear','clear',{kind:'small',arg:'prefs.env'})}</div>
-    ${table(['Variable','Status'], ['GROQ_API_KEY','OPENAI_API_KEY','ANTHROPIC_API_KEY','OLLAMA_HOST','AWS_REGION','AWS_ACCESS_KEY_ID','AWS_SECRET_ACCESS_KEY','TEST_USER_EMAIL','TEST_USER_PASS','TEST_ADMIN_EMAIL','TEST_ADMIN_PASS','QA_API_TOKEN'].map((v,i)=>[`<code>${v}</code>`,chip([0,7,8,11].includes(i)?'Set':'Missing', [0,7,8,11].includes(i)?'ok':'')]))}<span class="muted">Values are never read into this screen.</span></section>`;
-  if (p.tab===2) body = `<section class="panel stack"><div class="row"><div class="grow">${field('Default output folder','prefs.out')}</div>${btn('Browse','browse',{kind:'small',arg:'a folder'})}</div>
-    ${['rules','roles'].map(k=>`<div class="row"><div class="grow">${field(`Default custom ${k} folder`,'prefs.'+k)}</div>${btn('Clear','clear',{kind:'small',arg:'prefs.'+k})}</div>`).join('')}
-    ${field('Default browser path or channel','prefs.browser')}<div class="row">${['pages','reqs','secs'].map((k,i)=>`<div class="grow">${field(['max_pages','max_requests','max_seconds'][i],'prefs.'+k,{type:'number'})}</div>`).join('')}</div>
-    <div>${btn('Save defaults','savePrefs',{kind:'primary',icon:'save'})}</div></section>`;
-  if (p.tab===3) body = `<section class="panel stack"><h2>Theme</h2><div>${seg('theme',[['system','System'],['light','Light'],['dark','Dark']])}</div>${sw('Confirm before deleting runs','prefs.confirmDelete')}${sw('Warn before closing the app during a run','prefs.warnClose')}<h2>About</h2><p>Website QA &amp; Safety Checker 0.1.0. License: see the LICENSE file shipped with the app.</p><p class="muted">${DISCLAIMER}</p></section>`;
-  return tabs('prefs.tab',['AI models','Environment and secrets','Paths and defaults','Appearance and about'])+body;
+  return `<p class="muted">Connect an API key or Ollama once. Every connected model then shows up in the model list on Home. Keys are read from environment variables, never saved or shown.</p>
+  <div class="cols">${S.conn.map((c,i)=>`<section class="panel stack"><div class="row"><span class="logo">${c.name[0]}</span><h2 class="grow">${c.name}</h2>${chip(c.on?'Connected':'Not connected', c.on?'ok':'')}</div>
+    <div class="tags">${c.local?chip('Runs on this PC, works offline','ok'):chip('Needs internet','brand')}${c.on?chip(`${c.models.length} models`,''):''}</div>
+    ${c.local ? field('Ollama address',`conn.${i}.host`) : `${field('API key variable name',`conn.${i}.env`)}<div>${chip(keySet(c)?'Variable is set':'Variable is not set', keySet(c)?'ok':'bad')}</div>`}
+    ${c.on?`<div class="tags">${c.models.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</div>`:''}
+    <div class="row">${btn(c.busy?'Connecting...':c.on?'Refresh models':'Connect','connect',{kind:c.on?'small':'primary small',arg:i,off:c.busy})}${c.on?btn('Disconnect','disconnect',{kind:'danger small',arg:i}):''}${c.local&&c.on?btn('Pull a model','toast',{kind:'small',arg:'The app runs "ollama pull" for the model you name.'}):''}</div></section>`).join('')}</div>
+  <section class="panel stack"><h2>Model behaviour</h2><div class="row"><label class="field grow">Temperature<input id="prefs.temp" type="range" min="0" max="2" step="0.1" data-bind="prefs.temp" value="${p.temp}"></label><input type="number" min="0" max="2" step="0.1" data-bind="prefs.temp" value="${p.temp}" style="width:76px" aria-label="Temperature value"></div>
+    ${field('Max tokens','prefs.tokens',{type:'number'})}<div class="row">${btn('Save qa.toml','savePrefs',{kind:'primary',icon:'save'})}${btn('Open raw qa.toml','toast',{arg:'The app opens qa.toml.'})}</div></section>`;
+}
+function researchTab(){
+  const p = S.prefs;
+  return `<div class="cols"><section class="panel stack"><h2>Web research before each plan</h2>${sw('Look up the best way to test on the web','prefs.research')}
+      <span class="muted">The planner reads the agent documents, searches the web, and combines both into the plan you approve. With no internet it uses the agent documents only.</span>
+      <span class="muted">Search depth</span>${seg('prefs.depth',[['Quick','Quick: 3 searches'],['Normal','Normal: 6'],['Deep','Deep: 12']])}</section>
+    <section class="panel stack"><h2>Research browser</h2><div class="row">${chip('Camoufox installed','ok')}<code class="grow">%LOCALAPPDATA%\\qa\\camoufox</code></div>
+      <div class="row">${btn('Update Camoufox','toast',{kind:'small',icon:'download',arg:'The app downloads the pinned Camoufox release and checks its SHA-256.'})}${btn('Try a test search','toast',{kind:'small',icon:'search',arg:'Camoufox searched for "owasp top ten" through the guard. 8 results.'})}</div>
+      <div class="banner ok">${ic('lock')}<span>Searches carry only the app type and tech stack. Your URL, code, secrets and findings are never sent. Research traffic goes through the same guard as test traffic.</span></div></section></div>`;
+}
+function filesTab(){
+  const p = S.prefs;
+  return `<div class="cols"><section class="panel stack"><h2>Folders</h2>
+      <div class="row"><div class="grow">${field('Output folder','prefs.out')}</div>${btn('Browse','browse',{kind:'small',arg:'a folder'})}</div>
+      ${['rules','roles'].map(k=>`<div class="row"><div class="grow">${field(`Custom ${k} folder`,'prefs.'+k)}</div>${btn('Clear','clear',{kind:'small',arg:'prefs.'+k})}</div>`).join('')}
+      ${field('Browser path or channel','prefs.browser')}
+      <div class="row">${['pages','reqs','secs'].map((k,i)=>`<div class="grow">${field(['Max pages','Max requests','Max seconds'][i],'prefs.'+k,{type:'number'})}</div>`).join('')}</div>
+      <div>${btn('Save defaults','savePrefs',{kind:'primary',icon:'save'})}</div></section>
+    <section class="panel stack"><div class="row"><div class="grow">${field('Default .env file','prefs.env')}</div>${btn('Clear','clear',{kind:'small',arg:'prefs.env'})}</div>
+      ${table(['Variable','Status'], ['GROQ_API_KEY','OPENAI_API_KEY','ANTHROPIC_API_KEY','OLLAMA_HOST','TEST_USER_EMAIL','TEST_USER_PASS','TEST_ADMIN_EMAIL','TEST_ADMIN_PASS','QA_API_TOKEN'].map((v,i)=>[`<code>${v}</code>`,chip([0,3,4,5,8].includes(i)?'Set':'Missing', [0,3,4,5,8].includes(i)?'ok':'')]))}<span class="muted">Values are never read into this screen.</span></section></div>`;
+}
+const appearTab = () => `<section class="panel stack"><h2>Theme</h2><div>${seg('theme',[['system','System'],['light','Light'],['dark','Dark']])}</div>${sw('Confirm before deleting runs','prefs.confirmDelete')}${sw('Warn before closing the app during a run','prefs.warnClose')}<h2>About</h2><p>Website QA &amp; Safety Checker 0.1.0. License: see the LICENSE file shipped with the app.</p><p class="muted">${DISCLAIMER}</p></section>`;
+function prefs(){
+  return tabs('prefs.tab',['Models','Research','Test document','Setup and health','API server','Files and limits','Appearance']) + [modelsTab, researchTab, doc, doctor, server, filesTab, appearTab][S.prefs.tab]();
 }
 
-const VIEW = {dashboard, new:newRun, live, report, doc, history:history_, doctor, server, prefs};
+const VIEW = {dashboard, live, report, history:history_, prefs};
 
 /* ---------- page heading ---------- */
-const TAGLINE = {dashboard:'Check it twice before you ship.', new:'Set up a check, then start it.', live:'Your check is running.', report:'Pick a run from history.', doc:'Tell the checker what your app does.', history:'Every check you have run.', doctor:'Make sure this PC is ready to run checks.', server:'Let other tools start checks on this PC.', prefs:'Models, paths and appearance.'};
+const TAGLINE = {dashboard:'Choose what to check, then make a plan.', live:'Plan it, approve it, watch it run.', report:'Pick a run from history.', history:'Every check you have run.', prefs:'Models, research, documents and setup.'};
 /* ---------- rendering ---------- */
 function render(){
-  const f = document.activeElement, id = f?.id, top = $('#main').scrollTop;
+  const f = document.activeElement, id = f?.id, top = $('#main').scrollTop, a = f?.selectionStart, b = f?.selectionEnd;
   shell(); $('#view').innerHTML = VIEW[S.page]() + scene();
   $('#main').scrollTop = top;
-  if (id) document.getElementById(id)?.focus({preventScroll:true});
+  const n = id && document.getElementById(id); if (n){ n.focus({preventScroll:true}); try { if (a!=null) n.setSelectionRange(a,b); } catch {} }
 }
 function go(p){
-  const dirty = (S.page==='doc'&&S.doc.dirty) || (S.page==='prefs'&&S.prefs.dirty);
-  if (dirty && p!==S.page) return modal('Unsaved changes', `<p>Save your changes to ${S.page==='doc'?'qa-doc.md':'qa.toml'}?</p>`, [['Cancel'],['Discard',()=>{S.doc.dirty=S.prefs.dirty=false; go(p);},'danger'],['Save',()=>{save(); go(p);},'primary']]);
+  const to = ALIAS[p]; if (to){ p = to[0]; if (to[1]!==undefined) S.prefs.tab = to[1]; }
+  const dirty = S.page==='prefs' && (S.doc.dirty || S.prefs.dirty);
+  if (dirty && p!==S.page) return modal('Unsaved changes', '<p>Save your changes in Settings before leaving?</p>', [['Cancel'],['Discard',()=>{S.doc.dirty=S.prefs.dirty=false; go(p);},'danger'],['Save',()=>{S.doc.dirty=S.prefs.dirty=false; toast('Saved.','ok'); go(p);},'primary']]);
   S.page = p; $('#menu')?.remove(); $('#main').scrollTop = 0;
   if (location.hash !== '#'+p) location.hash = p;
   render();
@@ -940,13 +1190,13 @@ function modal(title, html, buttons=[['Close']]){
   if (!d.open) d.showModal();
 }
 async function copy(text){ try { await navigator.clipboard.writeText(text); toast('Copied.','ok'); } catch { toast('Copy is blocked here.','warn'); } }
-function save(){ if (S.page==='prefs'){ S.prefs.dirty=false; toast('qa.toml saved.','ok'); } else { S.doc.dirty=false; toast('qa-doc.md saved.','ok'); } render(); }
+function save(){ const d = S.page==='prefs' && S.prefs.tab===2; if (d) S.doc.dirty = false; else S.prefs.dirty = false; toast(d?'qa-doc.md saved.':'qa.toml saved.','ok'); render(); }
 function applyTheme(){ const r=document.documentElement; S.theme==='system' ? (hostTheme ? r.dataset.theme=hostTheme : delete r.dataset.theme) : r.dataset.theme=S.theme; }
 const hostTheme = document.documentElement.dataset.theme;
 
 /* ---------- actions ---------- */
 const act = {
-  go, start, stop:stopRun, setup, lint, save, copy,
+  go, begin, approve, stop:stopRun, setup, lint, save, copy,
   toast: t => toast(t),
   fold: () => { S.folded=!S.folded; shell(); },
   theme: () => { S.theme = {system:'light',light:'dark',dark:'system'}[S.theme]; applyTheme(); render(); },
@@ -954,7 +1204,7 @@ const act = {
   flip: p => { set(p,!get(p)); render(); },
   clear: p => { set(p,''); render(); },
   browse: what => toast(`The app opens a file picker for ${what}.`),
-  open: id => { S.current=id; S.report.tab=1; go('report'); },
+  open: id => { const r = runById(id); S.current = id; S.report.tab = 0; S.report.which = r.tests==='functionality' ? 'functionality' : 'security'; go('report'); },
   delHost: i => { S.form.hosts.splice(i,1); render(); },
   addHost: () => { S.form.host.split(',').map(s=>s.trim()).filter(Boolean).forEach(h=>S.form.hosts.includes(h)||S.form.hosts.push(h)); S.form.host=''; render(); },
   delDocHost: i => { S.doc.hosts.splice(i,1); S.doc.dirty=true; render(); },
@@ -964,16 +1214,17 @@ const act = {
   template: () => { const load=()=>{ Object.assign(S.doc,{body:TEMPLATE_BODY,dirty:true,problems:[],hash:''}); go('doc'); render(); toast('Template loaded.'); };
     S.doc.dirty ? modal('Replace unsaved edits?','<p>Loading the template discards the changes you have not saved.</p>',[['Cancel'],['Load template',load,'danger']]) : load(); },
   useDoc: () => { S.doc.dirty=false; go('new'); },
-  reset: () => { Object.assign(S.form,{mode:'full',hosts:['localhost'],code:'',noai:false,config:'',env:'',fm:'',sm:'',rm:'',pages:25,reqs:500,secs:900,browser:'',channel:'Playwright Default',rules:'',roles:'',backend:'cli'}); render(); toast('Overrides cleared.'); },
-  readiness: () => toast(S.setupNeeded?'Not ready: Chromium is missing. Open Setup & doctor.':'Ready: 8 checks passed.', S.setupNeeded?'bad':'ok'),
+  reset: () => { Object.assign(S.form,{mode:'full',hosts:['localhost'],code:'',research:true,pages:25,reqs:500,secs:900}); render(); toast('Options reset.'); },
   ownership: () => modal('How the ownership check works', '<p>Before a live site is tested, you prove you control it.</p><p>1. Choose any code.<br>2. Publish exactly that text at <code>/.well-known/qa-check.txt</code> on the host.<br>3. Enter the same code in New run.</p><p>Localhost does not need a code.</p>', [['Copy path',()=>copy('/.well-known/qa-check.txt')],['Close',null,'primary']]),
-  askStop: () => modal('Stop this run?', '<p>A partial report is written and the run is marked INCOMPLETE.</p>', [['Keep running'],['Stop run',stopRun,'danger']]),
+  askStop: () => ['RESEARCHING','AWAITING APPROVAL'].includes(S.live?.state)
+    ? modal('Cancel this check?', '<p>Nothing has been tested yet. The plan is thrown away.</p>', [['Keep going'],['Cancel check',cancelPlan,'danger']])
+    : modal('Stop this run?', '<p>A partial report is written and the run is marked INCOMPLETE.</p>', [['Keep running'],['Stop run',stopRun,'danger']]),
   force: () => { clearTimeout(timer); note('Force quit'); finish('incomplete'); },
   zoom: n => { S.report.zoom = Math.min(150,Math.max(70,S.report.zoom+ +n)); render(); },
   json: id => { const r=runById(id), j=JSON.stringify({run_id:r.id, base_url:r.url, mode:r.mode, no_ai:!r.ai, overall_status:r.outcome, requests_used:r.reqs, blocked:r.blocked, findings:findingsFor(r).map(f=>({case_id:f[0],rule_id:f[1],status:f[2],severity:f[3]})), disclaimer:DISCLAIMER},null,2);
     modal('run.json', `<input type="search" id="jq" placeholder="Search" aria-label="Search run.json"><pre class="log" id="jv" style="height:300px">${esc(j)}</pre>`, [['Copy JSON',()=>copy(j)],['Close',null,'primary']]);
     $('#jq').oninput = e => { const q=e.target.value.toLowerCase(); $('#jv').textContent = j.split('\n').filter(l=>l.toLowerCase().includes(q)).join('\n'); }; },
-  rerun: id => { const r=runById(id); Object.assign(S.form,{url:r.url, mode:r.mode, noai:!r.ai, code:''}); go('new'); },
+  rerun: id => { const r = runById(id), m = r.models || {}; Object.assign(S.form,{tests:r.tests||'both', kind:'site', url:r.url, mode:r.mode, code:'', sec:m.security||m.functionality||'none', fun:m.functionality||m.security||'none', same:!m.security||!m.functionality||m.security===m.functionality}); go('dashboard'); },
   askDelete: id => { const del=()=>{ S.runs=S.runs.filter(r=>r.id!==id); toast('Run deleted.'); S.page==='report'?go('history'):render(); };
     S.prefs.confirmDelete ? modal('Delete this run?', `<p>Run <code>${id}</code><br>Folder <code>qa-runs/${id}/</code></p><p>This cannot be undone.</p>`, [['Cancel'],['Delete permanently',del,'danger']]) : del(); },
   more: (id, el) => { $('#menu')?.remove(); const m=document.createElement('div'); m.id='menu'; m.className='menu'; const b=el.getBoundingClientRect();
@@ -990,6 +1241,29 @@ const act = {
   winclose: () => running() && S.prefs.warnClose
     ? modal('A check is still running', '<p>Closing now stops it. Stop cleanly so no browser is left running.</p>', [['Keep running'],['Force quit',()=>{act.force(); toast('The app closes.');},'danger'],['Stop run and exit',()=>{stopRun(); toast('The app closes after Chromium shuts down.');},'primary']])
     : toast('The app closes here.'),
+  tests: v => { S.form.tests = v; render(); },
+  pick: (which, el) => { const old = $('#menu'), same = old?.dataset.for===which; old?.remove(); if (same) return;
+    const m = document.createElement('div'), b = el.getBoundingClientRect(); m.id = 'menu'; m.className = 'menu pickm'; m.dataset.for = which;
+    m.style.cssText = `left:${Math.max(12,Math.min(b.left,innerWidth-452))}px;bottom:${innerHeight-b.top+6}px;max-height:${Math.max(220,Math.min(440,b.top-16))}px`;
+    m.innerHTML = `<label class="srch">${ic('search')}<input id="pq" type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"></label><div id="plist" role="listbox"></div>`;
+    document.body.append(m); const paint = () => $('#plist').innerHTML = pickList(which, $('#pq').value); paint(); $('#pq').oninput = paint; $('#pq').focus(); },
+  setModel: a => { const i = a.indexOf('|'); S.form[a.slice(0,i)] = a.slice(i+1); render(); },
+  connectMore: () => { S.prefs.tab = 0; go('prefs'); },
+  planAdd: () => { const L = S.live, txt = S.planAsk.trim(); if (!L || L.state!=='AWAITING APPROVAL' || !txt) return;
+    const t = L.tests==='both' ? (/secur|xss|sql|cookie|header|auth|csrf|password|token|inject|leak|permission/i.test(txt) ? 'security' : 'functionality') : L.tests;
+    L.plan.push({t, title:cap(txt), m:2, src:'you', on:true});
+    L.chat.push({who:'you', text:txt}, {who:'ai', text:`Added to the ${t} checks. The plan now takes about ${etaOf(L)} minutes. Anything else, or shall I proceed?`});
+    S.planAsk = ''; render(); const c = $('#chat'); if (c) c.scrollTop = c.scrollHeight; },
+  net: () => { S.online = !S.online; toast(S.online ? 'Back online.' : 'Offline preview: API models, websites and GitHub need internet. Local models and local files still work.', S.online?'ok':'warn'); render(); },
+  connect: i => { const c = S.conn[i]; if (!keySet(c)) return toast(`${c.env} is not set. Set it in Windows, then press Connect again.`,'bad');
+    c.busy = true; render(); setTimeout(()=>{ c.busy = false; c.on = true; render(); toast(`Connected to ${c.name}. Found ${c.models.length} models${c.local?' on this PC':''}.`,'ok'); }, 900); },
+  disconnect: i => { S.conn[i].on = false; render(); toast(`${S.conn[i].name} disconnected.`); },
+  dlmenu: (id, el) => { $('#menu')?.remove(); const r = runById(id), m = document.createElement('div'), b = el.getBoundingClientRect(); m.id = 'menu'; m.className = 'menu dl'; m.style.cssText = `top:${b.bottom+4}px;right:${innerWidth-b.right}px`;
+    m.innerHTML = testsOf(r).map(w=>`<div class="mh">${cap(w)} report</div><div class="dlr">${[['md','.md','article'],['pdf','.pdf','picture_as_pdf'],['docx','.docx','description']].map(([e,l,i])=>`<button data-act="download" data-arg="${id}|${w}|${e}">${ic(i)}${l}</button>`).join('')}</div>`).join('');
+    document.body.append(m); },
+  download: a => { const [id, w, ext] = a.split('|'), r = runById(id), name = `${w}-report-${id}.${ext}`;
+    if (ext==='md') { try { const u = URL.createObjectURL(new Blob([reportMd(r,w)], {type:'text/markdown'})), l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(()=>URL.revokeObjectURL(u), 2000); toast(`Download started: ${name}`,'ok'); } catch { toast('This browser blocked the download.','warn'); } }
+    else toast(`The app builds ${name} from the same report and asks where to save it.`); },
   sound: () => { S.sound = !S.sound; shell(); if (S.sound) jingle(); },
   santa: () => { fly(); burst(innerWidth*.75, 150, 60); toast('Ho ho ho! Santa is checking your list twice.'); if (S.sound) bell(); },
   flyer: () => { burst(innerWidth/2, innerHeight/3, 100); toast('Ho ho ho! Merry Christmas!'); bell(); },
@@ -1011,7 +1285,7 @@ const act = {
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!e.target.closest('#menu') && el?.dataset.act!=='more') $('#menu')?.remove();
+  if (!e.target.closest('#menu') && !['more','pick','dlmenu'].includes(el?.dataset.act)) $('#menu')?.remove();
   if (!el) return;
   act[el.dataset.act](el.dataset.arg, el);
   if (el.closest('#menu')) $('#menu')?.remove();
@@ -1022,7 +1296,8 @@ document.addEventListener('input', e => {
   else set(p, t.type==='checkbox' ? t.checked : (t.type==='range'||p.endsWith('.temp')) ? +t.value : t.value);
   if (p.startsWith('doc.') && p!=='doc.host'){ S.doc.dirty=true; S.doc.hash=''; S.doc.problems=[]; if ($('#tok')) $('#tok').innerHTML=tokenChip(); }
   if (p.startsWith('prefs.') && !['prefs.confirmDelete','prefs.warnClose'].includes(p)) S.prefs.dirty=true;
-  if (p==='form.url' && $('#urlwarn')) $('#urlwarn').innerHTML = isLocal(t.value)?'':chip('Live site: needs an ownership code','warn');
+  if (p==='form.url' && !isLocal(t.value) !== !!$('.own')) render();
+  else if (p.startsWith('form.') && $('.why')){ const why = blockReason(); $('.why').textContent = why; const b = $('[data-act=begin]'); if (b) b.disabled = !!why; }
   if (p==='report.q') $('#findings').replaceWith(Object.assign(document.createElement('div'),{innerHTML:reportTab(runById(S.current))}).querySelector('#findings'));
   if (p==='map.q') $('#mapt').replaceWith(Object.assign(document.createElement('div'),{innerHTML:reportTab(runById(S.current))}).querySelector('#mapt'));
   if (p==='hist.q') $('#hist').innerHTML = histTable();
@@ -1034,13 +1309,14 @@ document.addEventListener('change', e => {
   if (t.dataset.bind && (t.matches('select,[type=checkbox],[type=range]'))) render();
 });
 document.addEventListener('keydown', e => {
+  if (e.key==='Escape') $('#menu')?.remove();
   if ((e.key==='Enter'||e.key===' ') && e.target.matches?.('.scene [data-act],#lights')){ e.preventDefault(); return e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
   if (e.key==='Enter' && e.target.dataset.enter && !e.ctrlKey){ e.preventDefault(); return act[e.target.dataset.enter](); }
   if ($('#dlg').open) return;
   if (e.key==='F5' && ['history','doctor'].includes(S.page)){ e.preventDefault(); return S.page==='doctor'?act.runDoctor():toast('Run history is up to date.'); }
   if (!(e.ctrlKey||e.metaKey)) return;
   const map = {n:()=>go('new'), o:()=>{go('doc'); act.browse('a qa-doc.md file');}, s:()=>['doc','prefs'].includes(S.page)&&save(), l:()=>lint(),
-    enter:()=>S.page==='new'&&!S.doc.problems.length&&!S.setupNeeded&&start(), '.':()=>running()&&act.askStop()};
+    enter:()=>S.page==='dashboard'&&begin(), '.':()=>running()&&act.askStop()};
   const fn = map[e.key.toLowerCase()];
   if (fn){ e.preventDefault(); fn(); }
 });

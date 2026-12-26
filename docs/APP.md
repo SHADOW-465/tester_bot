@@ -49,7 +49,7 @@ The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `cra
 ## Where it runs
 On the user's Windows 11 machine. Planned release: a GitHub Releases ZIP (plan_v3 section 10).
 
-There is no desktop window. docs/design/ui-mockup.html is a design mockup of one, with sample data and no connection to the tool.
+There is no desktop window. docs/design/ui-mockup.html is a design mockup of one, with sample data and no connection to the tool. Its Home page, plan approval, per-test models, Camoufox research and .pdf/.docx download show how it could work; none of that is built.
 
 ## Fragile or untested areas
 - The Rust toolchain in CI is the current stable one, not pinned, so a new Clippy lint can turn CI red without a code change

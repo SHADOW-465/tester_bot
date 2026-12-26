@@ -12,5 +12,5 @@
   { "id": "qa-llm", "name": "Rig 0.47.1 per-agent model hub, BudgetHook/FallbackHook, redaction and cassette replay", "spec": "docs/specs/qa-llm.md", "state": "library built, offline tests passing" },
   { "id": "qa-agents", "name": "Role pack loader, Read-Before-Work gates (RoleAck/DocAck/ReportAck) and 3 Rig agent microservices", "spec": "docs/specs/qa-agents.md", "state": "library built, offline cassette and HTTP tests passing" },
   { "id": "qa-eval", "name": "Golden evaluation suite (eval/), 13 reference YAML cases (tests/cases/), Done Criteria tests and Juice Shop scoring", "spec": "docs/specs/qa-eval.md", "state": "built, offline eval and Done Criteria integration tests passing" },
-  { "id": "ui-mockup", "name": "Clickable design mockup of a Windows desktop UI", "spec": "docs/design/ui-mockup.html", "state": "design only, sample data, not connected to the tool" }
+  { "id": "ui-mockup", "name": "Clickable design mockup of a Windows desktop UI", "spec": "docs/design/ui-mockup.html", "state": "design only, sample data, not connected to the tool; flow v2 (composer, plan approval, progress, report download) mocked" }
 ]
