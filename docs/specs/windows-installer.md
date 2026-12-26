@@ -9,7 +9,7 @@ Today the release is a ZIP with a console program. A person who double-clicks `q
 - `qa-app.exe`: a tiny launcher with no console window. It runs `qa.exe app` (beside it) hidden, and shows a message box if that fails, so an error is never lost.
 - `qa-setup-vX.Y.Z-win-x64.exe`: an Inno Setup installer. Per-user (no admin), Start menu shortcut, optional desktop shortcut, icon, uninstaller, and it runs `qa setup` to fetch the checking browser.
 
-Nothing about the checks, the guard or the page changes. The research ZIP stays a separate download (1.3 GB); `qa setup --research-zip` still installs it.
+Nothing about the checks, the guard or the page changes. The research ZIP stays a separate download (about 0.5 GB); `qa setup --research-zip` still installs it.
 
 ## Acceptance criteria (numbered; tests are written from these)
 ### 1. The launcher (`qa-app.exe`)
@@ -42,7 +42,7 @@ Nothing about the checks, the guard or the page changes. The research ZIP stays 
 
 ## Out of scope
 - Code signing, auto-update, `PATH` changes, a WebView2/Tauri window, winget and MSI
-- Bundling the research ZIP in the installer (it would make the installer over 1.3 GB)
+- Bundling the research ZIP in the installer (it would make the installer over 0.5 GB)
 - Showing a progress bar for the `qa setup` download (the installer shows a status line only)
 
 ## Open questions

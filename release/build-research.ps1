@@ -41,6 +41,14 @@ if (-not (Test-Path (Join-Path $cam 'camoufox.exe'))) {
   Remove-Item $inner.FullName -Recurse -Force
 }
 
+# camofox-browser starts Camoufox from its own cache folder and refuses a folder without these two.
+# The Windows zip has neither: version.json is what camofox's Dockerfile writes, and fontconfig is
+# only checked for, never read, on Windows. A file inside keeps the folder in the ZIP and manifest.
+$ver, $rel = $lock.camoufox.version -split '-', 2
+Set-Content (Join-Path $cam 'version.json') ('{"version":"' + $ver + '","release":"' + $rel + '"}') -Encoding ascii -NoNewline
+New-Item -ItemType Directory -Force -Path (Join-Path $cam 'fontconfig') | Out-Null
+Set-Content (Join-Path $cam 'fontconfig\README.txt') 'Placeholder: camofox-browser checks that this folder exists. Camoufox does not read it on Windows.' -Encoding ascii
+
 # 3. Licences
 $lic = Join-Path $stage 'LICENSES'
 New-Item -ItemType Directory -Force -Path $lic | Out-Null

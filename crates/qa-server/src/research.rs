@@ -384,6 +384,40 @@ pub struct ResearchBrowser {
     pub base_url: String,
 }
 
+/// Makes `<home>\AppData\Local\camoufox\camoufox\Cache` a junction to the installed Camoufox, so
+/// camofox-browser finds it without copying 1 GB and without symlinks (junctions need no admin rights).
+fn link_bundle(home: &Path, bundle: &Path) -> Result<(), String> {
+    let cache = home
+        .join("AppData")
+        .join("Local")
+        .join("camoufox")
+        .join("camoufox")
+        .join("Cache");
+    let same = |a: &Path, b: &Path| matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y);
+    if same(&cache, bundle) {
+        return Ok(());
+    }
+    if let Some(parent) = cache.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("cannot create the research profile folder: {e}"))?;
+    }
+    // An old junction (an earlier version) is removed without touching what it points at
+    let _ = std::fs::remove_dir(&cache);
+    let status = std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(&cache)
+        .arg(bundle)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(|e| format!("cannot link the research browser: {e}"))?;
+    if status.success() && same(&cache, bundle) {
+        Ok(())
+    } else {
+        Err("cannot link the research browser into its profile folder".to_owned())
+    }
+}
+
 impl ResearchBrowser {
     /// Starts the server on `127.0.0.1` and waits for its health check.
     ///
@@ -396,7 +430,6 @@ impl ResearchBrowser {
             .map_err(|e| format!("no free port: {e}"))?
             .port();
         let server = options.install_dir.join("camofox").join("server.js");
-        let camoufox = options.install_dir.join("camoufox").join("camoufox.exe");
         for dir in ["profiles", "traces", "cookies"] {
             std::fs::create_dir_all(options.data_dir.join(dir))
                 .map_err(|e| format!("cannot create the research data folder: {e}"))?;
@@ -406,15 +439,18 @@ impl ResearchBrowser {
             .arg(&server)
             .current_dir(options.install_dir.join("camofox"))
             .env("CAMOFOX_PORT", port.to_string())
-            .env("PORT", port.to_string())
-            .env("HOST", "127.0.0.1")
-            .env("CAMOFOX_HOST", "127.0.0.1")
+            // camofox-browser binds every interface unless it is told otherwise
+            .env("CAMOFOX_BIND_HOST", "127.0.0.1")
             .env("CAMOFOX_CRASH_REPORT_ENABLED", "false")
-            .env("CAMOUFOX_EXECUTABLE", &camoufox)
+            // The default uBlock addon is downloaded from the internet on first launch
+            .env("CAMOFOX_DISABLE_DEFAULT_ADDONS", "1")
             .env("CAMOFOX_PROFILE_DIR", options.data_dir.join("profiles"))
             .env("CAMOFOX_TRACES_DIR", options.data_dir.join("traces"))
             .env("CAMOFOX_COOKIES_DIR", options.data_dir.join("cookies"))
             .env_remove("CAMOFOX_API_KEY")
+            .env_remove("CAMOUFOX_EXECUTABLE")
+            .env_remove("CAMOUFOX_EXECUTABLE_PATH")
+            .env_remove("CAMOFOX_EXECUTABLE_PATH")
             .env_remove("PROXY_HOST")
             .env_remove("PROXY_PORT")
             .env_remove("PROXY_USERNAME")
@@ -423,10 +459,26 @@ impl ResearchBrowser {
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .kill_on_drop(true);
+        let bundle = options.install_dir.join("camoufox");
+        if cfg!(windows) && bundle.is_dir() {
+            // camofox's own launcher reads the browser from `%USERPROFILE%\AppData\Local\camoufox`.
+            // Its "external executable" mode needs symlinks, which a normal Windows user can't make.
+            let home = options.data_dir.join("home");
+            link_bundle(&home, &bundle)?;
+            command
+                .env("USERPROFILE", &home)
+                .env("LOCALAPPDATA", home.join("AppData").join("Local"));
+        }
         if let Some(proxy) = options.proxy {
+            let url = format!("http://{proxy}");
             command
                 .env("PROXY_HOST", proxy.ip().to_string())
-                .env("PROXY_PORT", proxy.port().to_string());
+                .env("PROXY_PORT", proxy.port().to_string())
+                // Node's own requests (the GeoIP database, IP lookups) go through the guard too
+                .env("NODE_USE_ENV_PROXY", "1")
+                .env("HTTP_PROXY", &url)
+                .env("HTTPS_PROXY", &url)
+                .env("NO_PROXY", "127.0.0.1,localhost,::1");
         }
         let child = command
             .spawn()
@@ -469,6 +521,52 @@ impl ResearchBrowser {
             }
             tokio::time::sleep(Duration::from_millis(250)).await;
         }
+    }
+
+    /// Opens `url` in Camoufox, returns the page's text snapshot, and closes the tab.
+    ///
+    /// # Errors
+    /// A short message if the tab cannot be opened or the page does not load (HTTP 400 or higher).
+    pub async fn read_page(&self, url: &str, limit: Duration) -> Result<String, String> {
+        const USER: &str = "qa-research";
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .timeout(limit)
+            .build()
+            .map_err(|e| e.to_string())?;
+        let body = serde_json::json!({ "userId": USER, "sessionKey": "qa", "url": url });
+        let reply = client
+            .post(format!("{}/tabs", self.base_url))
+            .header("content-type", "application/json")
+            .body(body.to_string())
+            .send()
+            .await
+            .map_err(|e| format!("cannot open a tab: {e}"))?;
+        let status = reply.status();
+        let text = reply.text().await.map_err(|e| e.to_string())?;
+        let tab: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+        let (true, Some(id)) = (status.is_success(), tab["tabId"].as_str()) else {
+            return Err(format!("cannot open a tab ({status}): {}", text.trim()));
+        };
+        if tab["navigationOk"] == false {
+            return Err(format!("the page did not load: {}", tab["httpStatus"]));
+        }
+        let snapshot = client
+            .get(format!(
+                "{}/tabs/{id}/snapshot?userId={USER}",
+                self.base_url
+            ))
+            .send()
+            .await
+            .map_err(|e| format!("cannot read the page: {e}"))?
+            .text()
+            .await
+            .map_err(|e| e.to_string());
+        let _ = client
+            .delete(format!("{}/tabs/{id}?userId={USER}", self.base_url))
+            .send()
+            .await;
+        snapshot
     }
 
     /// Stops the server and everything it started. `taskkill /T /F` is the fallback.

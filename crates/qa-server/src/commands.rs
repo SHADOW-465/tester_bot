@@ -142,9 +142,29 @@ pub async fn research_check() -> ExitCode {
     match research::ResearchBrowser::start(&options).await {
         Ok(mut browser) => {
             println!("research browser is healthy at {}", browser.base_url);
+            // Healthy only means the Node server is up; a page proves Camoufox itself starts
+            let page = browser
+                .read_page(
+                    &format!("{}/health", browser.base_url),
+                    Duration::from_secs(120),
+                )
+                .await;
             browser.stop().await;
             println!("research browser stopped");
-            ExitCode::SUCCESS
+            match page {
+                Ok(text) if text.contains("browserRunning") => {
+                    println!("research browser opened a page");
+                    ExitCode::SUCCESS
+                }
+                Ok(_) => {
+                    eprintln!("qa: the research browser's page had no content");
+                    ExitCode::from(2)
+                }
+                Err(message) => {
+                    eprintln!("qa: {message}");
+                    ExitCode::from(2)
+                }
+            }
         }
         Err(message) => {
             eprintln!("qa: {message}");

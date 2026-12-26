@@ -1,5 +1,5 @@
 # Spec: Camoufox research browser in the Windows release
-Date: 2026-12-26   Status: agreed (Showmik, 2026-12-26); built except the research step itself
+Date: 2026-12-26   Status: agreed (Showmik, 2026-12-26); built except the research step itself; revised 2026-12-27 after a hand test (version, bind address, proxy, Camoufox folder)
 
 ## My rough points (written before the interview)
 From Showmik on 2026-12-26:
@@ -13,7 +13,7 @@ The tool plans better tests when it can look up how to test an app of a given ty
 
 Two things are being shipped, and they are not the same:
 - **camofox-browser**: a small Node server (MIT) that opens pages in Camoufox and answers over local HTTP. It is a script, not a program, so it runs on the `node.exe` that is already in the main ZIP (it needs Node 22 or newer).
-- **Camoufox**: a patched Firefox (MPL-2.0). The Windows x64 build, 159.0-beta.43, is a 1.33 GB zip. This is why it is a separate release asset and not inside the main ZIP.
+- **Camoufox**: a patched Firefox (MPL-2.0). The Windows x64 build is 152.0.4-beta.30, the version camofox-browser 1.19.0 pins and tests against (its source says newer builds break it): a 493 MB zip, 936 MB unpacked. This is why it is a separate release asset and not inside the main ZIP.
 
 The tool only starts it when a run asks for research, and only while the computer is online.
 
@@ -38,10 +38,11 @@ The tool only starts it when a run asks for research, and only while the compute
 
 ### 3. Running it
 3.1 The tool starts camofox-browser with the main ZIP's `node.exe`, only when a run needs research and the guard says the network is reachable. It does not start it for `--no-ai`, for offline runs, or when research is switched off in Settings
-3.2 It listens on `127.0.0.1` with a port the tool picks (never `0.0.0.0`, so Windows shows no firewall prompt), and the tool waits for its health check before sending anything
-3.3 Its environment has `CAMOFOX_CRASH_REPORT_ENABLED=false`, no `CAMOFOX_API_KEY` (cookie import stays off), and the profile, traces and cookies folders under `%LOCALAPPDATA%\qa\camoufox-data\`, never beside the program
-3.4 All of Camoufox's web traffic goes through the guard's proxy (camofox-browser's proxy settings point at it). A request the guard blocks is blocked for Camoufox too, and the run's log shows it
+3.2 It listens on `127.0.0.1` with a port the tool picks (never `0.0.0.0`, so Windows shows no firewall prompt), and the tool waits for its health check before sending anything. camofox-browser binds every interface unless `CAMOFOX_BIND_HOST=127.0.0.1` is set (its `HOST` setting does nothing), so the tool sets that
+3.3 Its environment has `CAMOFOX_CRASH_REPORT_ENABLED=false`, no `CAMOFOX_API_KEY` (cookie import stays off), and the profile, traces and cookies folders under `%LOCALAPPDATA%\qa\camoufox-data\`, never beside the program. It also sets `CAMOFOX_DISABLE_DEFAULT_ADDONS=1`, so nothing is downloaded on first launch
+3.4 All of Camoufox's web traffic goes through the guard's proxy (camofox-browser's proxy settings point at it). A request the guard blocks is blocked for Camoufox too, and the run's log shows it. camofox-browser's own Node requests go through it as well (`NODE_USE_ENV_PROXY=1` with `HTTP_PROXY` and `HTTPS_PROXY`): with a proxy it looks up the public IP and downloads a GeoIP database straight from GitHub, and those calls must reach the guard, which refuses them, after which camofox-browser carries on without GeoIP
 3.5 The research session is closed and the server stopped when the research step ends, when the run ends, and on Ctrl+C, with `taskkill /T /F` on its process as the fallback. No `node.exe`, `camoufox.exe` or `firefox.exe` from the research folder is left running
+3.7 camofox-browser finds Camoufox through a private profile folder, `<data>\home\AppData\Local\camoufox\camoufox\Cache`, a directory junction to the installed `camoufox/` (the tool sets `USERPROFILE` and `LOCALAPPDATA` for it alone). Its "external executable" mode is not used: it makes symlinks, which a normal Windows user cannot. The research ZIP therefore also holds `camoufox/version.json` and `camoufox/fontconfig/`, which camofox-browser requires and the Windows Camoufox zip lacks
 3.6 If Camoufox fails to start, hangs, or returns nothing within the research time limit, the run goes on with the agent documents and the AI's own knowledge, the report says "web research: unavailable" and why, and the exit state is not changed by it
 
 ### 4. Checks
@@ -50,7 +51,7 @@ The tool only starts it when a run asks for research, and only while the compute
 
 ### 5. Release test (CI)
 5.1 The CD job unpacks the research ZIP into a read-only folder on `windows-latest`, runs the install from 2.2, and starts the server under the rules in 3.2 and 3.3
-5.2 The test opens a page from the local fixture through the guard, and gets back text that includes a known string from it. It makes no request to the internet
+5.2 The test opens a page in Camoufox (the server's own `/health` page on loopback) and gets back text that shows the browser is running. It makes no request to the internet. Opening a fixture page through the guard's proxy was tried by hand on 2026-12-27 (see the open questions); an automated version needs the guard's proxy and waits for the research step
 5.3 After the test no process from the research folder is still running (3.5)
 5.4 The test checks that the install folder really is read-only before it trusts the result (as in `docs/specs/ci-cd.md` 3.4)
 
@@ -71,8 +72,13 @@ The tool only starts it when a run asks for research, and only while the compute
 - Automatic updates. A new Camoufox arrives with a new release
 
 ## Open questions
-- Does camofox-browser bind to `127.0.0.1` only, with a way to choose the port? If it binds to every interface, we need a small patch or a wrapper before 3.2 can hold. Check its `server.js` first
-- Does camofox-browser's `PROXY_HOST` and `PROXY_PORT` cover every request, including DNS and the browser's own updates and telemetry? Camoufox needs a check with the guard's proxy log
-- The Camoufox zip is 1.33 GB, but camofox-browser's README says about 300 MB. Which is right for the unpacked size, and what does `research.json` hold for the free-space check in 2.5?
-- Which source do we pin: the `daijro/camoufox` release or jo-inc's mirror release (`camoufox-backup-454829964`)? The mirror survives if upstream removes a file, but is a second thing to trust
+Answered on 2026-12-27 by running the installed research browser on a Windows 11 PC:
+- Bind address: it binds every interface by default; `CAMOFOX_BIND_HOST=127.0.0.1` fixes it (checked with `Get-NetTCPConnection`: `127.0.0.1:<port>` only)
+- Proxy coverage: with `PROXY_HOST`/`PROXY_PORT` and the Node proxy variables set, behind a proxy that refuses unknown hosts, a page over HTTPS and one over HTTP loaded through it, the six IP-lookup calls were refused by it, and no process in the tree had a connection to a non-loopback address. Without the Node proxy variables the GeoIP database would be downloaded directly
+- Size: the pinned 152.0.4-beta.30 zip is 493 MB (936 MB unpacked), not the 1.33 GB of 159.0-beta.43
+- Source: jo-inc's mirror release `camoufox-backup-380139564`; its SHA-256 equals the digest GitHub shows for daijro's release asset
+- A page really loads: example.com over HTTPS and example.org over HTTP gave text snapshots; a cold start takes about 9 to 13 seconds
+
+Still open:
 - Is research ever allowed to start on a machine whose guard rules block the search sites' hosts? (belongs to the research spec)
+- The GeoIP fallback adds the 10 second GeoIP timeout to the first launch when the guard refuses the lookups. Worth a Settings switch later
