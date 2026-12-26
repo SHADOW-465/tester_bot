@@ -54,7 +54,7 @@ $root = (Resolve-Path $stage).Path.TrimEnd('\') + '\'
 $files = Get-ChildItem $stage -Recurse -File | ForEach-Object {
   [pscustomobject]@{
     path   = $_.FullName.Substring($root.Length).Replace('\', '/')
-    sha256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     size   = $_.Length
   }
 }
