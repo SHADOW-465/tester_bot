@@ -45,10 +45,22 @@ pub fn random_token() -> String {
 fn page() -> impl IntoResponse {
     (
         [
-            (header::CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")),
-            (header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(CSP)),
-            (header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff")),
-            (header::REFERRER_POLICY, HeaderValue::from_static("no-referrer")),
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("text/html; charset=utf-8"),
+            ),
+            (
+                header::CONTENT_SECURITY_POLICY,
+                HeaderValue::from_static(CSP),
+            ),
+            (
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            ),
+            (
+                header::REFERRER_POLICY,
+                HeaderValue::from_static("no-referrer"),
+            ),
             (header::CACHE_CONTROL, HeaderValue::from_static("no-store")),
         ],
         Html(PAGE),
@@ -68,7 +80,10 @@ pub fn app_router(service: Arc<dyn RunService>, config: &ServeConfig) -> Router 
 pub fn browser_candidates(env: &dyn Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for (variable, tail) in [
-        ("ProgramFiles(x86)", r"Microsoft\Edge\Application\msedge.exe"),
+        (
+            "ProgramFiles(x86)",
+            r"Microsoft\Edge\Application\msedge.exe",
+        ),
         ("ProgramFiles", r"Microsoft\Edge\Application\msedge.exe"),
         ("LOCALAPPDATA", r"Microsoft\Edge\Application\msedge.exe"),
         ("ProgramFiles", r"Google\Chrome\Application\chrome.exe"),

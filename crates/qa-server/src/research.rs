@@ -152,10 +152,13 @@ pub fn find_zip(explicit: Option<&Path>, dirs: &[PathBuf]) -> Option<PathBuf> {
 /// The SHA-256 that `checksums.txt` (`<hash>  <file name>` lines) gives for `zip`, if listed.
 fn listed_hash(checksums: &Path, zip: &Path) -> Option<String> {
     let name = zip.file_name()?.to_string_lossy().into_owned();
-    std::fs::read_to_string(checksums).ok()?.lines().find_map(|line| {
-        let (hash, file) = line.split_once(char::is_whitespace)?;
-        (file.trim().trim_start_matches('*') == name).then(|| hash.trim().to_ascii_lowercase())
-    })
+    std::fs::read_to_string(checksums)
+        .ok()?
+        .lines()
+        .find_map(|line| {
+            let (hash, file) = line.split_once(char::is_whitespace)?;
+            (file.trim().trim_start_matches('*') == name).then(|| hash.trim().to_ascii_lowercase())
+        })
 }
 
 /// The manifest inside an installed or being-installed folder.
@@ -209,7 +212,10 @@ pub fn verify(installed: &Installed) -> Result<(), String> {
 /// [`ResearchError::BadZip`] for anything unsafe or mismatched, [`ResearchError::DiskFull`] when
 /// the disk fills, [`ResearchError::Io`] for any other file problem. A failure leaves no
 /// half-unpacked folder.
-pub fn install(zip_path: &Path, cache_dir: &Path) -> Result<(Installed, InstallOutcome), ResearchError> {
+pub fn install(
+    zip_path: &Path,
+    cache_dir: &Path,
+) -> Result<(Installed, InstallOutcome), ResearchError> {
     if let Some(want) = zip_path
         .parent()
         .and_then(|dir| listed_hash(&dir.join("checksums.txt"), zip_path))
@@ -239,7 +245,9 @@ pub fn install(zip_path: &Path, cache_dir: &Path) -> Result<(Installed, InstallO
     };
     let folder = manifest.folder_name();
     if folder.is_empty() || folder.contains(['/', '\\', ':']) || folder.starts_with('.') {
-        return Err(ResearchError::BadZip("the version in research.json is not a safe folder name".to_owned()));
+        return Err(ResearchError::BadZip(
+            "the version in research.json is not a safe folder name".to_owned(),
+        ));
     }
     let root = research_root(cache_dir);
     let target = root.join(&folder);
@@ -269,7 +277,13 @@ pub fn install(zip_path: &Path, cache_dir: &Path) -> Result<(Installed, InstallO
             }
         }
     }
-    Ok((Installed { dir: target, manifest }, InstallOutcome::Installed))
+    Ok((
+        Installed {
+            dir: target,
+            manifest,
+        },
+        InstallOutcome::Installed,
+    ))
 }
 
 fn unpack(
@@ -287,7 +301,9 @@ fn unpack(
         let mut entry = archive.by_index(index).map_err(bad)?;
         let raw = entry.name().to_owned();
         let Some(relative) = entry.enclosed_name() else {
-            return Err(ResearchError::BadZip(format!("{raw} would land outside the folder")));
+            return Err(ResearchError::BadZip(format!(
+                "{raw} would land outside the folder"
+            )));
         };
         if entry.is_symlink() {
             return Err(ResearchError::BadZip(format!("{raw} is a link")));
@@ -313,7 +329,9 @@ fn unpack(
         let mut buffer = vec![0_u8; 1 << 20];
         let mut total = 0_u64;
         loop {
-            let read = entry.read(&mut buffer).map_err(io_err("cannot read the ZIP"))?;
+            let read = entry
+                .read(&mut buffer)
+                .map_err(io_err("cannot read the ZIP"))?;
             if read == 0 {
                 break;
             }
@@ -322,16 +340,21 @@ fn unpack(
                 return Err(ResearchError::BadZip(format!("{key} is too large")));
             }
             hasher.update(&buffer[..read]);
-            out.write_all(&buffer[..read]).map_err(io_err("cannot write a file"))?;
+            out.write_all(&buffer[..read])
+                .map_err(io_err("cannot write a file"))?;
         }
         if let Some(want) = want
             && hex(hasher.finalize().iter()) != want.to_ascii_lowercase()
         {
-            return Err(ResearchError::BadZip(format!("{key} does not match {MANIFEST}")));
+            return Err(ResearchError::BadZip(format!(
+                "{key} does not match {MANIFEST}"
+            )));
         }
     }
     if let Some(missing) = wanted.keys().next() {
-        return Err(ResearchError::BadZip(format!("{missing} is listed in {MANIFEST} but not in the ZIP")));
+        return Err(ResearchError::BadZip(format!(
+            "{missing} is listed in {MANIFEST} but not in the ZIP"
+        )));
     }
     Ok(())
 }

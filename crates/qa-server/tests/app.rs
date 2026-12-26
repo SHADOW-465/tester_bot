@@ -82,16 +82,32 @@ fn client() -> reqwest::Client {
 #[tokio::test]
 async fn c1_3_the_page_needs_no_token_but_the_api_does() {
     let addr = serve(Arc::new(Fake)).await;
-    let page = client().get(format!("http://{addr}/")).send().await.unwrap();
+    let page = client()
+        .get(format!("http://{addr}/"))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(page.status(), 200);
-    assert!(page.headers()["content-type"].to_str().unwrap().starts_with("text/html"));
-    let csp = page.headers()["content-security-policy"].to_str().unwrap().to_owned();
+    assert!(
+        page.headers()["content-type"]
+            .to_str()
+            .unwrap()
+            .starts_with("text/html")
+    );
+    let csp = page.headers()["content-security-policy"]
+        .to_str()
+        .unwrap()
+        .to_owned();
     assert!(csp.contains("frame-ancestors 'none'") && csp.contains("default-src 'self'"));
     let body = page.text().await.unwrap();
     assert!(body.contains("Website QA"), "the page is served");
     assert!(!body.contains(TOKEN), "the token is never in the page");
     for path in ["/v1/runs", "/v1/app", "/v1/runs/run-1"] {
-        let r = client().get(format!("http://{addr}{path}")).send().await.unwrap();
+        let r = client()
+            .get(format!("http://{addr}{path}"))
+            .send()
+            .await
+            .unwrap();
         assert_eq!(r.status(), 401, "{path}");
     }
 }
@@ -117,7 +133,12 @@ async fn c2_1_and_2_2_the_list_and_the_info_need_the_token_and_work() {
 #[tokio::test]
 async fn c2_4_a_service_without_them_answers_empty() {
     let addr = serve(Arc::new(Bare)).await;
-    let get = |path: &str| client().get(format!("http://{addr}{path}")).bearer_auth(TOKEN).send();
+    let get = |path: &str| {
+        client()
+            .get(format!("http://{addr}{path}"))
+            .bearer_auth(TOKEN)
+            .send()
+    };
     let runs: serde_json::Value = get("/v1/runs").await.unwrap().json().await.unwrap();
     assert_eq!(runs, serde_json::json!([]));
     let info: serde_json::Value = get("/v1/app").await.unwrap().json().await.unwrap();
@@ -141,9 +162,19 @@ fn c1_5_edge_is_tried_before_chrome_and_the_window_is_a_plain_app() {
         _ => None,
     };
     let found = browser_candidates(&env);
-    assert!(found[0].to_string_lossy().ends_with(r"Edge\Application\msedge.exe"));
-    assert!(found.iter().any(|p| p.to_string_lossy().ends_with(r"Chrome\Application\chrome.exe")));
-    let args = window_args("http://127.0.0.1:5000/#abc", Path::new(r"C:\cache\app-profile"));
+    assert!(
+        found[0]
+            .to_string_lossy()
+            .ends_with(r"Edge\Application\msedge.exe")
+    );
+    assert!(found.iter().any(|p| {
+        p.to_string_lossy()
+            .ends_with(r"Chrome\Application\chrome.exe")
+    }));
+    let args = window_args(
+        "http://127.0.0.1:5000/#abc",
+        Path::new(r"C:\cache\app-profile"),
+    );
     assert_eq!(args[0], "--app=http://127.0.0.1:5000/#abc");
     assert!(args.contains(&r"--user-data-dir=C:\cache\app-profile".to_owned()));
     assert_eq!(PathBuf::from(&found[0]).file_name().unwrap(), "msedge.exe");

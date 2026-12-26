@@ -8,8 +8,8 @@ use qa_core::doc::parse;
 use tokio::sync::Semaphore;
 
 use crate::pipeline::{Cancel, RunOptions, run_pipeline};
-use crate::runs::{RunService, RunStatus, RunSummary, StartError, StartRun};
 use crate::research;
+use crate::runs::{RunService, RunStatus, RunSummary, StartError, StartRun};
 use crate::setup::{SetupOptions, has_chromium};
 use crate::store::{RunDir, is_run_id, read_saved};
 
@@ -38,7 +38,12 @@ impl LiveRuns {
 impl LiveRuns {
     /// Stops every run that is going, like Ctrl+C. Each writes a partial report.
     pub fn cancel_all(&self) {
-        for cancel in self.active.lock().unwrap_or_else(PoisonError::into_inner).values() {
+        for cancel in self
+            .active
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .values()
+        {
             cancel.cancel();
         }
     }
@@ -46,7 +51,10 @@ impl LiveRuns {
     /// How many runs are going now.
     #[must_use]
     pub fn running(&self) -> usize {
-        self.active.lock().unwrap_or_else(PoisonError::into_inner).len()
+        self.active
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
     }
 }
 
@@ -117,10 +125,11 @@ impl RunService for LiveRuns {
         ids.into_iter()
             .filter_map(|id| {
                 let saved = read_saved(&self.out, &id)?;
-                let file: serde_json::Value = std::fs::read_to_string(self.out.join(&id).join(crate::store::RUN_JSON))
-                    .ok()
-                    .and_then(|text| serde_json::from_str(&text).ok())
-                    .unwrap_or_default();
+                let file: serde_json::Value =
+                    std::fs::read_to_string(self.out.join(&id).join(crate::store::RUN_JSON))
+                        .ok()
+                        .and_then(|text| serde_json::from_str(&text).ok())
+                        .unwrap_or_default();
                 let text = |key: &str| file.get(key).and_then(|v| v.as_str()).map(str::to_owned);
                 Some(RunSummary {
                     id,

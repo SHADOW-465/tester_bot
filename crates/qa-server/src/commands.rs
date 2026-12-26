@@ -9,11 +9,13 @@ use qa_agents::AgentServiceEndpoints;
 use qa_core::config::QaConfig;
 
 use crate::app::{AppOptions, run_app};
-use crate::cli::{AgentMode, AppArgs, DoctorArgs, LintArgs, ServeArgs, SetupArgs, load_env, overrides};
+use crate::cli::{
+    AgentMode, AppArgs, DoctorArgs, LintArgs, ServeArgs, SetupArgs, load_env, overrides,
+};
 use crate::doctor::{Check, DoctorOptions, Level, run_doctor};
-use crate::research;
 use crate::lint::lint_doc;
 use crate::pipeline::{RunOptions, Transport};
+use crate::research;
 use crate::serve::{ServeConfig, load_token, serve};
 use crate::service::LiveRuns;
 use crate::setup::{SetupOptions, run_setup};
@@ -47,7 +49,12 @@ fn research_dirs() -> Vec<std::path::PathBuf> {
         .and_then(|exe| exe.parent().map(std::path::Path::to_path_buf));
     let mut dirs: Vec<std::path::PathBuf> = exe_dir
         .iter()
-        .flat_map(|dir| [Some(dir.clone()), dir.parent().map(std::path::Path::to_path_buf)])
+        .flat_map(|dir| {
+            [
+                Some(dir.clone()),
+                dir.parent().map(std::path::Path::to_path_buf),
+            ]
+        })
         .flatten()
         .collect();
     dirs.push(std::path::PathBuf::from("."));
@@ -64,11 +71,17 @@ fn research_setup(zip: Option<&std::path::Path>, cache_dir: &std::path::Path) ->
     };
     match research::install(&zip, cache_dir) {
         Ok((installed, research::InstallOutcome::AlreadyThere)) => {
-            println!("research browser: {} already installed and intact", installed.manifest.folder_name());
+            println!(
+                "research browser: {} already installed and intact",
+                installed.manifest.folder_name()
+            );
             ExitCode::SUCCESS
         }
         Ok((installed, research::InstallOutcome::Installed)) => {
-            println!("research browser: installed {} (every file checked)", installed.manifest.folder_name());
+            println!(
+                "research browser: installed {} (every file checked)",
+                installed.manifest.folder_name()
+            );
             ExitCode::SUCCESS
         }
         Err(error) => {
@@ -85,13 +98,18 @@ fn research_check_line(cache_dir: &std::path::Path) -> Check {
         None => Check {
             name,
             level: Level::Warn,
-            detail: "not installed, so web research is off (run `qa setup` with the research ZIP)".to_owned(),
+            detail: "not installed, so web research is off (run `qa setup` with the research ZIP)"
+                .to_owned(),
         },
         Some(installed) => match research::verify(&installed) {
             Ok(()) => Check {
                 name,
                 level: Level::Ok,
-                detail: format!("{} in {}", installed.manifest.folder_name(), installed.dir.display()),
+                detail: format!(
+                    "{} in {}",
+                    installed.manifest.folder_name(),
+                    installed.dir.display()
+                ),
             },
             Err(why) => Check {
                 name,
@@ -149,9 +167,14 @@ pub async fn app(args: AppArgs) -> ExitCode {
 async fn app_inner(args: AppArgs) -> Result<(), String> {
     let setup = SetupOptions::from_env();
     let out = args.out.unwrap_or_else(|| setup.cache_dir.join("runs"));
-    let config = args
-        .config
-        .or_else(|| [std::path::PathBuf::from("qa.toml"), setup.cache_dir.join("qa.toml")].into_iter().find(|p| p.is_file()));
+    let config = args.config.or_else(|| {
+        [
+            std::path::PathBuf::from("qa.toml"),
+            setup.cache_dir.join("qa.toml"),
+        ]
+        .into_iter()
+        .find(|p| p.is_file())
+    });
     let mut template = RunOptions::new(String::new());
     template.env = load_env(args.env_file.as_deref())?;
     // Without a qa.toml there are no agents to build, so only the built-in checks can run.
@@ -169,9 +192,11 @@ async fn app_inner(args: AppArgs) -> Result<(), String> {
         window: !args.no_window,
         profile: setup.cache_dir.join("app-profile"),
     };
-    run_app(runs, options, |addr| println!("qa app is serving http://{addr}/ (close the window or press Ctrl+C to stop)"))
-        .await
-        .map_err(|error| error.to_string())
+    run_app(runs, options, |addr| {
+        println!("qa app is serving http://{addr}/ (close the window or press Ctrl+C to stop)")
+    })
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// `qa doctor`: 2 if anything fails.

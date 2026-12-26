@@ -20,7 +20,8 @@ struct Tmp(PathBuf);
 impl Tmp {
     fn new() -> Self {
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("qa-research-test-{}-{n}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("qa-research-test-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -58,8 +59,8 @@ fn manifest(files: &[(&str, Vec<u8>)], camofox: &str) -> String {
 
 fn zip_of(entries: &[(&str, Vec<u8>)]) -> Vec<u8> {
     let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
-    let options = zip::write::SimpleFileOptions::default()
-        .compression_method(zip::CompressionMethod::Stored);
+    let options =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     for (name, bytes) in entries {
         writer.start_file(*name, options).unwrap();
         writer.write_all(bytes).unwrap();
@@ -83,7 +84,11 @@ fn write_zip(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {
 #[test]
 fn c2_2_unpacks_checks_and_finds_it_again() {
     let tmp = Tmp::new();
-    let zip = write_zip(&tmp.0, "qa-research-v0.1.0-win-x64.zip", &good_zip("1.19.0"));
+    let zip = write_zip(
+        &tmp.0,
+        "qa-research-v0.1.0-win-x64.zip",
+        &good_zip("1.19.0"),
+    );
     let cache = tmp.0.join("cache");
     let (got, outcome) = install(&zip, &cache).unwrap();
     assert_eq!(outcome, InstallOutcome::Installed);
@@ -105,7 +110,10 @@ fn c2_7_a_second_install_does_nothing_and_a_new_version_replaces_the_old() {
     let newer = write_zip(&tmp.0, "qa-research-b-win-x64.zip", &good_zip("1.20.0"));
     let (got, outcome) = install(&newer, &cache).unwrap();
     assert_eq!(outcome, InstallOutcome::Installed);
-    let folders: Vec<_> = std::fs::read_dir(cache.join("camoufox")).unwrap().flatten().collect();
+    let folders: Vec<_> = std::fs::read_dir(cache.join("camoufox"))
+        .unwrap()
+        .flatten()
+        .collect();
     assert_eq!(folders.len(), 1, "the old version was removed");
     assert!(got.dir.ends_with("1.20.0-159.0-beta.43"));
 }
@@ -136,7 +144,10 @@ fn c2_4_a_path_that_climbs_out_stops_the_install() {
     let listed = files();
     all.push(("research.json", manifest(&listed, "1.19.0").into_bytes()));
     let zip = write_zip(&tmp.0, "qa-research-x-win-x64.zip", &zip_of(&all));
-    assert!(matches!(install(&zip, &cache), Err(ResearchError::BadZip(_))));
+    assert!(matches!(
+        install(&zip, &cache),
+        Err(ResearchError::BadZip(_))
+    ));
     assert!(!tmp.0.join("evil.txt").exists());
     assert!(!cache.join("evil.txt").exists());
 }
@@ -150,12 +161,18 @@ fn c2_2_an_unlisted_file_and_a_missing_file_both_stop_the_install() {
     extra.push(("camofox/extra.js", b"x".to_vec()));
     extra.push(("research.json", manifest(&listed, "1.19.0").into_bytes()));
     let zip = write_zip(&tmp.0, "qa-research-x-win-x64.zip", &zip_of(&extra));
-    assert!(matches!(install(&zip, &cache), Err(ResearchError::BadZip(_))));
+    assert!(matches!(
+        install(&zip, &cache),
+        Err(ResearchError::BadZip(_))
+    ));
 
     let mut missing = listed[..2].to_vec();
     missing.push(("research.json", manifest(&listed, "1.19.0").into_bytes()));
     let zip = write_zip(&tmp.0, "qa-research-y-win-x64.zip", &zip_of(&missing));
-    assert!(matches!(install(&zip, &cache), Err(ResearchError::BadZip(_))));
+    assert!(matches!(
+        install(&zip, &cache),
+        Err(ResearchError::BadZip(_))
+    ));
 }
 
 #[test]
@@ -169,7 +186,10 @@ fn c2_1_checksums_txt_beside_the_zip_must_match() {
         format!("{}  qa-research-v1-win-x64.zip\n", "0".repeat(64)),
     )
     .unwrap();
-    assert!(matches!(install(&zip, &cache), Err(ResearchError::BadZip(_))));
+    assert!(matches!(
+        install(&zip, &cache),
+        Err(ResearchError::BadZip(_))
+    ));
     std::fs::write(
         tmp.0.join("checksums.txt"),
         format!("{}  qa-research-v1-win-x64.zip\n", sha256_hex(&bytes)),
@@ -218,7 +238,10 @@ async fn c3_2_the_server_starts_on_loopback_answers_health_and_stops() {
     };
     let mut browser = ResearchBrowser::start(&options).await.unwrap();
     assert!(browser.base_url.starts_with("http://127.0.0.1:"));
-    assert!(tmp.0.join("data/profiles").is_dir(), "data goes to the data folder");
+    assert!(
+        tmp.0.join("data/profiles").is_dir(),
+        "data goes to the data folder"
+    );
     let url = format!("{}/health", browser.base_url);
     let client = reqwest::Client::builder().no_proxy().build().unwrap();
     assert!(client.get(&url).send().await.unwrap().status().is_success());
@@ -232,7 +255,11 @@ async fn c3_6_a_server_that_never_comes_up_is_an_error_not_a_hang() {
     let tmp = Tmp::new();
     let install_dir = tmp.0.join("inst");
     std::fs::create_dir_all(install_dir.join("camofox")).unwrap();
-    std::fs::write(install_dir.join("camofox/server.js"), b"setInterval(()=>{},1000)").unwrap();
+    std::fs::write(
+        install_dir.join("camofox/server.js"),
+        b"setInterval(()=>{},1000)",
+    )
+    .unwrap();
     let options = StartOptions {
         node: PathBuf::from("node"),
         install_dir,
