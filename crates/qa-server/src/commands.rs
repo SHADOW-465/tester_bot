@@ -236,17 +236,18 @@ pub async fn doctor(args: DoctorArgs) -> ExitCode {
     let mut report = run_doctor(&options).await;
     report.checks.push(research_check_line(&options.cache_dir));
     // A Chromium from another Playwright version passes the check above but cannot run our checks
-    if options.browser_path.is_none() && !has_wanted_chromium(&setup) {
-        if let Some(folder) = wanted_shell(&setup.playwright_cli) {
-            report.checks.push(Check {
-                name: "chromium revision".to_owned(),
-                level: Level::Fail,
-                detail: format!(
-                    "{folder} is missing from {}. Run `qa setup`",
-                    options.playwright_dir.display()
-                ),
-            });
-        }
+    if options.browser_path.is_none()
+        && !has_wanted_chromium(&setup)
+        && let Some(folder) = wanted_shell(&setup.playwright_cli)
+    {
+        report.checks.push(Check {
+            name: "chromium revision".to_owned(),
+            level: Level::Fail,
+            detail: format!(
+                "{folder} is missing from {}. Run `qa setup`",
+                options.playwright_dir.display()
+            ),
+        });
     }
     println!("{}", report.render());
     if report.has_failures() {
