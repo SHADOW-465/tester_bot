@@ -153,6 +153,26 @@ jobs:
 
           ## 1. Overview
           A tiny test site.
+
+          ## 2. Routes
+          | Path | Login Required | Role / Notes |
+          | :--- | :--- | :--- |
+          | `/` | no | Start page |
+
+          ## 3. Functional requirements
+          None written.
+
+          ## 4. Security requirements
+          None written.
+
+          ## 5. Data rules
+          None.
+
+          ## 6. Outside services
+          None.
+
+          ## 7. Out of scope and known bugs
+          None.
           '@
 
           $oldPath = $env:PATH
