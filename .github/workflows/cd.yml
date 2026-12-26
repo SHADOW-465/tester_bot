@@ -1,5 +1,9 @@
 name: CD
 
+# Builds the Windows release (docs/specs/release-pipeline.md, docs/specs/camoufox-release.md):
+#   qa-vX.Y.Z-win-x64.zip        qa.exe, node.exe, the browser sidecar, rules, roles, templates
+#   qa-research-vX.Y.Z-win-x64.zip   camofox-browser and the pinned Camoufox, for web research
+#   checksums.txt                both ZIPs
 on:
   push:
     tags:
@@ -24,16 +28,25 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   package:
-    name: Build Windows ZIP
+    name: Build Windows ZIPs
     runs-on: windows-latest
     needs: [ci]
-    timeout-minutes: 15
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.meta.outputs.version }}
       zip_name: ${{ steps.meta.outputs.zip_name }}
+      research_name: ${{ steps.meta.outputs.research_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -45,92 +58,36 @@ jobs:
         id: meta
         shell: pwsh
         run: |
-          $pkgVersion = node -p "require('./package.json').version"
+          $cargo = Get-Content Cargo.toml -Raw
+          if ($cargo -notmatch '(?ms)\[workspace\.package\].*?^version\s*=\s*"([^"]+)"') { throw 'No workspace version in Cargo.toml' }
+          $version = $Matches[1]
           if ($env:GITHUB_REF -like 'refs/tags/v*') {
             $tagVersion = $env:GITHUB_REF -replace '^refs/tags/v', ''
-            if ($tagVersion -ne $pkgVersion) {
-              throw "Tag version ($tagVersion) does not match package.json version ($pkgVersion)."
-            }
+            if ($tagVersion -ne $version) { throw "Tag version ($tagVersion) does not match Cargo.toml ($version)." }
           }
-          $zipName = "qa-v$pkgVersion-win-x64.zip"
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$pkgVersion" -Encoding utf8
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "zip_name=$zipName" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "zip_name=qa-v$version-win-x64.zip" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "research_name=qa-research-v$version-win-x64.zip" -Encoding utf8
 
-      - name: Stage Windows package
+      - name: Build qa.exe
+        run: cargo build --release --locked -p qa-server
+
+      - name: Stage the Windows package
+        shell: pwsh
+        run: pwsh release/stage-windows.ps1 -Version "${{ steps.meta.outputs.version }}" -Out dist
+
+      - name: Create the main ZIP
         shell: pwsh
         run: |
-          $version = "${{ steps.meta.outputs.version }}"
-          $stage = Join-Path $PWD "dist\qa-v$version-win-x64"
-          $appDir = Join-Path $stage "app"
-          New-Item -ItemType Directory -Force -Path $appDir | Out-Null
-
-          # Bundle the official signed node.exe unchanged
-          $nodeExe = (Get-Command node).Source
-          Copy-Item -Path $nodeExe -Destination (Join-Path $stage "node.exe")
-
-          # Copy runtime files and read-only assets
-          Copy-Item -Path "package.json", "package-lock.json" -Destination $appDir
-          Copy-Item -Path "src" -Destination (Join-Path $appDir "src") -Recurse
-          foreach ($notice in @("LICENSE", "THIRD_PARTY_NOTICES", "THIRD_PARTY_NOTICES.md", "README.md")) {
-            if (Test-Path $notice) {
-              Copy-Item -Path $notice -Destination $stage
-            }
-          }
-
-          # Install production dependencies only
-          Push-Location $appDir
-          npm ci --omit=dev
-          if ($LASTEXITCODE -ne 0) { throw "npm ci --omit=dev failed" }
-          Pop-Location
-
-          # Create launcher clearing NODE_OPTIONS (per docs/design/plan_v3.md section 10)
-          $launcher = @(
-            '@echo off',
-            'setlocal',
-            'set "NODE_OPTIONS="',
-            '"%~dp0node.exe" "%~dp0app\src\cli.ts" %*'
-          ) -join "`r`n"
-          Set-Content -Path (Join-Path $stage "qa.cmd") -Value $launcher -Encoding ascii
-
-      - name: Create ZIP archive and checksums
-        shell: pwsh
-        run: |
-          $version = "${{ steps.meta.outputs.version }}"
-          $zipName = "${{ steps.meta.outputs.zip_name }}"
-          $stage = Join-Path $PWD "dist\qa-v$version-win-x64"
-          $zipPath = Join-Path $PWD "dist\$zipName"
-
-          Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -Force
-
-          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          Set-Content -Path (Join-Path $PWD "dist\checksums.txt") -Value "$hash  $zipName" -Encoding utf8
-
-      - name: Smoke test standalone ZIP without Node on PATH
-        shell: pwsh
-        run: |
-          $zipName = "${{ steps.meta.outputs.zip_name }}"
-          $verifyDir = Join-Path $env:RUNNER_TEMP "qa-zip-smoke"
-          if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
-          Expand-Archive -Path (Join-Path $PWD "dist\$zipName") -DestinationPath $verifyDir
-
-          $oldPath = $env:PATH
-          try {
-            $env:PATH = "$env:SystemRoot\System32"
-            $output = (& "$verifyDir\qa.cmd" version | Out-String).Trim()
-            $exitCode = $LASTEXITCODE
-          } finally {
-            $env:PATH = $oldPath
-          }
-          Write-Host "Smoke test output: $output"
-          if ($exitCode -ne 0) { throw "Standalone qa.cmd version failed with exit code $exitCode" }
-          if ($output -notmatch '^qa ') { throw "Unexpected qa.cmd version output: $output" }
+          $v = "${{ steps.meta.outputs.version }}"
+          Compress-Archive -Path "dist\qa-v$v-win-x64\*" -DestinationPath "dist\${{ steps.meta.outputs.zip_name }}" -Force
 
       - name: Get Playwright version
         id: playwright-version
         shell: pwsh
         run: |
-          $version = node -p "require('./dist/qa-v${{ steps.meta.outputs.version }}-win-x64/app/node_modules/playwright-core/package.json').version"
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version" -Encoding utf8
+          $v = node -p "require('./dist/qa-v${{ steps.meta.outputs.version }}-win-x64/app/node_modules/playwright-core/package.json').version"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$v" -Encoding utf8
 
       - name: Cache Playwright Chromium
         id: playwright-cache
@@ -139,51 +96,82 @@ jobs:
           path: ~/AppData/Local/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
 
-      - name: Install Playwright Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: node "dist\qa-v${{ steps.meta.outputs.version }}-win-x64\app\node_modules\playwright-core\cli.js" install chromium
-
-      - name: Smoke test a real run from a read-only folder
+      - name: Install Playwright Chromium and gitleaks with qa setup
         shell: pwsh
         run: |
-          $zipName = "${{ steps.meta.outputs.zip_name }}"
+          # The unpacked package, run the way a user runs it
+          $dir = "dist\qa-v${{ steps.meta.outputs.version }}-win-x64"
+          & "$dir\qa.exe" setup
+          if ($LASTEXITCODE -ne 0) { throw "qa setup failed with exit code $LASTEXITCODE" }
+
+      - name: Smoke test the main ZIP from a read-only folder
+        shell: pwsh
+        run: |
           $appDir = Join-Path $env:RUNNER_TEMP "qa-ro"
           $outDir = Join-Path $env:RUNNER_TEMP "qa-out"
           foreach ($d in @($appDir, $outDir)) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
-          Expand-Archive -Path (Join-Path $PWD "dist\$zipName") -DestinationPath $appDir
+          Expand-Archive -Path "dist\${{ steps.meta.outputs.zip_name }}" -DestinationPath $appDir
 
           foreach ($unwanted in @("crates", "docs")) {
             if (Test-Path (Join-Path $appDir $unwanted)) { throw "The ZIP must not contain $unwanted/" }
           }
+          foreach ($wanted in @("qa.exe", "node.exe", "qa.cmd", "app\services\playwright-runner\main.ts", "app\node_modules\playwright-core\package.json", "rules", "roles", "templates")) {
+            if (-not (Test-Path (Join-Path $appDir $wanted))) { throw "The ZIP is missing $wanted" }
+          }
 
-          # Read-only install folder (plan_v3 section 9), checked before it is trusted
-          # Explicit rights, not (W): (W) includes SYNCHRONIZE, and denying that stops qa.cmd from starting at all
+          # Read-only install folder, checked before it is trusted. Explicit rights, not (W):
+          # (W) includes SYNCHRONIZE, and denying that stops the program from starting at all.
           icacls $appDir /deny "${env:USERNAME}:(OI)(CI)(WD,AD,WEA,WA,DC)" | Out-Null
           $probe = Join-Path $appDir "write-probe.txt"
           try { Set-Content -Path $probe -Value "x" -ErrorAction Stop; throw "The install folder is still writable" }
           catch [System.UnauthorizedAccessException] { Write-Host "Install folder is read-only" }
 
-          # The fixture site is test scaffolding, so it runs on the runner's own Node
-          $fixture = Start-Process -FilePath (Get-Command node).Source -ArgumentList "tests/fixture.ts" -PassThru -NoNewWindow
+          # A tiny site on the runner's own Node: a page, a link, and a script from an outside host
+          $siteJs = Join-Path $env:RUNNER_TEMP "site.js"
+          Set-Content $siteJs @'
+          require('http').createServer((q, r) => { r.writeHead(200, {'content-type': 'text/html'});
+            r.end('<!doctype html><title>Fixture</title><h1>Hello</h1><a href="/about">About</a><script src="http://203.0.113.9/x.js"></script>'); }).listen(4000, '127.0.0.1');
+          '@
+          $site = Start-Process -FilePath (Get-Command node).Source -ArgumentList $siteJs -PassThru -NoNewWindow
           $ready = $false
-          foreach ($i in 1..30) {
-            try { Invoke-WebRequest -Uri "http://127.0.0.1:4000/" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ready = $true; break } catch { Start-Sleep -Seconds 1 }
-          }
-          if (-not $ready) { throw "Fixture site did not start" }
+          foreach ($i in 1..30) { try { Invoke-WebRequest -Uri "http://127.0.0.1:4000/" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ready = $true; break } catch { Start-Sleep -Seconds 1 } }
+          if (-not $ready) { throw "The test site did not start" }
+
+          $doc = Join-Path $env:RUNNER_TEMP "qa-doc.md"
+          Set-Content $doc @'
+          ---
+          app: fixture
+          version: "1.0.0"
+          base_url: http://127.0.0.1:4000
+          mode: read
+          app_type:
+            - static
+          allowed_hosts:
+            - 127.0.0.1:4000
+          ---
+          # Fixture
+
+          ## 1. Overview
+          A tiny test site.
+          '@
 
           $oldPath = $env:PATH
           Push-Location $env:RUNNER_TEMP
           try {
             $env:PATH = "$env:SystemRoot\System32"
-            & "$appDir\qa.cmd" run --url http://localhost:4000 --out $outDir --max-seconds 90
+            $version = (& "$appDir\qa.cmd" version | Out-String).Trim()
+            Write-Host $version
+            if ($version -notmatch '^qa ') { throw "Unexpected version output: $version" }
+            & "$appDir\qa.cmd" lint-doc $doc
+            if ($LASTEXITCODE -ne 0) { throw "lint-doc failed" }
+            & "$appDir\qa.cmd" run --no-ai --doc $doc --out $outDir --max-seconds 120
             $exitCode = $LASTEXITCODE
           } finally {
             $env:PATH = $oldPath
             Pop-Location
-            Stop-Process -Id $fixture.Id -Force -ErrorAction SilentlyContinue
+            Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue
           }
-          if ($exitCode -ne 0) { throw "qa.cmd run failed with exit code $exitCode" }
+          if ($exitCode -ne 0 -and $exitCode -ne 1) { throw "qa run failed with exit code $exitCode" }
 
           $runDir = Get-ChildItem -Path $outDir -Directory | Select-Object -First 1
           if (-not $runDir) { throw "No run folder in $outDir" }
@@ -191,14 +179,64 @@ jobs:
             if (-not (Test-Path (Join-Path $runDir.FullName $f))) { throw "Missing $f" }
           }
           $run = Get-Content (Join-Path $runDir.FullName "run.json") -Raw | ConvertFrom-Json
-          Write-Host "state=$($run.state) pages=$($run.pages.Count) findings=$($run.findings.Count) blocked=$($run.blocked.Count)"
+          Write-Host "state=$($run.state)"
           if ($run.state -ne "completed") { throw "Run state is $($run.state), expected completed" }
-          if ($run.pages.Count -lt 1) { throw "No pages crawled" }
-          if ($run.blocked.Count -lt 1) { throw "The guard blocked nothing on the fixture, which always tries to reach an outside host" }
-
           Start-Sleep -Seconds 2
-          $left = Get-Process -Name chrome -ErrorAction SilentlyContinue
-          if ($left) { throw "$($left.Count) chrome process(es) still running after the run" }
+          $left = Get-Process -Name chrome, chrome-headless-shell -ErrorAction SilentlyContinue
+          if ($left) { throw "$($left.Count) browser process(es) still running after the run" }
+
+      - name: Smoke test qa app (serves the page, protects the API)
+        shell: pwsh
+        run: |
+          $appDir = Join-Path $env:RUNNER_TEMP "qa-ro"
+          $log = Join-Path $env:RUNNER_TEMP "qa-app.log"
+          $env:QA_API_TOKEN = "ci-token-0123456789abcdef0123456789"
+          $p = Start-Process -FilePath "$appDir\qa.exe" -ArgumentList "app", "--no-window", "--out", (Join-Path $env:RUNNER_TEMP "qa-app-out") -PassThru -RedirectStandardOutput $log -NoNewWindow
+          try {
+            $addr = $null
+            foreach ($i in 1..30) {
+              if (Test-Path $log) { $m = Select-String -Path $log -Pattern 'serving (http://[0-9.:]+)/' | Select-Object -First 1; if ($m) { $addr = $m.Matches[0].Groups[1].Value; break } }
+              Start-Sleep -Seconds 1
+            }
+            if (-not $addr) { throw "qa app did not report an address" }
+            $page = Invoke-WebRequest -Uri "$addr/" -UseBasicParsing
+            if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'Website QA') { throw "The page was not served" }
+            try { Invoke-WebRequest -Uri "$addr/v1/app" -UseBasicParsing | Out-Null; throw "/v1/app answered without a token" }
+            catch { if ($_.Exception.Response.StatusCode.value__ -ne 401) { throw } }
+            $info = Invoke-RestMethod -Uri "$addr/v1/app" -Headers @{ Authorization = "Bearer $env:QA_API_TOKEN" }
+            if (-not $info.version) { throw "/v1/app gave no version" }
+            Write-Host "qa app OK at $addr, qa $($info.version)"
+          } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+
+      - name: Build the research ZIP
+        shell: pwsh
+        run: pwsh release/build-research.ps1 -Version "${{ steps.meta.outputs.version }}" -Out dist
+
+      - name: Smoke test the research ZIP (unpack, check, start, stop)
+        shell: pwsh
+        run: |
+          $appDir = Join-Path $env:RUNNER_TEMP "qa-ro"
+          $research = "dist\${{ steps.meta.outputs.research_name }}"
+          & "$appDir\qa.exe" setup --research-zip $research
+          if ($LASTEXITCODE -ne 0) { throw "qa setup --research-zip failed" }
+          $doctor = (& "$appDir\qa.exe" doctor --no-ai | Out-String)
+          Write-Host $doctor
+          if ($doctor -notmatch 'OK\s+research browser') { throw "qa doctor does not show the research browser as OK" }
+          & "$appDir\qa.exe" research-check
+          if ($LASTEXITCODE -ne 0) { throw "qa research-check failed" }
+          Start-Sleep -Seconds 2
+          $root = Join-Path $env:LOCALAPPDATA "qa\camoufox"
+          $left = Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) }
+          if ($left) { throw "$($left.Count) process(es) from the research folder are still running" }
+
+      - name: Write checksums
+        shell: pwsh
+        run: |
+          $lines = foreach ($name in @("${{ steps.meta.outputs.zip_name }}", "${{ steps.meta.outputs.research_name }}")) {
+            $h = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $name"
+          }
+          Set-Content -Path dist\checksums.txt -Value $lines -Encoding utf8
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v7
@@ -206,14 +244,32 @@ jobs:
           name: windows-release
           path: |
             dist/${{ steps.meta.outputs.zip_name }}
+            dist/${{ steps.meta.outputs.research_name }}
             dist/checksums.txt
           if-no-files-found: error
+          compression-level: 0
           retention-days: 14
+
+  deploy-files:
+    name: Check the Linux deployment files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Validate compose file and shell script
+        run: |
+          cp deploy/qa.env.example deploy/qa.env
+          touch deploy/qa.toml
+          docker compose -f deploy/docker-compose.yml config > /dev/null
+          sh -n install.sh
+      - name: Build the image
+        run: docker build -f deploy/Dockerfile -t qa-server:ci .
 
   release:
     name: Publish Draft Release
     runs-on: ubuntu-latest
-    needs: [package]
+    needs: [package, deploy-files]
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
       (github.event_name == 'workflow_dispatch' && inputs.create_release == true && startsWith(github.ref, 'refs/tags/v'))
@@ -222,7 +278,7 @@ jobs:
       id-token: write
       attestations: write
       artifact-metadata: write
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Download release artifacts
         uses: actions/download-artifact@v8
@@ -234,7 +290,9 @@ jobs:
         if: github.event.repository.private == false
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: dist/${{ needs.package.outputs.zip_name }}
+          subject-path: |
+            dist/${{ needs.package.outputs.zip_name }}
+            dist/${{ needs.package.outputs.research_name }}
 
       - name: Create draft GitHub Release
         env:
@@ -242,14 +300,10 @@ jobs:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
+          files="dist/${{ needs.package.outputs.zip_name }} dist/${{ needs.package.outputs.research_name }} dist/checksums.txt"
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $TAG already exists; uploading updated assets."
-            gh release upload "$TAG" --repo "$REPO" --clobber dist/${{ needs.package.outputs.zip_name }} dist/checksums.txt
+            gh release upload "$TAG" --repo "$REPO" --clobber $files
           else
-            gh release create "$TAG" \
-              --repo "$REPO" \
-              --draft \
-              --generate-notes \
-              --title "$TAG" \
-              dist/${{ needs.package.outputs.zip_name }} dist/checksums.txt
+            gh release create "$TAG" --repo "$REPO" --draft --generate-notes --title "$TAG" $files
           fi

@@ -1,0 +1,13 @@
+{
+  "camofox_browser": {
+    "repo": "https://github.com/jo-inc/camofox-browser",
+    "tag": "v1.19.0",
+    "commit": "31376c27db94204ffdc635ae71a7f61328e91a5e"
+  },
+  "camoufox": {
+    "version": "159.0-beta.43",
+    "url": "https://github.com/jo-inc/camofox-browser/releases/download/camoufox-backup-454829964/camoufox-159.0-beta.43-win.x86_64.zip",
+    "upstream_url": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-win.x86_64.zip",
+    "sha256": "e9bba4a1057dec1ecb84c40d860529b67ecd18a70a3ad47ad4055522f3b092b4"
+  }
+}

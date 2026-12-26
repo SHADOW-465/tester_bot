@@ -16,7 +16,7 @@ The page shows only what the tool can really do today: start a check on a websit
 ## Acceptance criteria (numbered; tests are written from these)
 ### 1. The command
 1.1 `qa app` listens on `127.0.0.1` on a free port, never `0.0.0.0`
-1.2 It makes a new random token of at least 32 hex characters on every start, and never writes it to disk or the console
+1.2 It makes a new random token of 32 hex characters on every start, and never writes it to disk or the console. Only with `--no-window` may `QA_API_TOKEN` (16 characters or more) set the token instead, for tests and for people using their own browser
 1.3 `GET /` returns the page with no token. Every `/v1/*` call still needs the token, so a page loaded without one can do nothing
 1.4 The window opens `http://127.0.0.1:<port>/#<token>`. The token travels in the URL fragment, which the browser never sends to a server or logs
 1.5 It opens Edge with `--app=<url> --user-data-dir=%LOCALAPPDATA%\qa\app-profile`; with no Edge it tries Chrome; with neither it opens the default browser

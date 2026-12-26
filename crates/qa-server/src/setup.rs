@@ -52,8 +52,13 @@ impl SetupOptions {
             .map(PathBuf::from)
             .or(next_to_exe)
             .unwrap_or_else(|| PathBuf::from(".").join(relative));
+        let node = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("node.exe")))
+            .filter(|path| path.is_file())
+            .unwrap_or_else(|| PathBuf::from("node"));
         Self {
-            node: PathBuf::from("node"),
+            node,
             playwright_cli,
             playwright_dir: base.join("ms-playwright"),
             cache_dir: base.join("qa"),
