@@ -42,7 +42,7 @@ pub fn random_token() -> String {
         .collect()
 }
 
-fn page() -> impl IntoResponse {
+async fn page() -> impl IntoResponse {
     (
         [
             (
