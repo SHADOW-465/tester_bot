@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-26: `qa app` opens a desktop window (new check, live state, report, history, setup status). The release now ships the Rust `qa.exe` plus a separate research ZIP with the Camoufox browser; `qa setup` unpacks it and `qa doctor` checks it. Added `deploy/` (Docker, systemd), `install.ps1` and `install.sh` (issue #13). The release job has not been run yet
 - 2026-12-26: Decided the Windows release carries the Camoufox research browser as a second asset (`qa-research-vX.Y.Z-win-x64.zip`) and lifted the Camofox ban in the playbook for it. Docs only; nothing is built yet
 - 2026-12-26: Reworked the design mockup's flow (`docs/design/ui-mockup.html`): "New check" opens a clean page with a prompt bar above the footer: choose Security, Functionality or Both, then type or paste a website link, GitHub repo or folder path and what the app is, pick a model (searchable list, one model or one per test, online or Ollama) and press Enter; then a research plan to approve, live progress with a time estimate, and a report you can download (.md works, .pdf and .docx are mocked). A collapsible sidebar holds History and Settings. Sample data only; the tool itself is unchanged
 - 2026-12-26: Added a clickable, Christmas-themed, Material 3 design mockup of a future Windows app (snow, string lights, a tree of run ornaments, Santa's sleigh, reindeer, elves, bells and gifts to unwrap) (`docs/design/ui-mockup.html`, open it in a browser). It runs on sample data; the tool itself is unchanged

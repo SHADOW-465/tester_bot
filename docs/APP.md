@@ -47,9 +47,9 @@ The product is moving to Rust, issue by issue. Today `crates/qa-core` (#3), `cra
 - Outside services: Groq (page structure and findings only, never source code), OSV (package names and versions)
 
 ## Where it runs
-On the user's Windows 11 machine. Planned release: a GitHub Releases ZIP (plan_v3 section 10).
+On the user's Windows 11 machine. Release (docs/specs/release-pipeline.md, built by `.github/workflows/cd.yml` on a `v*` tag, not yet run): `qa-vX.Y.Z-win-x64.zip` (qa.exe, node.exe, the browser sidecar) and `qa-research-vX.Y.Z-win-x64.zip` (camofox-browser plus Camoufox, docs/specs/camoufox-release.md), with `checksums.txt` and build attestation. On Linux, `deploy/` runs `qa serve` as one container or one systemd service.
 
-There is no desktop window. docs/design/ui-mockup.html is a design mockup of one, with sample data and no connection to the tool. Its Home page, plan approval, per-test models, Camoufox research and .pdf/.docx download show how it could work; none of that is built.
+`qa app` opens a desktop window (spec: docs/specs/desktop-app.md): the same `qa.exe` serves a page on 127.0.0.1 and opens it in an Edge or Chrome app window with its own profile folder. It can start a check on a website, show the run, show the report and the history, and show what is installed. It has no research step, plan approval, model picker or .md/.docx download yet. docs/design/ui-mockup.html is the design mockup with sample data and shows those later parts; its Home page, plan approval, per-test models, Camoufox research and .pdf/.docx download show how it could work; none of that is built.
 
 ## Fragile or untested areas
 - The Rust toolchain in CI is the current stable one, not pinned, so a new Clippy lint can turn CI red without a code change
