@@ -215,7 +215,7 @@ fn c2_1_find_zip_prefers_the_given_path_then_the_newest_match() {
     write_zip(&tmp.0, "qa-research-v0.1.0-win-x64.zip", b"a");
     write_zip(&tmp.0, "qa-research-v0.2.0-win-x64.zip", b"b");
     write_zip(&tmp.0, "qa-v0.2.0-win-x64.zip", b"c");
-    let found = find_zip(None, &[tmp.0.clone()]).unwrap();
+    let found = find_zip(None, std::slice::from_ref(&tmp.0)).unwrap();
     assert!(found.ends_with("qa-research-v0.2.0-win-x64.zip"));
     let own = write_zip(&tmp.0, "mine.zip", b"d");
     assert_eq!(find_zip(Some(&own), &[]).unwrap(), own);
