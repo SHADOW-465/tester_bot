@@ -442,7 +442,10 @@ fn build_agents(
     shared: &Shared,
 ) -> Result<Arc<AgentOrchestrator<Agents>>, Stop> {
     if let Some(agents) = &options.agents {
-        let shared_model = !options.no_ai && options.overrides == ModelOverrides::default();
+        let shared_model = match agents {
+            Agents::InProcess(client) => client.shares_planner_model(),
+            _ => !options.no_ai && options.overrides == ModelOverrides::default(),
+        };
         return Ok(Arc::new(AgentOrchestrator::new(
             agents.clone(),
             options.no_ai,

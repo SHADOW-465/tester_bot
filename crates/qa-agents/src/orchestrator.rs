@@ -67,6 +67,12 @@ impl InProcessAgentClient {
             report: Arc::new(ReportAgent::new(roles, backend, budget)),
         }
     }
+
+    /// Returns `true` when `functional` and `security` share the same `(provider, model)`.
+    #[must_use]
+    pub fn shares_planner_model(&self) -> bool {
+        self.functional.shares_planner_model()
+    }
 }
 
 impl AgentClient for InProcessAgentClient {

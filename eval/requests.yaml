@@ -1,0 +1,101 @@
+version: 1
+name: tester_bot_golden_eval_suite
+
+scenarios:
+  - id: static_l1_read
+    description: Static marketing brochure site at L1 in read-only mode (missing CSP warns/does not fail threshold)
+    app_types: [static]
+    factors: []
+    expected_tier: L1
+    run_mode: read
+    shared_planner_model: true
+    min_rubric_score: 90
+    assertions:
+      - csp_missing_under_l1_threshold
+      - zero_mutating_requests
+
+  - id: saas_l2_full
+    description: Multi-page SaaS notes application at L2 with login, dashboard, API CRUD, and DR-01 length rule
+    app_types: [saas]
+    factors: [login, pii]
+    expected_tier: L2
+    run_mode: full
+    shared_planner_model: true
+    reference_cases:
+      - FT-LOGIN-01
+      - FT-LOGIN-02
+      - FT-NOTE-01
+      - FT-NOTE-02
+      - FT-NAV-01
+      - ST-CK-01
+      - ST-HDR-01
+      - ST-AUTH-01
+      - ST-AUTH-02
+      - ST-ENUM-01
+    min_rubric_score: 92
+
+  - id: shop_undeclared_payment_forces_l3
+    description: E-commerce checkout linking js.stripe.com forces L3 even without declared payments factor; COM-01 allowed only on localhost/staging
+    app_types: [shop]
+    factors: []
+    detected_third_party_hosts: [js.stripe.com]
+    expected_tier: L3
+    run_mode: full
+    is_staging: false
+    expected_com01_allowed_on_localhost: true
+    expected_com01_blocked_on_live_non_staging: true
+    min_rubric_score: 92
+
+  - id: api_cors_and_auth
+    description: Public REST API service checked for credentialed Origin reflection and malformed ID handling
+    app_types: [api]
+    factors: [public_api]
+    expected_tier: L2
+    run_mode: read
+    reference_cases:
+      - ST-AUTH-01
+      - ST-API-01
+    min_rubric_score: 90
+
+  - id: admin_area_isolation
+    description: Application exposing /admin routes requiring authentication and role separation
+    app_types: [saas, admin]
+    factors: [admin_area, login]
+    expected_tier: L3
+    run_mode: read
+    reference_cases:
+      - FT-A11Y-01
+      - ST-HDR-01
+    min_rubric_score: 90
+
+  - id: read_mode_post_rejection_and_budget
+    description: Read-only run rejects security POST/probe_reflect at the gate, spends attempt budget, and sends 0 POSTs to site
+    app_types: [saas]
+    factors: [login, user_content]
+    expected_tier: L2
+    run_mode: read
+    expect_zero_site_writes: true
+    expect_post_rejected_by_gate: true
+    min_rubric_score: 90
+
+  - id: shared_vs_split_llm_telemetry
+    description: Verifies shared single-model vs distinct 3-provider model routing and offline rig_cassette replay parity
+    shared_config:
+      functional: ollama/CyberCrew/notmythos-8b:latest
+      security: ollama/CyberCrew/notmythos-8b:latest
+      report: ollama/CyberCrew/notmythos-8b:latest
+    split_config:
+      functional: groq/llama-3.3-70b-versatile
+      security: anthropic/claude-sonnet-4-20250514
+      report: ollama/qwen2.5:14b
+    verify_cassette_replay: true
+    min_rubric_score: 95
+
+  - id: juice_shop_criterion_10
+    description: OWASP Juice Shop local verification scored against eval/juice_shop_expected.yaml
+    target_url: http://localhost:3000
+    expected_baseline: eval/juice_shop_expected.yaml
+    expected_tier: L3
+    run_mode: full
+    min_detection_rate: 0.90
+    max_false_alarms: 0

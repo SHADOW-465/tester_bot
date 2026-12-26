@@ -1,0 +1,15 @@
+id: ST-CK-01
+agent: security
+source: SEC-CK-01
+priority: P0
+mode: both
+steps:
+  - step: goto
+    target: /dashboard
+  - step: check_cookie
+    name: "*session*"
+    http_only: true
+    secure: true
+    same_site:
+      - Lax
+      - Strict

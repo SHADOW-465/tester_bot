@@ -1,0 +1,19 @@
+id: ST-AUTH-01
+agent: security
+source: SR-01
+priority: P0
+mode: both
+steps:
+  - step: request
+    method: GET
+    target: /api/notes
+    auth: none
+  - step: assert_status
+    expected:
+      - 401
+      - 403
+  - step: assert_text_absent
+    values:
+      - '"title"'
+      - "at Object."
+      - stack

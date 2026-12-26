@@ -1,0 +1,15 @@
+id: ST-API-01
+agent: security
+source: SEC-API-01
+priority: P1
+mode: both
+steps:
+  - step: request
+    method: GET
+    target: /api/notes
+    headers:
+      Origin: https://evil.test
+    auth: session
+  - step: check_header
+    name: access-control-allow-origin
+    must_not_equal: https://evil.test

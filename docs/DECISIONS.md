@@ -4,6 +4,7 @@ Status: **Proposed** = written in a spec or plan but not yet OK'd by Showmik. **
 
 | Date | Status | Decision | Options considered | Why | Reconsider when |
 | - | - | - | - | - | - |
+| 2026-12-26 | Proposed | `eval/run_eval.py` uses Python 3 stdlib only, and CI verifies Juice Shop criterion 10 via an offline Juice-Shop-parity fixture while supporting live Docker Juice Shop manually | Require PyYAML + Docker daemon in Windows CI | Works out of the box on fresh Python 3.11+ and `windows-latest` runners without extra pip packages or nested containers | Windows CI runs Linux Juice Shop containers natively or PyYAML is standardized |
 | 2026-12-25 | Agreed 2026-12-25 | The `qa` command line is read with the clap library | Writing the argument parsing by hand | Free `--help`, clear errors for typos and missing values, Windows-safe paths; one well-known dependency | clap stops being maintained |
 | 2026-12-25 | Proposed | `qa setup` unpacks the gitleaks download with the `zip` crate (pure-Rust deflate) | Windows' built-in `tar`; PowerShell `Expand-Archive` | Works the same on every platform and is testable without a shell | The crate causes build trouble on a platform we ship for |
 | 2026-12-25 | Agreed 2026-12-25 | `qa serve` takes the document text in the request, not a file path; the bearer token comes from the environment or a file, never the command line | Accept paths; accept the token as a flag | A caller can't make the server read files; tokens don't end up in shell history or process lists | Remote callers need to send whole folders |

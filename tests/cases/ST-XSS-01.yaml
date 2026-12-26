@@ -1,0 +1,15 @@
+id: ST-XSS-01
+agent: security
+source: SEC-XSS-01
+priority: P0
+mode: full
+steps:
+  - step: probe_reflect
+    target: /dashboard
+    field: label=Note title
+    marker: "qa<b>mk</b>\"'"
+  - step: goto
+    target: /dashboard
+  - step: assert_text_absent
+    values:
+      - "<b>mk</b>"
