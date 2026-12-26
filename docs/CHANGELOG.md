@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-27: The research browser now really opens pages. Fixed: it listened on every network interface, could not start Camoufox on Windows, and downloaded a GeoIP database outside the guard. It now uses Camoufox 152.0.4-beta.30 (the version camofox-browser is tested with), so the research ZIP is 528 MB instead of 1.4 GB.
 - 2026-12-27: Fixed `qa setup`, `qa doctor` and Settings accepting an older Chromium than the one the bundled Playwright runs (runs then failed with a missing browser). The app window no longer shows Edge's account sync notice.
 - 2026-12-26: Windows installer `qa-setup-vX.Y.Z-win-x64.exe` (per user, Start menu and desktop shortcuts, icon, uninstaller) and `qa-app.exe`, a double-click launcher with no console window. Both are in the release; the installer is checked on a Windows runner (install, launch, uninstall).
 - 2026-12-26: `qa app` opens a desktop window (new check, live state, report, history, setup status). The release now ships the Rust `qa.exe` plus a separate research ZIP with the Camoufox browser; `qa setup` unpacks it and `qa doctor` checks it. Added `deploy/` (Docker, systemd), `install.ps1` and `install.sh` (issue #13). The release job has not been run yet
