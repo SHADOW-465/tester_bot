@@ -3,7 +3,7 @@ app: Fixture Site
 version: 1.0
 base_url: http://localhost:4000
 mode: full
-app_type: marketing
+app_type: static
 factors: none
 allowed_hosts: localhost:4000
 ---
