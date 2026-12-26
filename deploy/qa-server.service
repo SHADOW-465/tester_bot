@@ -1,0 +1,28 @@
+[Unit]
+Description=Website QA and Safety Checker (qa serve)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/qa/qa.env
+
+[Service]
+Type=simple
+User=qa
+Group=qa
+EnvironmentFile=/etc/qa/qa.env
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/qa/ms-playwright
+ExecStart=/opt/qa/qa serve --addr 127.0.0.1:8080 --out /var/lib/qa/runs --config /etc/qa/qa.toml
+StateDirectory=qa
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/qa
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

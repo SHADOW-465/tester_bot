@@ -34,6 +34,10 @@ npm test
 
 ---
 
+## Windows app
+
+Download `qa-setup-vX.Y.Z-win-x64.exe` from the release and run it. It installs for your user (no admin), adds a Start menu shortcut and fetches the checking browser. Start **Website QA** from the Start menu. The installer is not code-signed yet, so Windows SmartScreen may warn: choose *More info*, then *Run anyway*. Command-line use stays in the ZIP (`install.ps1`).
+
 ## Rust Workspace & Target CLI (`qa`)
 
 Run Rust checks (`qa-core` + workspace compilation):
