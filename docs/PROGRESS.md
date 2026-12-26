@@ -2,10 +2,11 @@
 Updated at the end of every session.
 
 ## In progress
-- Issue #11 (`qa-server`): one draft PR, built by Claude plus two helper agents (setup/doctor/lint-doc, and the web API). Spec: docs/specs/qa-server.md
 - Build steps 1 to 3 (guard, checks without AI, report) are on main and wait for Showmik to try them on a real app of theirs. Spec: docs/specs/mvp-steps-1-3.md (status draft)
 
 ## Done
+- Issue #12 (`eval/`, `tests/cases/`, `qa-server/tests/eval_done_criteria.rs`): golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, `run_eval.py`), 13 `plan_v3` Section 5 reference YAML cases, full Section 9 Done Criteria integration tests (`rig_cassette` replay, payment `L3` escalation, CRLF+BOM `doc_hash`, custom `soul.md` flags, read-mode `POST` gate, Juice Shop criterion 10 scoring), and `InProcessAgentClient::shares_planner_model` telemetry fix. Spec: docs/specs/qa-eval.md
+- Issue #11 (`qa-server`): merged in PR #28 (`qa` CLI, Ctrl+C cleanup, `qa serve`, `setup`, `doctor`, `lint-doc`). Spec: docs/specs/qa-server.md
 - Issue #10 (`crates/qa-agents`): compile-time + `--roles-dir` role-pack verification (`TEAM_SOUL.md` + 11 files per agent), two-stage Read-Before-Work gates (`RoleAck`, `DocAck`, `ReportAck` + `verify_report`), 1-retry + safe degradation (`DOC COVERAGE INCOMPLETE` / `REPORT FALLBACK USED`), three Rig `=0.47.1` agent microservices (`functional`, `security`, `report`), Axum endpoints, and unified `AgentClient`/`AgentOrchestrator`. Spec: docs/specs/qa-agents.md
 - Issue #9 (`qa-runner`): merged in PR #25 (Playwright stdio sidecar, test steps, saved login, crawler, fixed checks, OSV + gitleaks, fallback HTML report). Specs: docs/specs/qa-runner.md, docs/specs/qa-runner-local-checks.md, docs/specs/qa-runner-fallback-report.md
 - Issue #7 (`qa-rules`): merged in PR #23 (rule packs in `rules/`, profiler, tiers L1-L3, verdict engine). Spec: docs/specs/qa-rules.md (four choices to confirm)
@@ -18,7 +19,7 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #13 (release) is next for SHADOW-465, once #11 merges. Issue #12 (evaluation suite) is Prithivi's
+- Issue #13 (release packaging and attestation) is the final milestone (`#12` complete)
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
@@ -38,6 +39,9 @@ Updated at the end of every session.
 - Check the two signing claims (Azure excluding India, SignPath's probing-tools rule) before the signing decision
 
 ## Last session
+2026-12-26 (issue #12): built `eval/` golden evaluation suite (`RUBRIC.md`, `requests.yaml`, `juice_shop_expected.yaml`, stdlib-only `run_eval.py`), all 13 `tests/cases/*.yaml` reference cases, and `crates/qa-server/tests/eval_done_criteria.rs` (verifying Section 9 Done Criteria, shared/split `rig_cassette` replay, payment `L3` escalation, `CUSTOM ROLES` flags, read-mode `POST` gate, and OWASP Juice Shop parity scoring); fixed `InProcessAgentClient::shares_planner_model` forwarding in `qa-server`; also evaluated live Ollama `CyberCrew/notmythos-8b:latest` and conducted functional & security testing on `prithivi-007-AI/Mini-project`.
+
+## Earlier session
 2026-12-25 (issue #11): checked that Prithivi had finished #10 (merged in PR #27), then built `qa-server`: run files, the whole pipeline, the clap command line, Ctrl+C handling, and the run service behind the web API. Helper agents built `qa setup`, `qa doctor`, `qa lint-doc` and the Axum API in parallel. The end-to-end tests run real Chromium in CI, including Ctrl+C with a check that no browser process is left.
 
 ## Earlier session

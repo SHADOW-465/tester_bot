@@ -1,0 +1,20 @@
+id: FT-LOGIN-02
+agent: functional
+source: FR-01
+priority: P0
+mode: full
+steps:
+  - step: goto
+    target: /login
+  - step: fill
+    target: label=Email
+    value: ${TEST_USER_EMAIL}
+  - step: fill
+    target: label=Password
+    value: wrong-pass-123
+  - step: click
+    target: "role=button[name='Log in']"
+  - step: assert_url
+    value: /login
+  - step: assert_text
+    value: Invalid email or password

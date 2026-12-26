@@ -1,0 +1,20 @@
+id: FT-NOTE-02
+agent: functional
+source: FR-03
+priority: P1
+mode: full
+steps:
+  - step: goto
+    target: /dashboard
+  - step: fill
+    target: label=Note title
+    value: QA Double Click Idempotency Note
+  - step: click
+    target: "role=button[name='Save']"
+  - step: click
+    target: "role=button[name='Save']"
+  - step: goto
+    target: /dashboard
+  - step: assert_text
+    value: QA Double Click Idempotency Note
+  - step: assert_no_console_errors
