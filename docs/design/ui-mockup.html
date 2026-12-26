@@ -1204,7 +1204,7 @@ function researchTab(){
       <span class="muted">The planner reads the agent documents, searches the web, and combines both into the plan you approve. With no internet it uses the agent documents only.</span>
       <span class="muted">Search depth</span>${seg('prefs.depth',[['Quick','Quick: 3 searches'],['Normal','Normal: 6'],['Deep','Deep: 12']])}</section>
     <section class="panel stack"><h2>Research browser</h2><div class="row">${chip('Camoufox installed','ok')}<code class="grow">%LOCALAPPDATA%\\qa\\camoufox</code></div>
-      <div class="row">${btn('Update Camoufox','toast',{kind:'small',icon:'download',arg:'The app downloads the pinned Camoufox release and checks its SHA-256.'})}${btn('Try a test search','toast',{kind:'small',icon:'search',arg:'Camoufox searched for "owasp top ten" through the guard. 8 results.'})}</div>
+      <div class="row">${btn('Check Camoufox','toast',{kind:'small',icon:'verified_user',arg:'Camoufox 159.0-beta.43 comes with this release (qa-research ZIP) and its SHA-256 matches. A new version arrives with an app update.'})}${btn('Try a test search','toast',{kind:'small',icon:'search',arg:'Camoufox searched for "owasp top ten" through the guard. 8 results.'})}</div>
       <div class="banner ok">${ic('lock')}<span>Searches carry only the app type and tech stack. Your URL, code, secrets and findings are never sent. Research traffic goes through the same guard as test traffic.</span></div></section></div>`;
 }
 function filesTab(){
