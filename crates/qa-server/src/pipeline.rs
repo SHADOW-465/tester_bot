@@ -274,7 +274,7 @@ impl Progress {
         };
         let summary = orchestrator.summary();
         // Asking for no AI is a choice, not a failure of the plan.
-        self.doc_incomplete = summary.doc_coverage_incomplete && !self.no_ai;
+        self.doc_incomplete |= summary.doc_coverage_incomplete && !self.no_ai;
         self.report_fallback |= summary.report_fallback_used;
         self.custom_roles |= summary.custom_roles;
         self.models = Some(summary.telemetry);
@@ -594,10 +594,19 @@ impl Run<'_> {
             header_cookie_facts: header_cookie_facts(crawled),
             rules,
         };
-        let (functional, security) = tokio::join!(
-            self.agents.plan_functional(&functional_request),
-            self.agents.plan_security(&security_request)
-        );
+        let both = async {
+            tokio::join!(
+                self.agents.plan_functional(&functional_request),
+                self.agents.plan_security(&security_request)
+            )
+        };
+        let Ok((functional, security)) =
+            tokio::time::timeout(agent_limit(self.options), both).await
+        else {
+            eprintln!("qa: the planners ran out of time; going on with the built-in checks only");
+            lock(self.shared).doc_incomplete |= !self.options.no_ai;
+            return (Vec::new(), Vec::new());
+        };
         let mut acks: (Option<DocAck>, Option<DocAck>) = (None, None);
         let mut failed = false;
         let functional_cases = match functional {
@@ -605,7 +614,13 @@ impl Run<'_> {
                 acks.0 = Some(plan.doc_ack);
                 plan.cases
             }
-            Ok(FunctionalPlanOutcome::DocCoverageIncomplete { cases, .. }) => cases,
+            Ok(FunctionalPlanOutcome::DocCoverageIncomplete { cases, reasons, .. }) => {
+                eprintln!(
+                    "qa: the functional planner gave no usable plan: {}",
+                    reasons.join("; ")
+                );
+                cases
+            }
             Err(error) => {
                 eprintln!("qa: the functional planner failed: {error}");
                 failed = true;
@@ -617,7 +632,13 @@ impl Run<'_> {
                 acks.1 = Some(plan.doc_ack);
                 plan.cases
             }
-            Ok(SecurityPlanOutcome::DocCoverageIncomplete { cases, .. }) => cases,
+            Ok(SecurityPlanOutcome::DocCoverageIncomplete { cases, reasons, .. }) => {
+                eprintln!(
+                    "qa: the security planner gave no usable plan: {}",
+                    reasons.join("; ")
+                );
+                cases
+            }
             Err(error) => {
                 eprintln!("qa: the security planner failed: {error}");
                 failed = true;
@@ -742,6 +763,11 @@ async fn finish(
     }
 }
 
+/// How long the planners, and later the report agent, may each take: a third of the run.
+fn agent_limit(options: &RunOptions) -> Duration {
+    Duration::from_secs((options.max_seconds / 3).max(2))
+}
+
 /// The report agent's page if it passes its checks, otherwise the one code writes.
 async fn make_report(
     options: &RunOptions,
@@ -782,10 +808,13 @@ async fn make_report(
         )
     };
     if use_agent && let (Some(request), Some(orchestrator)) = (request, orchestrator) {
-        match orchestrator.generate_report(&request).await {
-            Ok(ReportOutcome::Accepted { report, .. }) => return report.html_body,
-            Ok(ReportOutcome::FallbackUsed { .. }) => {}
-            Err(error) => eprintln!("qa: the report agent failed: {error}"),
+        match tokio::time::timeout(agent_limit(options), orchestrator.generate_report(&request))
+            .await
+        {
+            Ok(Ok(ReportOutcome::Accepted { report, .. })) => return report.html_body,
+            Ok(Ok(ReportOutcome::FallbackUsed { .. })) => {}
+            Ok(Err(error)) => eprintln!("qa: the report agent failed: {error}"),
+            Err(_) => eprintln!("qa: the report agent ran out of time"),
         }
     }
     lock(shared).report_fallback = true;
