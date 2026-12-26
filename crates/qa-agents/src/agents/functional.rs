@@ -35,6 +35,12 @@ impl FunctionalAgent {
         }
     }
 
+    /// Returns `true` when this agent shares a `(provider, model)` backend with `security`.
+    #[must_use]
+    pub fn shares_planner_model(&self) -> bool {
+        self.backend.shares_planner_model()
+    }
+
     /// Returns health metadata for this service (`role_pack_hash`, `custom_roles`, `no_ai`).
     #[must_use]
     pub fn health(&self) -> AgentHealth {

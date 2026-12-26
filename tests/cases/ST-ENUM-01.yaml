@@ -1,0 +1,38 @@
+id: ST-ENUM-01
+agent: security
+source: SEC-AUTH-03
+priority: P1
+mode: full
+steps:
+  - step: request
+    method: POST
+    target: /login
+    auth: none
+    body:
+      email: ${TEST_USER_EMAIL}
+      password: wrong-pass-123
+  - step: assert_status
+    expected:
+      - 400
+      - 401
+  - step: assert_text_absent
+    values:
+      - Incorrect password for user
+      - Account found
+      - "at Object."
+  - step: request
+    method: POST
+    target: /login
+    auth: none
+    body:
+      email: nonexistent-qa-check@example.invalid
+      password: wrong-pass-123
+  - step: assert_status
+    expected:
+      - 400
+      - 401
+  - step: assert_text_absent
+    values:
+      - User does not exist
+      - No account with that email
+      - "at Object."

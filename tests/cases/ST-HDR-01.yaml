@@ -1,0 +1,13 @@
+id: ST-HDR-01
+agent: security
+source: SEC-HDR-01
+priority: P0
+mode: both
+steps:
+  - step: goto
+    target: /login
+  - step: check_header
+    name: content-security-policy
+    must_exist: true
+    must_not_contain:
+      - "'unsafe-inline'"

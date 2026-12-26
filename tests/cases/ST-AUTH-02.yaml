@@ -1,0 +1,24 @@
+id: ST-AUTH-02
+agent: security
+source: SEC-AUTH-02
+priority: P0
+mode: full
+steps:
+  - step: request
+    method: POST
+    target: /logout
+    auth: session
+  - step: request
+    method: GET
+    target: /api/notes
+    auth: replay_captured_cookie
+  - step: assert_status
+    expected:
+      - 401
+      - 403
+      - 302
+      - 303
+  - step: assert_text_absent
+    values:
+      - '"title"'
+      - "at Object."

@@ -1,0 +1,21 @@
+id: FT-LOGIN-01
+agent: functional
+source: FR-01
+priority: P0
+mode: full
+steps:
+  - step: goto
+    target: /login
+  - step: fill
+    target: label=Email
+    value: ${TEST_USER_EMAIL}
+  - step: fill
+    target: label=Password
+    value: ${TEST_USER_PASS}
+  - step: click
+    target: "role=button[name='Log in']"
+  - step: assert_url
+    value: /dashboard
+  - step: assert_visible
+    target: text=My notes
+  - step: assert_no_console_errors

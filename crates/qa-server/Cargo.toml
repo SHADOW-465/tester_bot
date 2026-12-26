@@ -32,5 +32,9 @@ tokio = { workspace = true, features = ["fs", "process", "signal"] }
 url.workspace = true
 zip.workspace = true
 
+[dev-dependencies]
+rig = { workspace = true, features = ["agent", "cassette", "reqwest", "rustls", "test-utils"] }
+serde_yaml_ng.workspace = true
+
 [lints]
 workspace = true

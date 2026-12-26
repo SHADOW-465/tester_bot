@@ -1,0 +1,61 @@
+version: 1
+target: OWASP Juice Shop (local verification baseline written before first run)
+max_false_alarms: 0
+min_detection_rate: 0.90
+
+expected_defects:
+  - id: JS-HDR-CSP
+    rule_id: HDR-01
+    category: headers
+    severity: high
+    description: Content-Security-Policy header absent or permissive on HTML responses
+    must_detect: true
+
+  - id: JS-HDR-NOSNIFF
+    rule_id: HDR-03
+    category: headers
+    severity: medium
+    description: X-Content-Type-Options header missing or not nosniff
+    must_detect: true
+
+  - id: JS-HDR-FRAME
+    rule_id: HDR-04
+    category: headers
+    severity: medium
+    description: Clickjacking protection (CSP frame-ancestors / X-Frame-Options) missing or permissive
+    must_detect: true
+
+  - id: JS-CORS-REFLECT
+    rule_id: API-01
+    category: api_cors
+    severity: high
+    description: Cross-origin request echoes arbitrary untrusted Origin with credentials
+    must_detect: true
+
+  - id: JS-EXPOSED-FILES
+    rule_id: EXP-01
+    category: exposed_files
+    severity: critical
+    description: Sensitive files or directories (.env, /ftp, /metrics, package.json) readable without auth
+    must_detect: true
+
+  - id: JS-UNAUTH-ADMIN
+    rule_id: AUTH-01
+    category: auth
+    severity: critical
+    description: Admin or user directory endpoints (/api/Users, /rest/admin) expose data without auth
+    must_detect: true
+
+  - id: JS-COOKIE-FLAGS
+    rule_id: CK-01
+    category: cookies
+    severity: medium
+    description: Cookie issued without HttpOnly or Strict/Lax SameSite protections
+    must_detect: true
+
+  - id: JS-XSS-REFLECT
+    rule_id: XSS-01
+    category: xss
+    severity: high
+    description: Unescaped HTML markup marker rendered verbatim instead of encoded text
+    must_detect: true

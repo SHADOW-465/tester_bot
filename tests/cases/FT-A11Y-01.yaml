@@ -1,0 +1,15 @@
+id: FT-A11Y-01
+agent: functional
+source: FUN-A11Y-01
+priority: P0
+mode: both
+steps:
+  - step: goto
+    target: /login
+  - step: assert_visible
+    target: "role=button[name='Log in']"
+  - step: goto
+    target: /dashboard
+  - step: assert_visible
+    target: text=My notes
+  - step: assert_no_console_errors
