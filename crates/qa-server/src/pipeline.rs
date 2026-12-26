@@ -602,7 +602,13 @@ impl Run<'_> {
                 acks.0 = Some(plan.doc_ack);
                 plan.cases
             }
-            Ok(FunctionalPlanOutcome::DocCoverageIncomplete { cases, .. }) => cases,
+            Ok(FunctionalPlanOutcome::DocCoverageIncomplete { cases, reasons, .. }) => {
+                eprintln!(
+                    "qa: the functional planner gave no usable plan: {}",
+                    reasons.join("; ")
+                );
+                cases
+            }
             Err(error) => {
                 eprintln!("qa: the functional planner failed: {error}");
                 failed = true;
@@ -614,7 +620,13 @@ impl Run<'_> {
                 acks.1 = Some(plan.doc_ack);
                 plan.cases
             }
-            Ok(SecurityPlanOutcome::DocCoverageIncomplete { cases, .. }) => cases,
+            Ok(SecurityPlanOutcome::DocCoverageIncomplete { cases, reasons, .. }) => {
+                eprintln!(
+                    "qa: the security planner gave no usable plan: {}",
+                    reasons.join("; ")
+                );
+                cases
+            }
             Err(error) => {
                 eprintln!("qa: the security planner failed: {error}");
                 failed = true;
