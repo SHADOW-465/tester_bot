@@ -6,7 +6,7 @@
 <title>QA checker mockup, Christmas edition</title>
 <meta name="claude:search" content="A clickable Christmas-themed design mockup of a Windows desktop app that checks a website, GitHub repo or local files for quality and basic security problems. Choose security, functionality or both, pick a connected model from a searchable list, approve a researched plan, watch the check run with an estimate, then download the report as .md, .pdf or .docx. Collapsible sidebar with history and settings. Sample data.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..600,0..1,0&icon_names=add,arrow_back,article,auto_awesome,bolt,cancel,celebration,check,check_circle,close,cloud,content_copy,crop_square,dark_mode,dashboard,data_object,delete,description,dns,done_all,download,error,expand_more,fact_check,folder_open,health_and_safety,help,history,home,info,light_mode,lock,memory,menu,menu_open,more_vert,pending,picture_as_pdf,play_arrow,print,progress_activity,radio_button_unchecked,refresh,remove,replay,routine,save,search,settings,shield,skip_next,stop_circle,travel_explore,tune,verified_user,visibility,visibility_off,volume_off,volume_up,warning,wifi,wifi_off&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..600,0..1,0&icon_names=add,add_circle,arrow_back,arrow_upward,article,auto_awesome,bolt,cancel,celebration,check,check_circle,close,cloud,code,content_copy,crop_square,dark_mode,dashboard,data_object,delete,description,dns,done_all,download,error,expand_more,fact_check,folder,folder_open,health_and_safety,help,history,info,language,light_mode,link,link_off,lock,memory,menu,menu_open,more_vert,pending,picture_as_pdf,play_arrow,print,progress_activity,radio_button_unchecked,refresh,remove,replay,routine,save,search,settings,shield,skip_next,stop_circle,tune,verified_user,visibility,visibility_off,volume_off,volume_up,warning,wifi,wifi_off&display=block" rel="stylesheet">
 <style>
 /* Layout: Material 3 navigation rail and top app bar over a night sky (light theme: a snowy morning). A string of lights under the title bar,
    icicles under the app bar, snow on every card, and a snowy scene with gifts to unwrap at the foot of each page.
@@ -372,6 +372,40 @@ dialog .btn.primary{background:none;color:var(--pri)}
 .bgl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px} .bgl li{display:flex;gap:10px;align-items:center;font-size:13px} .bgl .ms{color:var(--ter);font-size:18px}
 .trk{display:flex;flex-direction:column;gap:6px;padding:8px 0}
 .logo{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pri-c);color:var(--on-pri-c);font:700 16px var(--font-display)}
+/* prompt bar */
+.pbar{gap:10px}
+.pbox{display:flex;flex-direction:column;gap:6px;padding:10px 12px 10px 16px;border:1px solid var(--out);border-radius:28px;background:var(--surf);transition:border-color .15s,box-shadow .15s}
+.pbox:focus-within{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.pbox textarea{field-sizing:content;min-height:56px;max-height:168px;resize:none;white-space:pre-wrap;font:16px/1.5 var(--font-body);border:0;background:transparent;box-shadow:none!important;padding:6px 2px;border-radius:0;color:var(--on-s)}
+.pbox textarea::placeholder{color:var(--on-sv)}
+.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.tchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 4px 4px 10px;border-radius:999px;background:var(--sec-c);color:var(--on-sec-c);font-size:13px}
+.tchip .tv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.tchip button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.tchip button:hover{background:color-mix(in srgb,currentColor 16%,transparent)}
+.tchip .ms{font-size:18px}
+.ptool{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ptool .grow{flex:1}
+.pchip,.tsel button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--out);border-radius:999px;background:var(--s-low);color:var(--on-s);font:inherit;font-size:13px;cursor:pointer;width:auto;max-width:260px}
+.pchip:hover,.tsel button:hover{background:var(--s-top)}
+.pchip.pick{height:36px}
+.pchip span{display:inline-flex;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} .pchip i{font-style:normal;color:var(--on-sv)} .pchip b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.pchip.icon{width:36px;padding:0;justify-content:center}
+.pchip .ms,.tsel .ms{font-size:20px}
+.pchip.on,.pchip[aria-checked=true]{background:var(--sec-c);color:var(--on-sec-c);border-color:transparent}
+.pchip.bad{border-color:var(--bad-fg)}
+.tsel{display:inline-flex;gap:4px;padding:2px;border-radius:999px;background:var(--s-low);border:1px solid var(--out)}
+.tsel button{border:0;height:32px;background:none}
+.tsel button[aria-pressed=true]{background:var(--sec-c);color:var(--on-sec-c)}
+.hint{font-size:13px}
+.send{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--pri);color:var(--on-pri);cursor:pointer;box-shadow:var(--e2);transition:transform .15s,filter .15s}
+.send:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)} .send:disabled{background:var(--s-top);color:var(--on-sv);box-shadow:none;cursor:not-allowed}
+.ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:6px} .ex .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#pstat .crow{min-height:24px} #pstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.pbox .own{border-top:0} .pbox .opts{border-top:1px solid var(--out-v);border-bottom:1px solid var(--out-v);padding:12px 0;margin:4px 0}
+@media (max-width:860px){.tsel span{display:none} .pchip{max-width:100%}}
+.greet{padding:12px 24px} .greet .script{font-size:52px} .greet .legend{margin-top:0} .tree{width:150px;height:200px}
+.pbar .tile{padding:10px 14px} .pbar .tile small{display:none} .pbar .ask h2{font-size:16px;margin-bottom:8px}
 @media (max-width:860px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:34px 30px 64px minmax(0,1fr) 64px 30px;grid-template-areas:"title" "lights" "top" "main" "rail" "status"}
   #side{flex-direction:row;justify-content:space-around;align-items:center;padding:4px 8px;border-right:0;border-top:1px solid var(--out-v);gap:4px;overflow:hidden}
@@ -623,7 +657,7 @@ const S = {
     {id:'openai', name:'OpenAI', local:false, env:'OPENAI_API_KEY', on:false, models:['gpt-4.1','gpt-4.1-mini']},
     {id:'anthropic', name:'Anthropic', local:false, env:'ANTHROPIC_API_KEY', on:false, models:['claude-sonnet-5-6','claude-haiku-5-5']},
   ],
-  form:{tests:null, kind:'site', url:'http://localhost:3000', repo:'https://github.com/acme/print-shop', local:'C:\\projects\\print-shop', sec:'groq|openai/gpt-oss-120b', fun:'groq|openai/gpt-oss-120b', same:true, about:'', research:true, opts:false,
+  form:{tests:null, prompt:'', kind:'site', url:'', repo:'', local:'', sec:'groq|openai/gpt-oss-120b', fun:'groq|openai/gpt-oss-120b', same:true, about:'', research:true, opts:false,
         doc:'C:\\projects\\print-shop\\qa-doc.md', out:'qa-runs', mode:'full', host:'', hosts:['localhost'], code:'', showCode:false, pages:25, reqs:500, secs:900},
   doc:{app:'print-shop', version:'1.0', base_url:'http://localhost:3000', mode:'full', app_type:['shop'], factors:['login','payments'], hosts:['localhost'], host:'',
        accounts:[['user','TEST_USER_EMAIL','TEST_USER_PASS']], body:TEMPLATE_BODY, view:'split', dirty:false, problems:[], hash:''},
@@ -634,7 +668,7 @@ const S = {
   prefs:{tab:0, temp:0.2, tokens:4096, research:true, depth:'Normal', env:'.env', out:'qa-runs', rules:'', roles:'', browser:'Playwright Default', pages:25, reqs:500, secs:900, confirmDelete:true, warnClose:true, dirty:false},
 };
 
-const PAGES = {dashboard:['Home','home'], live:['Check in progress','progress_activity'], report:['Run report','description'], history:['Run history','history'], prefs:['Settings','settings']};
+const PAGES = {dashboard:['New check','add_circle'], live:['Check in progress','progress_activity'], report:['Run report','description'], history:['Run history','history'], prefs:['Settings','settings']};
 /* old page names still work: new = Home, the rest live in Settings */
 const ALIAS = {new:['dashboard'], doc:['prefs',2], doctor:['prefs',3], server:['prefs',4]};
 const running = () => S.live && ['RESEARCHING','AWAITING APPROVAL','RUNNING','STOPPING...'].includes(S.live.state);
@@ -652,16 +686,27 @@ const modelOK = v => { const m = mparts(v); if (!m) return true; const c = prov(
 const isApi = v => { const m = mparts(v); return !!m && !prov(m[0])?.local; };
 const modelsUsed = () => { const f = S.form, t = f.tests, o = {}; if (t!=='functionality') o.security = f.sec; if (t!=='security') o.functionality = t==='both' && f.same ? f.sec : f.fun; return o; };
 const netNeeds = () => { const f = S.form, n = [];
-  if (f.kind==='site' && !isLocal(f.url)) n.push('website link'); if (f.kind==='repo') n.push('GitHub repo');
+  if (f.kind==='site' && f.url && !isLocal(f.url)) n.push('website link'); if (f.kind==='repo' && f.repo) n.push('GitHub repo');
   const api = Object.values(modelsUsed()).filter(isApi); if (api.length) n.push([...new Set(api.map(v=>prov(mparts(v)[0])?.name))].join(' and ')+' model');
   return n; };
 const blockReason = () => { const f = S.form; if (!f.tests) return 'Choose what to check first.';
-  if (!{site:f.url, repo:f.repo, local:f.local}[f.kind].trim()) return 'Add what to test.';
+  if (!{site:f.url, repo:f.repo, local:f.local}[f.kind].trim()) return 'Paste a website link, a GitHub repo link or a folder path in the box.';
   if (Object.values(modelsUsed()).some(v=>!modelOK(v))) return S.online ? 'Pick a model that is connected.' : 'No internet: pick a local Ollama model or No AI.';
   if (!S.online && netNeeds().length) return 'No internet: choose a local folder or a localhost address.';
   if (S.setupNeeded) return 'Run setup first (Settings, Setup and health).';
   if (running()) return 'A check is already running.';
   return ''; };
+
+/* the prompt box is the one place to say what to test: the first link or path in it is the target, the rest describes the app */
+const PROMPT_EX = ['Check my shop at http://localhost:3000','Review https://github.com/acme/print-shop','Test C:\\projects\\print-shop'];
+function parsePrompt(text){
+  const url = text.match(/https?:\/\/[^\s"'<>]+/i), gh = text.match(/\bgithub\.com\/[^\/\s]+\/[^\/\s"'<>]+/i), loc = text.match(/(?:^|\s)([A-Za-z]:\\[^\s"'<>|]*|(?:\.{1,2}|~)?\/[^\s"'<>]{2,})/);
+  if (url){ const hit = url[0].replace(/[.,;)]+$/,''); return {kind:/^https?:\/\/(www\.)?github\.com\/[^\/\s]+\/[^\/\s]+/i.test(hit)?'repo':'site', val:hit, hit}; }
+  if (gh) return {kind:'repo', val:'https://'+gh[0], hit:gh[0]};
+  if (loc) return {kind:'local', val:loc[1].replace(/[.,;)]+$/,''), hit:loc[1]};
+  return null; }
+function syncPrompt(){ const f = S.form, p = parsePrompt(f.prompt); f.url = f.repo = f.local = '';
+  if (p){ f.kind = p.kind; f[{site:'url',repo:'repo',local:'local'}[p.kind]] = p.val; f.about = f.prompt.replace(p.hit,' ').replace(/\s+/g,' ').trim(); } else f.about = f.prompt.trim(); }
 /* ---------- shell: collapsible sidebar (new check, history, settings), top app bar, status bar ---------- */
 const ORN = {Passed:'#d9a93a', FailedTierThreshold:'#c62e2e', Incomplete:'#c9d1de', Rejected:'#2f5fb8'};
 const ornColor = r => r.state==='running' ? '#3fae6a' : ORN[r.outcome] || '#c9d1de';
@@ -675,7 +720,7 @@ function shell(){
     return `<button class="hi" ${S.page==='report'&&S.current===r.id?'aria-current="page"':''} data-act="${live?'go':'open'}" data-arg="${live?'live':r.id}" title="${esc(r.url)}"><i class="dot" style="--b:${ornColor(r)}"></i><span class="t"><b>${esc(hostOf(r.url))}</b><small>${TESTSHORT[r.tests||'both']} · ${shortDate(r.id)}${live?' · running':''}</small></span></button>`; }).join('')
     : '<p class="muted pad">No checks yet.</p>';
   $('#side').innerHTML = `<button class="ib menu-b" data-act="fold" aria-expanded="${!f}" aria-label="${f?'Expand':'Collapse'} the sidebar" title="${f?'Expand':'Collapse'} the sidebar">${ic(f?'menu':'menu_open')}</button>
-    <button class="fab ext" data-act="go" data-arg="dashboard" ${cur('dashboard')} title="New check (Ctrl+N)">${ic('add')}<span class="lbl">New check</span><svg class="fabhat" aria-hidden="true"><use href="#i-hat"/></svg></button>
+    <button class="fab ext" data-act="newCheck" ${cur('dashboard')} title="New check (Ctrl+N)">${ic('add')}<span class="lbl">New check</span><svg class="fabhat" aria-hidden="true"><use href="#i-hat"/></svg></button>
     <button class="nd hhead" data-act="go" data-arg="history" ${cur('history')} title="Run history">${ic('history')}<span class="lbl">History</span><small>See all</small></button>
     <div class="hist" role="list" aria-label="Recent checks">${hist}</div><span class="sp"></span>
     <button class="nd" data-act="go" data-arg="prefs" ${cur('prefs')} title="Settings">${ic('settings')}<span class="lbl">Settings</span>${S.setupNeeded?'<span class="count">2</span>':''}</button>`;
@@ -709,13 +754,13 @@ function greeting(){
     const live = r.state==='running', label = `${startedAt(r.id)}, ${r.url}: ${live?'running':r.outcome}`;
     return `<button class="orn" style="left:${SLOTS[i][0]}%;top:${SLOTS[i][1]}%;--b:${ornColor(r)};animation-delay:${(-i*.7).toFixed(1)}s" data-act="${live?'go':'open'}" data-arg="${live?'live':r.id}" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 40 52" aria-hidden="true"><use href="#i-ball"/></svg></button>`;
   }).join('');
-  return `<section class="panel greet"><div><span class="script">Check it twice</span><h2>before you ship.</h2>
-    <p>${S.runs.length?'Every check hangs on the tree as an ornament. Click one to read its report.':"Santa's list is empty. Choose what to check below and your first ornament will hang here."}</p><div class="legend">${legend}</div></div>
+  return `<section class="panel greet"><div><span class="script">Check it twice</span><h2>What should we check?</h2>
+    <p>${S.runs.length?'Tell the box below what to test. Every finished check hangs on the tree; click an ornament to read its report.':"Santa's list is empty. Tell the box below what to test and your first ornament will hang here."}</p><div class="legend">${legend}</div></div>
     <div class="tree"><svg viewBox="0 0 120 160" aria-hidden="true"><use href="#i-tree"/></svg>${orns}</div></section>`;
 }
 const TESTS = [['security','Security','shield','Weak spots: cookies, headers, logins, exposed files.'],['functionality','Functionality','fact_check','Does it work: sign in, search, cart, forms.'],['both','Both','done_all','Run both and get two reports.']];
 const modelBtn = (which,label) => { const v = S.form[which], m = mparts(v), ok = modelOK(v), c = m && prov(m[0]);
-  return `<div class="fld"><span class="lab">${label}</span><button class="pick ${ok?'':'bad'}" data-act="pick" data-arg="${which}" aria-haspopup="listbox" aria-label="${label}: ${esc(modelLabel(v))}">${ic(m?(c?.local?'memory':'cloud'):'bolt')}<span class="nm"><b>${esc(modelLabel(v))}</b><small>${m?`${esc(c?.name||m[0])} · ${c?.local?'local':'online'}${ok?'':' · unavailable'}`:'Built-in checks, no AI'}</small></span>${ic('expand_more')}</button></div>`; };
+  return `<button class="pick pchip ${ok?'':'bad'}" data-act="pick" data-arg="${which}" aria-haspopup="listbox" aria-label="${label}: ${esc(modelLabel(v))}${ok?'':' (unavailable)'}" title="${m?esc(c?.name||m[0])+' · '+(c?.local?'runs on this PC':'needs internet'):'Built-in checks, no AI'}">${ic(m?(c?.local?'memory':'cloud'):'bolt')}<span>${label?`<i>${label}</i> `:''}<b>${esc(modelLabel(v))}</b></span>${ic('expand_more')}</button>`; };
 function pickList(which, q){
   q = q.trim().toLowerCase(); const cur = S.form[which];
   const mi = (v,name,sub,tag,ok) => `<button class="mi" role="option" aria-selected="${cur===v}" data-act="setModel" data-arg="${which}|${v}" ${ok?'':'disabled'}><span class="nm"><b>${esc(name)}</b><small>${esc(sub)}</small></span>${tag}${cur===v?ic('check'):''}</button>`;
@@ -734,31 +779,46 @@ const optionsPanel = () => { const f = S.form; return `<div class="opts cols two
   <div class="stack"><label class="field">Additional allowed hosts<input id="form.host" type="text" data-bind="form.host" data-enter="addHost" value="${esc(f.host)}" placeholder="Type a hostname and press Enter"></label>
     <div class="tags">${f.hosts.map((h,i)=>`<button class="chip" data-act="delHost" data-arg="${i}" aria-label="Remove ${esc(h)}">${esc(h)} ${ic('close')}</button>`).join('')}</div>
     <div class="row">${['pages','reqs','secs'].map((k,i)=>`<div class="grow">${field(['Max pages','Max requests','Max seconds'][i],'form.'+k,{type:'number',extra:'min="1"'})}</div>`).join('')}</div></div></div>`; };
+const KIND = {site:['language','Website'], repo:['code','GitHub repo'], local:['folder','Local files']};
+const targetOf = () => { const f = S.form; return {site:f.url, repo:f.repo, local:f.local}[f.kind]; };
+let barSig = '';
+const dyn = () => { const f = S.form, t = targetOf(), [i,l] = KIND[f.kind], own = f.kind==='site' && t && !isLocal(t);
+  barSig = [f.kind, !!t, own].join();
+  return (t ? `<div class="pchips"><span class="tchip">${ic(i)}<b>${l}</b><span class="tv">${esc(t.replace(/^https?:\/\//,''))}</span><button data-act="dropTarget" aria-label="Remove ${l}: ${esc(t)}" title="Remove">${ic('close')}</button></span></div>` : '') + (own ? ownRow() : ''); };
+const pstat = () => { const net = netNeeds(), why = blockReason();
+  const ex = S.form.prompt ? '' : `<div class="ex"><span class="muted">Try</span>${PROMPT_EX.map((x,i)=>`<button class="chip btn small" data-act="example" data-arg="${i}">${esc(x)}</button>`).join('')}</div>`;
+  const nc = !S.form.tests || !targetOf() ? '' : net.length ? (S.online ? chip('Uses internet: '+net.join(', '),'brand') : chip('Offline: '+net.join(', ')+' need internet','bad')) : chip('Works offline: local model and local files','ok');
+  return `${ex}<div class="crow end">${nc}<span class="muted grow why" role="status">${esc(why)}</span></div>`; };
+function paintBar(all){ if (!$('#pstat')) return; if (all || barSig !== [S.form.kind, !!targetOf(), S.form.kind==='site' && !!targetOf() && !isLocal(targetOf())].join()) $('#pdyn').innerHTML = dyn();
+  $('#pstat').innerHTML = pstat(); const b = $('[data-act=begin]'); if (b) b.disabled = !!blockReason(); }
 function composer(){
   const f = S.form, t = f.tests;
   const ask = `<div class="ask"><h2>What should I check?</h2><div class="tiles" role="group" aria-label="What to check">${TESTS.map(([v,l,i,d])=>`<button class="tile" aria-pressed="${t===v}" data-act="tests" data-arg="${v}">${ic(i)}<span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>`;
-  if (!t) return `<section class="panel composer nocap">${ask}</section>`;
-  const tg = {site:['form.url','Website link','http://localhost:3000'], repo:['form.repo','GitHub repository link','https://github.com/you/your-app'], local:['form.local','Folder or file on this PC','C:\\projects\\my-app']}[f.kind];
-  const slots = t==='security' ? [['sec','Model for the security test']] : t==='functionality' ? [['fun','Model for the functionality test']] : f.same ? [['sec','Model for both tests']] : [['sec','Security model'],['fun','Functionality model']];
-  const net = netNeeds(), why = blockReason();
-  const netChip = net.length ? (S.online ? chip('Uses internet: '+net.join(', '),'brand') : chip('Offline: '+net.join(', ')+' need internet','bad')) : chip('Works offline: local model and local files','ok');
-  return `<section class="panel composer nocap picked">${ask}
-    <div class="crow">${seg('form.kind',[['site','Web link'],['repo','GitHub repo'],['local','Local files']])}<div class="grow">${field(tg[1],tg[0],{ph:tg[2]})}</div>${f.kind==='local'?btn('Browse','browse',{kind:'small',arg:'a folder or file'}):''}</div>
-    ${f.kind==='site' && !isLocal(f.url) ? ownRow() : ''}
-    <div class="crow">${slots.map(([w,l])=>`<div class="grow">${modelBtn(w,l)}</div>`).join('')}${t==='both'?`<div>${sw('Same model for both','form.same')}</div>`:''}</div>
-    <div class="crow"><div class="grow">${field('About the app (optional)','form.about',{ph:'e.g. online shop built with Next.js. Leave blank and the model works it out.'})}</div></div>
-    ${f.opts ? optionsPanel() : ''}
-    <div class="crow end">${netChip}<span class="muted grow why" role="status">${esc(why)}</span>${btn(f.opts?'Fewer options':'More options','flip',{kind:'small',icon:'tune',arg:'form.opts'})}${btn('Make a plan','begin',{icon:'travel_explore',kind:'primary',off:!!why})}</div></section>`;
+  const slots = t==='security' ? [['sec','']] : t==='functionality' ? [['fun','']] : f.same ? [['sec','']] : [['sec','Security'],['fun','Functionality']];
+  const tog = `<div class="tsel" role="group" aria-label="What to check">${TESTS.map(([v,l,i])=>`<button aria-pressed="${t===v}" data-act="tests" data-arg="${v}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('')}</div>`;
+  syncPrompt(); const why = blockReason();
+  return `<section class="panel composer pbar nocap">${t ? '' : ask}
+    <div class="pbox">
+      <div id="pdyn">${dyn()}</div>
+      ${f.opts ? optionsPanel() : ''}
+      <textarea id="form.prompt" data-bind="form.prompt" data-enter="begin" rows="2" spellcheck="false" aria-label="What to test" placeholder="Paste a website link, a GitHub repo or a folder path, and say what the app is. Press Enter to make a plan.">${esc(f.prompt)}</textarea>
+      <div class="ptool">
+        <button class="pchip icon" data-act="attach" aria-haspopup="menu" aria-label="Add a link, repo or files" title="Add a link, repo or files">${ic('add')}</button>
+        ${t ? tog + slots.map(([w,l])=>modelBtn(w,l)).join('') + (t==='both' ? `<button class="pchip" role="switch" aria-checked="${f.same}" data-act="flip" data-arg="form.same" title="Use one model for both tests, or one each">${ic(f.same?'link':'link_off')}<span>Same model</span></button>` : '') : '<span class="muted hint">Choose what to check above.</span>'}
+        <button class="pchip icon ${f.opts?'on':''}" data-act="flip" data-arg="form.opts" aria-pressed="${f.opts}" aria-label="More options" title="More options: mode, limits, test document">${ic('tune')}</button>
+        <span class="grow"></span>
+        <button class="send" data-act="begin" ${why?'disabled':''} aria-label="Make a plan" title="Make a plan (Enter)">${ic('arrow_upward')}</button>
+      </div>
+    </div>
+    <div id="pstat">${pstat()}</div></section>`;
 }
-function dashboard(){
+const stats = () => {
   const done = S.runs.filter(r=>r.state!=='running').slice(0,10), last = done[0];
   const art = (id, vars='') => `<svg class="art" aria-hidden="true"><use href="#${id}" style="${vars}"/></svg>`;
   const stat = (l,v,a) => `<div class="panel stat nocap">${a}<span class="muted">${l}</span><b>${v}</b></div>`;
-  return `${setupBanner()}${greeting()}
-  <div class="stats hang">${stat('Total checks',S.runs.length,art('i-gift','--g:#c62e2e'))}${stat('Last outcome', last?chip(last.outcome):'None yet',art('i-bell'))}${stat('Passed / failed, last 10', `${done.filter(r=>r.outcome==='Passed').length} / ${done.filter(r=>r.outcome!=='Passed').length}`,art('i-mint'))}${stat('Blocked requests, last run', last?last.blocked:0,art('i-cane'))}</div>
-  ${composer()}`;
-}
-
+  return `<div class="stats hang">${stat('Total checks',S.runs.length,art('i-gift','--g:#c62e2e'))}${stat('Last outcome', last?chip(last.outcome):'None yet',art('i-bell'))}${stat('Passed / failed, last 10', `${done.filter(r=>r.outcome==='Passed').length} / ${done.filter(r=>r.outcome!=='Passed').length}`,art('i-mint'))}${stat('Blocked requests, last run', last?last.blocked:0,art('i-cane'))}</div>`; };
+const dashboard = () => `${setupBanner()}${greeting()}${composer()}`;
+function focusBar(end){ setTimeout(()=>{ const t = document.getElementById('form.prompt'); if (t){ t.focus(); if (end) t.setSelectionRange(t.value.length,t.value.length); } },0); }
 /* ---------- a check from first question to report: research, plan, your OK, testing ---------- */
 const STEPS = [
   {k:'cfg',t:'both',n:'Read config and test document',say:'Reading qa.toml and checking the test document for mistakes.'},
@@ -1080,7 +1140,7 @@ async function lint(){
 const histRows = () => { const h=S.hist; return S.runs.filter(r => (r.id+r.url).toLowerCase().includes(h.q.toLowerCase()) && (h.state==='All'||r.state===h.state) && (h.mode==='All'||r.mode===h.mode) && (h.tests==='All'||h.tests===(r.tests||'both')) && (h.tier==='All'||r.tier===h.tier)); };
 const histTable = () => table(['Run ID','Target','Started (UTC)','Tests','Mode','Tier','State','Outcome','Pages / reqs','Blocked',''], histRows().map(r=>[`<code>${r.id}</code>`,esc(r.url),startedAt(r.id),TESTSHORT[r.tests||'both'],r.mode,r.tier,chip(r.state),r.outcome?chip(r.outcome):'—',`${r.pages} / ${r.reqs}`,r.blocked,
   `<div class="row" style="flex-wrap:nowrap">${r.state==='running'?reportBtn(r):btn('View report','open',{kind:'small',arg:r.id})}${btn('Folder','toast',{kind:'small',arg:`The app opens qa-runs/${r.id}/.`})}<button class="btn small" data-act="more" data-arg="${r.id}" aria-label="More actions for ${r.id}">${ic('more_vert')}</button></div>`]), S.runs.length?'No runs match these filters.':'No runs yet. Start one with New run.');
-const history_ = () => `<div class="row"><div class="grow">${field('Search','hist.q',{type:'search',ph:'Run ID or base URL'})}</div>
+const history_ = () => `${stats()}<div class="row"><div class="grow">${field('Search','hist.q',{type:'search',ph:'Run ID or base URL'})}</div>
   ${select('State','hist.state',['All','running','completed','incomplete','rejected','failed'])}${select('Mode','hist.mode',['All','full','read'])}${select('Tests','hist.tests',['All','security','functionality','both'])}${select('Tier','hist.tier',['All','L1','L2','L3'])}</div>
   <div class="row">${btn('Refresh','toast',{icon:'refresh',arg:'Run history is up to date.'})}${btn('Open runs folder','toast',{icon:'folder_open',arg:'The app opens qa-runs/ in File Explorer.'})}${btn('Change folder','go',{arg:'prefs'})}</div>
   <section class="panel" id="hist">${histTable()}</section>`;
@@ -1166,7 +1226,7 @@ function prefs(){
 const VIEW = {dashboard, live, report, history:history_, prefs};
 
 /* ---------- page heading ---------- */
-const TAGLINE = {dashboard:'Choose what to check, then make a plan.', live:'Plan it, approve it, watch it run.', report:'Pick a run from history.', history:'Every check you have run.', prefs:'Models, research, documents and setup.'};
+const TAGLINE = {dashboard:'Say what to test, then make a plan.', live:'Plan it, approve it, watch it run.', report:'Pick a run from history.', history:'Every check you have run.', prefs:'Models, research, documents and setup.'};
 /* ---------- rendering ---------- */
 function render(){
   const f = document.activeElement, id = f?.id, top = $('#main').scrollTop, a = f?.selectionStart, b = f?.selectionEnd;
@@ -1224,7 +1284,7 @@ const act = {
   json: id => { const r=runById(id), j=JSON.stringify({run_id:r.id, base_url:r.url, mode:r.mode, no_ai:!r.ai, overall_status:r.outcome, requests_used:r.reqs, blocked:r.blocked, findings:findingsFor(r).map(f=>({case_id:f[0],rule_id:f[1],status:f[2],severity:f[3]})), disclaimer:DISCLAIMER},null,2);
     modal('run.json', `<input type="search" id="jq" placeholder="Search" aria-label="Search run.json"><pre class="log" id="jv" style="height:300px">${esc(j)}</pre>`, [['Copy JSON',()=>copy(j)],['Close',null,'primary']]);
     $('#jq').oninput = e => { const q=e.target.value.toLowerCase(); $('#jv').textContent = j.split('\n').filter(l=>l.toLowerCase().includes(q)).join('\n'); }; },
-  rerun: id => { const r = runById(id), m = r.models || {}; Object.assign(S.form,{tests:r.tests||'both', kind:'site', url:r.url, mode:r.mode, code:'', sec:m.security||m.functionality||'none', fun:m.functionality||m.security||'none', same:!m.security||!m.functionality||m.security===m.functionality}); go('dashboard'); },
+  rerun: id => { const r = runById(id), m = r.models || {}; Object.assign(S.form,{tests:r.tests||'both', prompt:r.url, kind:'site', url:r.url, mode:r.mode, code:'', sec:m.security||m.functionality||'none', fun:m.functionality||m.security||'none', same:!m.security||!m.functionality||m.security===m.functionality}); go('dashboard'); },
   askDelete: id => { const del=()=>{ S.runs=S.runs.filter(r=>r.id!==id); toast('Run deleted.'); S.page==='report'?go('history'):render(); };
     S.prefs.confirmDelete ? modal('Delete this run?', `<p>Run <code>${id}</code><br>Folder <code>qa-runs/${id}/</code></p><p>This cannot be undone.</p>`, [['Cancel'],['Delete permanently',del,'danger']]) : del(); },
   more: (id, el) => { $('#menu')?.remove(); const m=document.createElement('div'); m.id='menu'; m.className='menu'; const b=el.getBoundingClientRect();
@@ -1242,6 +1302,17 @@ const act = {
     ? modal('A check is still running', '<p>Closing now stops it. Stop cleanly so no browser is left running.</p>', [['Keep running'],['Force quit',()=>{act.force(); toast('The app closes.');},'danger'],['Stop run and exit',()=>{stopRun(); toast('The app closes after Chromium shuts down.');},'primary']])
     : toast('The app closes here.'),
   tests: v => { S.form.tests = v; render(); },
+  newCheck: () => { Object.assign(S.form,{tests:null,prompt:'',kind:'site',url:'',repo:'',local:'',about:'',code:'',opts:false}); go('dashboard'); focusBar(); },
+  example: i => { S.form.prompt = PROMPT_EX[i]; render(); focusBar(true); },
+  dropTarget: () => { const p = parsePrompt(S.form.prompt); if (p) S.form.prompt = S.form.prompt.replace(p.hit,' ').replace(/\s+/g,' ').trim(); render(); focusBar(true); },
+  attach: (_, el) => { const old = $('#menu'), same = old?.dataset.for==='attach'; old?.remove(); if (same) return;
+    const m = document.createElement('div'), b = el.getBoundingClientRect(); m.id = 'menu'; m.className = 'menu'; m.dataset.for = 'attach';
+    m.style.cssText = `left:${b.left}px;bottom:${innerHeight-b.top+6}px`;
+    m.innerHTML = [['language','Website link','site'],['code','GitHub repo','repo'],['folder','Files on this PC','local'],['tune','Test document and options','opts']].map(([i,l,k])=>`<button data-act="insert" data-arg="${k}">${ic(i)} ${l}</button>`).join('');
+    document.body.append(m); },
+  insert: k => { const f = S.form; if (k==='opts') { f.opts = true; return render(); }
+    const t = {site:'https://', repo:'https://github.com/', local:'C:\\projects\\print-shop'}[k]; if (k==='local') toast('The app opens a folder picker here. The sample folder was added.');
+    f.prompt = (f.prompt && !/\s$/.test(f.prompt) ? f.prompt+' ' : f.prompt) + t; render(); focusBar(true); },
   pick: (which, el) => { const old = $('#menu'), same = old?.dataset.for===which; old?.remove(); if (same) return;
     const m = document.createElement('div'), b = el.getBoundingClientRect(); m.id = 'menu'; m.className = 'menu pickm'; m.dataset.for = which;
     m.style.cssText = `left:${Math.max(12,Math.min(b.left,innerWidth-452))}px;bottom:${innerHeight-b.top+6}px;max-height:${Math.max(220,Math.min(440,b.top-16))}px`;
@@ -1285,7 +1356,7 @@ const act = {
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!e.target.closest('#menu') && !['more','pick','dlmenu'].includes(el?.dataset.act)) $('#menu')?.remove();
+  if (!e.target.closest('#menu') && !['more','pick','dlmenu','attach'].includes(el?.dataset.act)) $('#menu')?.remove();
   if (!el) return;
   act[el.dataset.act](el.dataset.arg, el);
   if (el.closest('#menu')) $('#menu')?.remove();
@@ -1296,8 +1367,7 @@ document.addEventListener('input', e => {
   else set(p, t.type==='checkbox' ? t.checked : (t.type==='range'||p.endsWith('.temp')) ? +t.value : t.value);
   if (p.startsWith('doc.') && p!=='doc.host'){ S.doc.dirty=true; S.doc.hash=''; S.doc.problems=[]; if ($('#tok')) $('#tok').innerHTML=tokenChip(); }
   if (p.startsWith('prefs.') && !['prefs.confirmDelete','prefs.warnClose'].includes(p)) S.prefs.dirty=true;
-  if (p==='form.url' && !isLocal(t.value) !== !!$('.own')) render();
-  else if (p.startsWith('form.') && $('.why')){ const why = blockReason(); $('.why').textContent = why; const b = $('[data-act=begin]'); if (b) b.disabled = !!why; }
+  if (p==='form.prompt'){ syncPrompt(); paintBar(); } else if (p.startsWith('form.')) paintBar();
   if (p==='report.q') $('#findings').replaceWith(Object.assign(document.createElement('div'),{innerHTML:reportTab(runById(S.current))}).querySelector('#findings'));
   if (p==='map.q') $('#mapt').replaceWith(Object.assign(document.createElement('div'),{innerHTML:reportTab(runById(S.current))}).querySelector('#mapt'));
   if (p==='hist.q') $('#hist').innerHTML = histTable();
@@ -1311,11 +1381,11 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key==='Escape') $('#menu')?.remove();
   if ((e.key==='Enter'||e.key===' ') && e.target.matches?.('.scene [data-act],#lights')){ e.preventDefault(); return e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
-  if (e.key==='Enter' && e.target.dataset.enter && !e.ctrlKey){ e.preventDefault(); return act[e.target.dataset.enter](); }
+  if (e.key==='Enter' && e.target.dataset.enter && !e.ctrlKey && !e.shiftKey){ e.preventDefault(); return act[e.target.dataset.enter](); }
   if ($('#dlg').open) return;
   if (e.key==='F5' && ['history','doctor'].includes(S.page)){ e.preventDefault(); return S.page==='doctor'?act.runDoctor():toast('Run history is up to date.'); }
   if (!(e.ctrlKey||e.metaKey)) return;
-  const map = {n:()=>go('new'), o:()=>{go('doc'); act.browse('a qa-doc.md file');}, s:()=>['doc','prefs'].includes(S.page)&&save(), l:()=>lint(),
+  const map = {n:()=>act.newCheck(), o:()=>{go('doc'); act.browse('a qa-doc.md file');}, s:()=>['doc','prefs'].includes(S.page)&&save(), l:()=>lint(),
     enter:()=>S.page==='dashboard'&&begin(), '.':()=>running()&&act.askStop()};
   const fn = map[e.key.toLowerCase()];
   if (fn){ e.preventDefault(); fn(); }
