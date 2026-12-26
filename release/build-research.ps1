@@ -62,7 +62,7 @@ $camofoxVersion = $lock.camofox_browser.tag.TrimStart('v')
 $manifest = [ordered]@{
   camofox_version  = $camofoxVersion
   camoufox_version = $lock.camoufox.version
-  unpacked_bytes   = ($files | Measure-Object -Property size -Sum).Sum
+  unpacked_bytes   = [int64]($files | Measure-Object -Property size -Sum).Sum
   files            = @($files | ForEach-Object { [ordered]@{ path = $_.path; sha256 = $_.sha256 } })
 }
 $manifest | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $stage 'research.json') -Encoding utf8NoBOM
