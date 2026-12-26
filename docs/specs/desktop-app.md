@@ -19,7 +19,7 @@ The page shows only what the tool can really do today: start a check on a websit
 1.2 It makes a new random token of 32 hex characters on every start, and never writes it to disk or the console. Only with `--no-window` may `QA_API_TOKEN` (16 characters or more) set the token instead, for tests and for people using their own browser
 1.3 `GET /` returns the page with no token. Every `/v1/*` call still needs the token, so a page loaded without one can do nothing
 1.4 The window opens `http://127.0.0.1:<port>/#<token>`. The token travels in the URL fragment, which the browser never sends to a server or logs
-1.5 It opens Edge with `--app=<url> --user-data-dir=%LOCALAPPDATA%\qa\app-profile`; with no Edge it tries Chrome; with neither it opens the default browser
+1.5 It opens Edge with `--app=<url> --user-data-dir=%LOCALAPPDATA%\qa\app-profile --disable-sync` (so Edge does not sign the Windows account into the profile); with no Edge it tries Chrome; with neither it opens the default browser
 1.6 With Edge or Chrome, `qa app` exits when the window is closed. It also exits on Ctrl+C. Runs still going are cancelled first, like `qa run` does
 1.7 `--no-window` only prints the address (without the token) and serves, for tests and for people who want their own browser
 1.8 The page is served with a content security policy that allows only its own origin, inline styles and scripts, Google Fonts, and no framing

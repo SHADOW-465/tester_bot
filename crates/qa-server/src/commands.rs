@@ -18,7 +18,7 @@ use crate::pipeline::{RunOptions, Transport};
 use crate::research;
 use crate::serve::{ServeConfig, load_token, serve};
 use crate::service::LiveRuns;
-use crate::setup::{SetupOptions, run_setup};
+use crate::setup::{SetupOptions, has_wanted_chromium, run_setup, wanted_shell};
 
 /// `qa lint-doc`: 0 if the document is fine, 2 if it has problems.
 pub fn lint(args: &LintArgs) -> ExitCode {
@@ -221,8 +221,8 @@ pub async fn doctor(args: DoctorArgs) -> ExitCode {
     let setup = SetupOptions::from_env();
     let options = DoctorOptions {
         out_dir: args.out,
-        cache_dir: setup.cache_dir,
-        playwright_dir: setup.playwright_dir,
+        cache_dir: setup.cache_dir.clone(),
+        playwright_dir: setup.playwright_dir.clone(),
         browser_path: args.browser_path,
         config,
         overrides: overrides(
@@ -235,6 +235,19 @@ pub async fn doctor(args: DoctorArgs) -> ExitCode {
     };
     let mut report = run_doctor(&options).await;
     report.checks.push(research_check_line(&options.cache_dir));
+    // A Chromium from another Playwright version passes the check above but cannot run our checks
+    if options.browser_path.is_none() && !has_wanted_chromium(&setup) {
+        if let Some(folder) = wanted_shell(&setup.playwright_cli) {
+            report.checks.push(Check::new(
+                "chromium revision",
+                Level::Fail,
+                format!(
+                    "{folder} is missing from {}. Run `qa setup`",
+                    options.playwright_dir.display()
+                ),
+            ));
+        }
+    }
     println!("{}", report.render());
     if report.has_failures() {
         ExitCode::from(2)

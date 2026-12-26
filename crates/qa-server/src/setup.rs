@@ -112,6 +112,30 @@ fn say(out: &mut (dyn Write + Send), line: &str) {
     let _ = writeln!(out, "{line}");
 }
 
+/// The headless shell folder the bundled Playwright runs (`chromium_headless_shell-<revision>`), read
+/// from the `browsers.json` beside its CLI. `None` if that file can't be read.
+#[must_use]
+pub fn wanted_shell(playwright_cli: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(playwright_cli.with_file_name("browsers.json")).ok()?;
+    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let revision = json["browsers"]
+        .as_array()?
+        .iter()
+        .find(|browser| browser["name"] == "chromium-headless-shell")?["revision"]
+        .as_str()?;
+    Some(format!("chromium_headless_shell-{revision}"))
+}
+
+/// `true` if the Chromium this Playwright needs is installed: its exact revision when `browsers.json`
+/// says which, else any Chromium folder. An older Chromium left by another Playwright does not count.
+#[must_use]
+pub fn has_wanted_chromium(options: &SetupOptions) -> bool {
+    match wanted_shell(&options.playwright_cli) {
+        Some(folder) => options.playwright_dir.join(folder).is_dir(),
+        None => has_chromium(&options.playwright_dir),
+    }
+}
+
 /// `true` if `dir` holds a `chromium-*` or `chromium_headless_shell-*` folder.
 pub(crate) fn has_chromium(dir: &Path) -> bool {
     std::fs::read_dir(dir).is_ok_and(|entries| {
@@ -141,7 +165,7 @@ async fn install_chromium(
     options: &SetupOptions,
     out: &mut (dyn Write + Send),
 ) -> Result<(), SetupError> {
-    if has_chromium(&options.playwright_dir) {
+    if has_wanted_chromium(options) {
         say(
             out,
             &format!(
@@ -186,7 +210,7 @@ async fn install_chromium(
             None => "the installer was stopped".to_owned(),
         }));
     }
-    if !has_chromium(&options.playwright_dir) {
+    if !has_wanted_chromium(options) {
         return Err(SetupError::Playwright(format!(
             "the installer finished but {} has no chromium folder",
             options.playwright_dir.display()

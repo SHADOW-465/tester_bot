@@ -26,6 +26,7 @@ Nothing about the checks, the guard or the page changes. The research ZIP stays 
 2.5 The uninstaller is in Settings > Apps, removes the program folder and both shortcuts, and leaves the user's run history and downloaded browsers in `%LOCALAPPDATA%\qa` (it says so on its last page)
 2.6 Installing over an older version replaces the program files and keeps the same install folder and shortcuts
 2.7 It does not change `PATH` (use `install.ps1` or the ZIP for command-line use)
+2.8 `qa setup` counts Chromium as installed only if the exact revision the bundled Playwright runs is there (`chromium_headless_shell-<revision>`, from `browsers.json` beside its CLI). A Chromium left by another Playwright version does not count, so setup downloads the right one; `qa doctor` fails with "run `qa setup`", and Settings shows Chromium as missing. Found when the installed app could not start the browser on a PC that already had other Chromium folders
 
 ### 3. Release and checks
 3.1 `cd.yml` builds the installer from the staged package with `release/qa.iss`, and attaches it to the draft release next to the two ZIPs. It is listed in `checksums.txt` and attested

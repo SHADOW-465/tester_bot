@@ -10,7 +10,7 @@ use tokio::sync::Semaphore;
 use crate::pipeline::{Cancel, RunOptions, run_pipeline};
 use crate::research;
 use crate::runs::{RunService, RunStatus, RunSummary, StartError, StartRun};
-use crate::setup::{SetupOptions, has_chromium};
+use crate::setup::{SetupOptions, has_wanted_chromium};
 use crate::store::{RunDir, is_run_id, read_saved};
 
 /// Starts, watches and stops runs for `qa serve`.
@@ -153,7 +153,7 @@ impl RunService for LiveRuns {
         });
         serde_json::json!({
             "version": env!("CARGO_PKG_VERSION"),
-            "chromium": has_chromium(&setup.playwright_dir),
+            "chromium": has_wanted_chromium(&setup),
             "gitleaks": setup.cache_dir.join("gitleaks.exe").is_file(),
             "research": research,
             "ai": self.template.config.is_some() && !self.template.no_ai,

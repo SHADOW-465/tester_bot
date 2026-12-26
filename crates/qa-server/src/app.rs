@@ -107,6 +107,8 @@ pub fn window_args(url: &str, profile: &Path) -> Vec<String> {
         format!("--user-data-dir={}", profile.display()),
         "--no-first-run".to_owned(),
         "--no-default-browser-check".to_owned(),
+        // Edge signs the Windows account into the fresh profile and pops up a sync notice
+        "--disable-sync".to_owned(),
     ]
 }
 
