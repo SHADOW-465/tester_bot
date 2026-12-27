@@ -36,7 +36,7 @@ Found by a real run with Groq: its models refused the plan schemas (HTTP 400), s
 5.3 A request step's `body` is asked for as JSON text or `null`. Text holding a JSON object or array becomes that value; any other text stays text; an object still parses.
 5.4 `auth` (page and request) and the report finding's `severity` may be `null`, written as one `enum` list that includes `null`.
 5.5 Counts are plain integers (`minimum: 0`), with no `format`.
-5.6 Checked by hand on 2026-12-27 with a captured Groq request: the three schemas, with these changes applied, are accepted by `openai/gpt-oss-20b`. After the fix the installed app is run again against Groq.
+5.6 Checked by hand on 2026-12-27 with a captured Groq request: the three schemas, with these changes applied, are accepted by `openai/gpt-oss-20b`. After the fix, the CI-built installer was run against Groq (`openai/gpt-oss-120b`, `gpt-oss-20b`, `qwen/qwen3.8-27b`): the schemas are accepted, but Groq's free tier then refuses every request as too large (limit 7000 to 8000 tokens a minute; our request is about 22,000 tokens, mostly the role pack). So a full AI run on Groq needs a paid tier, or another provider.
 
 ## Edge cases
 - A `qa-doc.md` edited with CRLF and UTF-8 BOM hashes identically to LF (`qa_core::doc::parse`), and `--roles-dir` files with CRLF + BOM match bundled LF SHA-256 hashes without spuriously setting `custom_roles = true`.
