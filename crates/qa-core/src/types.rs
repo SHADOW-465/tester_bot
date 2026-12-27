@@ -5,7 +5,7 @@ use std::fmt;
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// The only text `probe_reflect` may send. It shows whether a page escapes HTML and can't run code.
 pub const HARMLESS_MARKER: &str = r#"qa<b>mk</b>"'"#;
@@ -38,6 +38,36 @@ where
             })
             .collect(),
         other => serde_json::from_value(other).map_err(D::Error::custom),
+    }
+}
+
+/// Writes a map the way the schema asks for it, as a list of `key` and `value`.
+fn entries<S, V>(map: &BTreeMap<String, V>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+    V: Serialize,
+{
+    #[derive(Serialize)]
+    struct EntryRef<'a, V> {
+        key: &'a String,
+        value: &'a V,
+    }
+    serializer.collect_seq(map.iter().map(|(key, value)| EntryRef { key, value }))
+}
+
+/// Writes a body the way the schema asks for it, as JSON text.
+#[allow(
+    clippy::ref_option,
+    reason = "serde's `serialize_with` passes `&Option`"
+)]
+fn body_text<S>(body: &Option<serde_json::Value>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+{
+    match body {
+        None => serializer.serialize_none(),
+        Some(serde_json::Value::String(text)) => serializer.serialize_str(text),
+        Some(other) => serializer.serialize_str(&other.to_string()),
     }
 }
 
@@ -307,7 +337,7 @@ pub struct DocAck {
     /// One entry for every section.
     pub sections: Vec<SectionSummary>,
     /// Requirement ID to how it is covered. Asked for as a list of `key` and `value`.
-    #[serde(deserialize_with = "map_or_entries")]
+    #[serde(deserialize_with = "map_or_entries", serialize_with = "entries")]
     #[schemars(with = "Vec<Entry<ReqCoverage>>")]
     pub map: BTreeMap<String, ReqCoverage>,
 }
@@ -524,14 +554,16 @@ pub enum SecurityStep {
         #[serde(
             default,
             skip_serializing_if = "BTreeMap::is_empty",
-            deserialize_with = "map_or_entries"
+            deserialize_with = "map_or_entries",
+            serialize_with = "entries"
         )]
         #[schemars(with = "Vec<Entry<String>>")]
         headers: BTreeMap<String, String>,
         #[serde(
             default,
             skip_serializing_if = "Option::is_none",
-            deserialize_with = "body_value"
+            deserialize_with = "body_value",
+            serialize_with = "body_text"
         )]
         #[schemars(schema_with = "body_schema")]
         body: Option<serde_json::Value>,
