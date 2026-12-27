@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.0-rc1"
 edition = "2024"
 # rig 0.47.1 needs 1.97.1
 rust-version = "1.97.1"
