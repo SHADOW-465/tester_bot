@@ -29,6 +29,15 @@ Taken from GitHub issue #10 (`[Order 09/12] Role Pack Loader, Read-Before-Work G
 4.1 Both shared-LLM (`functional == security`) and split-LLM (`functional != security != report`) flows pass offline via `rig_cassette` record/replay tests with zero network calls.
 4.2 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, and `cargo test --workspace --locked` pass cleanly.
 
+### 5. Answer schemas fit strict providers (added 2026-12-27)
+Found by a real run with Groq: its models refused the plan schemas (HTTP 400), so neither planner wrote a plan. Cassette tests never sent a schema to a real provider. Strict providers refuse a free-form map, a schema that accepts anything, an `anyOf` with a `null` branch, and a `format` on an integer.
+5.1 The schemas of `FunctionalPlan`, `SecurityPlan` and `ReportOutput` contain none of those four.
+5.2 `doc_ack.map` and a request step's `headers` are asked for as a list of `{ "key", "value" }`. The old object form (`{ "FR-01": ... }`) still parses, so recorded runs and the YAML cases keep working.
+5.3 A request step's `body` is asked for as JSON text or `null`. Text holding a JSON object or array becomes that value; any other text stays text; an object still parses.
+5.4 `auth` (page and request) and the report finding's `severity` may be `null`, written as one `enum` list that includes `null`.
+5.5 Counts are plain integers (`minimum: 0`), with no `format`.
+5.6 Checked by hand on 2026-12-27 with a captured Groq request: the three schemas, with these changes applied, are accepted by `openai/gpt-oss-20b`. After the fix, the CI-built installer was run against Groq (`openai/gpt-oss-120b`, `gpt-oss-20b`, `qwen/qwen3.8-27b`): the schemas are accepted, but Groq's free tier then refuses every request as too large (limit 7000 to 8000 tokens a minute; our request is about 22,000 tokens, mostly the role pack). So a full AI run on Groq needs a paid tier, or another provider.
+
 ## Edge cases
 - A `qa-doc.md` edited with CRLF and UTF-8 BOM hashes identically to LF (`qa_core::doc::parse`), and `--roles-dir` files with CRLF + BOM match bundled LF SHA-256 hashes without spuriously setting `custom_roles = true`.
 - Relative URL targets (`/login`, `?q=1`, `#section`) pass `allowed_hosts` validation; absolute URLs targeting unlisted external hosts (`https://evil.example/steal`) are rejected deterministically.

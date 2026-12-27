@@ -171,7 +171,8 @@ pub fn router(service: Arc<dyn RunService>, config: &ServeConfig) -> Router {
         .route("/health", get(ok))
         .route("/health/live", get(ok))
         .route("/health/ready", get(ok))
-        .route("/v1/runs", post(start_run))
+        .route("/v1/runs", post(start_run).get(list_runs))
+        .route("/v1/app", get(app_info))
         .route("/v1/runs/{id}", get(get_status))
         .route("/v1/runs/{id}/report", get(get_report))
         .route("/v1/runs/{id}/cancel", post(cancel_run))
@@ -331,6 +332,20 @@ async fn start_run(State(state): State<Arc<AppState>>, headers: HeaderMap, body:
             response
         }
         Ok(Err(StartError::Invalid(message))) => error(StatusCode::BAD_REQUEST, &message),
+        Err(response) => response,
+    }
+}
+
+async fn list_runs(State(state): State<Arc<AppState>>) -> Response {
+    match call(&state, <dyn RunService>::list).await {
+        Ok(runs) => Json(runs).into_response(),
+        Err(response) => response,
+    }
+}
+
+async fn app_info(State(state): State<Arc<AppState>>) -> Response {
+    match call(&state, <dyn RunService>::info).await {
+        Ok(info) => Json(info).into_response(),
         Err(response) => response,
     }
 }

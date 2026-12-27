@@ -3,12 +3,140 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use schemars::JsonSchema;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// The only text `probe_reflect` may send. It shows whether a page escapes HTML and can't run code.
 pub const HARMLESS_MARKER: &str = r#"qa<b>mk</b>"'"#;
+
+// Strict providers (Groq, OpenAI) refuse a plan schema with a free-form map, a schema that
+// accepts anything, an `anyOf` with a `null` branch, or a `format` on an integer. The helpers
+// below ask the AI for the strict shape, and the readers still accept the old one.
+
+/// One entry of a map, asked for as a list item.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct Entry<V> {
+    key: String,
+    value: V,
+}
+
+/// Reads a map written as `{"k": v}` (recorded runs, YAML cases) or as `[{"key": "k", "value": v}]`.
+fn map_or_entries<'de, D, V>(deserializer: D) -> Result<BTreeMap<String, V>, D::Error>
+where
+    D: Deserializer<'de>,
+    V: DeserializeOwned,
+{
+    use serde::de::Error;
+    match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Array(items) => items
+            .into_iter()
+            .map(|item| {
+                let entry: Entry<V> = serde_json::from_value(item).map_err(D::Error::custom)?;
+                Ok((entry.key, entry.value))
+            })
+            .collect(),
+        other => serde_json::from_value(other).map_err(D::Error::custom),
+    }
+}
+
+/// Writes a map the way the schema asks for it, as a list of `key` and `value`.
+fn entries<S, V>(map: &BTreeMap<String, V>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+    V: Serialize,
+{
+    #[derive(Serialize)]
+    struct EntryRef<'a, V> {
+        key: &'a String,
+        value: &'a V,
+    }
+    serializer.collect_seq(map.iter().map(|(key, value)| EntryRef { key, value }))
+}
+
+/// Writes a body the way the schema asks for it, as JSON text.
+#[allow(
+    clippy::ref_option,
+    reason = "serde's `serialize_with` passes `&Option`"
+)]
+fn body_text<S>(body: &Option<serde_json::Value>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+{
+    match body {
+        None => serializer.serialize_none(),
+        Some(serde_json::Value::String(text)) => serializer.serialize_str(text),
+        Some(other) => serializer.serialize_str(&other.to_string()),
+    }
+}
+
+/// A request body is asked for as JSON text. Text holding a JSON object or array becomes that
+/// value; any other value stays as written.
+fn body_value<'de, D>(deserializer: D) -> Result<Option<serde_json::Value>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(value.map(|value| match value {
+        serde_json::Value::String(text) => match serde_json::from_str::<serde_json::Value>(&text) {
+            Ok(parsed @ (serde_json::Value::Object(_) | serde_json::Value::Array(_))) => parsed,
+            _ => serde_json::Value::String(text),
+        },
+        other => other,
+    }))
+}
+
+fn body_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({ "type": ["string", "null"], "description": "The body as JSON text, or null." })
+}
+
+/// An optional plain enum as one `enum` list that allows `null`, not an `anyOf` with `null`.
+fn nullable_enum<T: JsonSchema>(generator: &mut SchemaGenerator) -> Schema {
+    fn names(schema: &serde_json::Value, out: &mut Vec<serde_json::Value>) {
+        if let Some(list) = schema.get("enum").and_then(serde_json::Value::as_array) {
+            out.extend(list.iter().cloned());
+        }
+        if let Some(name) = schema.get("const") {
+            out.push(name.clone());
+        }
+        for key in ["oneOf", "anyOf"] {
+            for branch in schema
+                .get(key)
+                .and_then(serde_json::Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                names(branch, out);
+            }
+        }
+    }
+    let mut values = Vec::new();
+    names(&T::json_schema(generator).to_value(), &mut values);
+    values.push(serde_json::Value::Null);
+    json_schema!({ "type": ["string", "null"], "enum": values })
+}
+
+fn page_auth_schema(generator: &mut SchemaGenerator) -> Schema {
+    nullable_enum::<PageAuth>(generator)
+}
+
+fn request_auth_schema(generator: &mut SchemaGenerator) -> Schema {
+    nullable_enum::<RequestAuth>(generator)
+}
+
+fn severity_schema(generator: &mut SchemaGenerator) -> Schema {
+    nullable_enum::<Severity>(generator)
+}
+
+/// A count, without the `format` that strict providers refuse.
+fn count_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({ "type": "integer", "minimum": 0 })
+}
+
+fn status_codes_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({ "type": "array", "items": { "type": "integer", "minimum": 0 } })
+}
 
 /// The files every agent must read before working.
 pub const ROLE_FILES: [&str; 12] = [
@@ -208,7 +336,9 @@ pub struct DocAck {
     pub doc_hash: String,
     /// One entry for every section.
     pub sections: Vec<SectionSummary>,
-    /// Requirement ID to how it is covered.
+    /// Requirement ID to how it is covered. Asked for as a list of `key` and `value`.
+    #[serde(deserialize_with = "map_or_entries", serialize_with = "entries")]
+    #[schemars(with = "Vec<Entry<ReqCoverage>>")]
     pub map: BTreeMap<String, ReqCoverage>,
 }
 
@@ -412,16 +542,30 @@ pub enum SecurityStep {
     Goto {
         target: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[schemars(schema_with = "page_auth_schema")]
         auth: Option<PageAuth>,
     },
     Request {
         method: Method,
         target: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[schemars(schema_with = "request_auth_schema")]
         auth: Option<RequestAuth>,
-        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        #[serde(
+            default,
+            skip_serializing_if = "BTreeMap::is_empty",
+            deserialize_with = "map_or_entries",
+            serialize_with = "entries"
+        )]
+        #[schemars(with = "Vec<Entry<String>>")]
         headers: BTreeMap<String, String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "body_value",
+            serialize_with = "body_text"
+        )]
+        #[schemars(schema_with = "body_schema")]
         body: Option<serde_json::Value>,
     },
     CheckHeader {
@@ -450,6 +594,7 @@ pub enum SecurityStep {
         marker: String,
     },
     AssertStatus {
+        #[schemars(schema_with = "status_codes_schema")]
         expected: Vec<u16>,
     },
     AssertTextAbsent {
@@ -653,6 +798,7 @@ pub struct ReportAck {
     /// The document hash, repeated back.
     pub doc_hash: String,
     /// How many verdicts the run has.
+    #[schemars(schema_with = "count_schema")]
     pub verdict_count: usize,
     /// Every case ID in the run, once each.
     pub cited_case_ids: Vec<String>,
@@ -712,11 +858,17 @@ impl Banner {
 #[serde(deny_unknown_fields)]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct StatusCounts {
+    #[schemars(schema_with = "count_schema")]
     pub pass: usize,
+    #[schemars(schema_with = "count_schema")]
     pub fail: usize,
+    #[schemars(schema_with = "count_schema")]
     pub known: usize,
+    #[schemars(schema_with = "count_schema")]
     pub needs_review: usize,
+    #[schemars(schema_with = "count_schema")]
     pub blocked: usize,
+    #[schemars(schema_with = "count_schema")]
     pub skipped: usize,
 }
 
@@ -725,10 +877,15 @@ pub struct StatusCounts {
 #[serde(deny_unknown_fields)]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct SeverityCounts {
+    #[schemars(schema_with = "count_schema")]
     pub critical: usize,
+    #[schemars(schema_with = "count_schema")]
     pub high: usize,
+    #[schemars(schema_with = "count_schema")]
     pub medium: usize,
+    #[schemars(schema_with = "count_schema")]
     pub low: usize,
+    #[schemars(schema_with = "count_schema")]
     pub info: usize,
 }
 
@@ -744,7 +901,9 @@ pub struct ReportSummary {
     pub counts: StatusCounts,
     pub severity_counts: SeverityCounts,
     pub banners: Vec<Banner>,
+    #[schemars(schema_with = "count_schema")]
     pub pages_crawled: usize,
+    #[schemars(schema_with = "count_schema")]
     pub blocked_requests: usize,
 }
 
@@ -782,6 +941,7 @@ pub struct CoverageRow {
 pub struct ReportFinding {
     pub case_id: String,
     pub status: VerdictStatus,
+    #[schemars(schema_with = "severity_schema")]
     pub severity: Option<Severity>,
     pub rule_id: Option<String>,
     pub title: String,
@@ -798,6 +958,7 @@ pub struct BlockedHost {
     pub host: String,
     pub method: String,
     pub layer: String,
+    #[schemars(schema_with = "count_schema")]
     pub count: usize,
     pub reason: String,
     pub guidance: String,

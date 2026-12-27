@@ -25,8 +25,8 @@ pub struct Cli {
 pub enum Command {
     /// Print the tool, Node and Playwright versions.
     Version,
-    /// Download the browser and gitleaks.
-    Setup,
+    /// Download the browser and gitleaks, and unpack the research browser if its ZIP is here.
+    Setup(SetupArgs),
     /// Check that this machine is ready to run.
     Doctor(DoctorArgs),
     /// Check a `qa-doc.md` without running anything.
@@ -35,6 +35,46 @@ pub enum Command {
     Run(Box<RunArgs>),
     /// Serve the same checks over a small web API.
     Serve(ServeArgs),
+    /// Open the desktop window: the same checks, with a page to start them and read reports.
+    App(AppArgs),
+    /// Start the research browser, wait for its health check and stop it (used by the release test).
+    #[command(hide = true)]
+    ResearchCheck,
+}
+
+/// `qa setup`.
+#[derive(Debug, Args)]
+pub struct SetupArgs {
+    /// The research ZIP (`qa-research-*-win-x64.zip`). Without this, setup looks beside the install
+    /// folder and in the current folder.
+    #[arg(long)]
+    pub research_zip: Option<PathBuf>,
+}
+
+/// `qa app`.
+#[derive(Debug, Args)]
+pub struct AppArgs {
+    /// Folder for run output. Default `%LOCALAPPDATA%\qa\runs`.
+    #[arg(long)]
+    pub out: Option<PathBuf>,
+    /// `qa.toml`. Without one, runs use the built-in checks only.
+    #[arg(long)]
+    pub config: Option<PathBuf>,
+    /// A file of `KEY=value` lines, read in addition to the environment.
+    #[arg(long)]
+    pub env_file: Option<PathBuf>,
+    /// The port, or 0 for any free one.
+    #[arg(long, default_value_t = 0)]
+    pub port: u16,
+    /// Do not open a window: just serve. Uses `QA_API_TOKEN` as the token if it is set.
+    #[arg(long)]
+    pub no_window: bool,
+    /// Use this Chromium for the checks.
+    #[arg(long)]
+    pub browser_path: Option<PathBuf>,
+    /// The most runs at once.
+    #[arg(long, default_value_t = 2)]
+    pub max_concurrent: usize,
 }
 
 /// `qa doctor`.
@@ -281,6 +321,13 @@ async fn tool_versions(options: &SidecarOptions) -> (Option<String>, Option<Stri
 pub async fn version() -> ExitCode {
     let (node, playwright) = tool_versions(&SidecarOptions::from_repo()).await;
     println!("{}", format_version(node.as_deref(), playwright.as_deref()));
+    let cache = crate::setup::SetupOptions::from_env().cache_dir;
+    if let Some(research) = crate::research::installed(&cache) {
+        println!(
+            "research browser: camofox-browser {}, Camoufox {}",
+            research.manifest.camofox_version, research.manifest.camoufox_version
+        );
+    }
     ExitCode::SUCCESS
 }
 

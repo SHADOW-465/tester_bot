@@ -35,7 +35,7 @@ Plan v3, which includes spec v2, was approved on 2026-12-25, so every row from t
 - Patterns not to copy: an AI driving the browser live; the AI setting pass or fail; any network path that skips the guard
 - Libraries allowed (TypeScript): playwright-core, @axe-core/playwright, zod, yaml, gray-matter, remark-parse, ipaddr.js. Everything else is Node's standard library
 - Libraries in use (Rust): rig (pinned to 0.47.1), serde, serde_json, serde_yaml_ng, toml, sha2, regex, schemars, thiserror. The `qa-core` choices are still Proposed in docs/DECISIONS.md
-- Libraries banned: Camofox and other bot-evasion browsers, UPX and other EXE packers, extra AI providers (for now)
+- Libraries banned: other bot-evasion browsers (Camofox is allowed for web research and ships with the release; tests still use Playwright Chromium), UPX and other EXE packers, extra AI providers (for now)
 - Skills: /start-session, /new-feature, /options, /explain-app (planned; no .claude/ folder is in the repo yet)
 - Agents: tester (tests from the spec), reviewer (spec, taste and docs check) (planned, same reason)
 - Connected tools (CLI or MCP): [ask]

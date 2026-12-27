@@ -40,7 +40,7 @@ Your invocation context provides:
 | `role_pack_hash` | `string` | Must equal `role_ack.role_pack_hash`. |
 | `doc_hash` | `string` | Exact 64-char SHA-256 of normalized `qa-doc.md`. |
 | `sections` | `SectionSummary[]` | `{ "id": "S1", "summary": "..." }`. Every section in `DocModel` MUST appear; each `summary` MUST be non-empty and `<= 20` whitespace-delimited words. |
-| `map` | `Record<string, ReqCoverage>` | Keys are requirement IDs (`FR-*`, `DR-*`, `SR-*`). Value is EITHER `{ "test_ids": ["FT-..."] }` (non-empty array of emitted `cases[].id`) OR `{ "not_testable": "<non-empty reason>" }`. |
+| `map` | `{ "key": string, "value": ReqCoverage }[]` | Each `key` is requirement IDs (`FR-*`, `DR-*`, `SR-*`). Value is EITHER `{ "test_ids": ["FT-..."] }` (non-empty array of emitted `cases[].id`) OR `{ "not_testable": "<non-empty reason>" }`. |
 
 ### 2.3 `TestCase` Schema (`cases[]`)
 | Field | Type | Constraints |

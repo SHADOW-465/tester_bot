@@ -1,0 +1,23 @@
+# One service: the agents are libraries inside `qa`, and the browser sidecar is started by `qa` itself.
+# Copy qa.env.example to qa.env and fill it in. The file is read at start and never written here.
+services:
+  qa-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file: qa.env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - qa-runs:/var/lib/qa/runs
+      - ./qa.toml:/etc/qa/qa.toml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+volumes:
+  qa-runs:

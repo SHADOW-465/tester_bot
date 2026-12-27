@@ -66,14 +66,28 @@ pub struct SidecarOptions {
 
 impl SidecarOptions {
     /// `node` from `PATH` and the script in this repository. `QA_BROWSER` may name a Chromium.
+    ///
+    /// In a release folder, `node.exe` and `app/services/playwright-runner/main.ts` beside `qa.exe`
+    /// win, so the ZIP runs with nothing else installed.
     #[must_use]
     pub fn from_repo() -> Self {
+        let beside = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(std::path::Path::to_path_buf));
+        let installed = |tail: &str| {
+            beside
+                .as_ref()
+                .map(|dir| dir.join(tail))
+                .filter(|path| path.is_file())
+        };
         Self {
-            node: PathBuf::from("node"),
-            script: PathBuf::from(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../services/playwright-runner/main.ts"
-            )),
+            node: installed("node.exe").unwrap_or_else(|| PathBuf::from("node")),
+            script: installed("app/services/playwright-runner/main.ts").unwrap_or_else(|| {
+                PathBuf::from(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../services/playwright-runner/main.ts"
+                ))
+            }),
             browser: std::env::var_os("QA_BROWSER").map(PathBuf::from),
             channel: None,
         }

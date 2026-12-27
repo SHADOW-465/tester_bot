@@ -259,6 +259,7 @@ Every blocked or invalid step uses up budget (v2 section 4). `run.json` is saved
 
 | Concern | Decision |
 | :--- | :--- |
+| Research browser | Camoufox (via camofox-browser, MIT) ships as a second release asset, `qa-research-vX.Y.Z-win-x64.zip`, not in the main ZIP. `qa setup` unpacks it into `%LOCALAPPDATA%\qa\camoufox` after checking its SHA-256; no download. Crash telemetry off. Used only for web research through the guard (see DECISIONS.md) |
 | Browser | Not in the ZIP. `qa setup` downloads Playwright's Chromium headless shell into `%LOCALAPPDATA%\ms-playwright` using `playwright-core`'s installer, which is internal and pinned to the Playwright version. Fallbacks: `--browser-channel msedge` and `--browser-path`. Edge's headless mode differs a little from the headless shell |
 | Commands | `qa version` prints the tool, Node and Playwright versions. `qa setup` downloads the browser and gitleaks. `qa doctor` checks the OS, writable folders, the browser, `GROQ_API_KEY` and the loopback proxy |
 | Paths | Install folder: read-only assets. Project folder: `qa.config.yaml`, `qa-doc.md`, `tests/cases/`. Output: `--out`, default `./qa-runs/<id>/`. Cache: `%LOCALAPPDATA%\qa\`. Nothing is ever written next to the program |
@@ -268,5 +269,5 @@ Every blocked or invalid step uses up budget (v2 section 4). `run.json` is saved
 | Secrets | `GROQ_API_KEY` and test passwords come from the environment or `--env-file .env`, because `VAR=x qa run` does not work in PowerShell or cmd |
 | Support | Windows 11 and Server 2019+, x64 first. Say so on the release page |
 | Node patches | Pin Node 26 LTS. A scheduled GitHub Actions job rebuilds and re-releases after every Node security release |
-| Release | Build on `windows-latest`. Publish the ZIP, `LICENSE`, `THIRD_PARTY_NOTICES` (Node, Playwright, Chromium, axe-core, gitleaks), `checksums.txt` and `actions/attest-build-provenance@v2`. No UPX or other packers. Add Scoop or winget manifests once releases are stable |
+| Release | Build on `windows-latest`. Publish the ZIP, the `qa-research` ZIP, `LICENSE`, `THIRD_PARTY_NOTICES` (Node, Playwright, Chromium, axe-core, gitleaks, camofox-browser, Camoufox), `checksums.txt` and `actions/attest-build-provenance@v2`. No UPX or other packers. Add Scoop or winget manifests once releases are stable |
 | Signing | Ship unsigned at first, with checksums, attestation, and an honest note about the warnings in the README. Azure Artifact Signing Public Trust reportedly excludes India, and SignPath Foundation bars tools that probe for flaws, so a paid OV certificate is the realistic later step. Its reputation builds over time. Verify both exclusions before deciding. Never sign upstream binaries such as `gitleaks.exe` with your own certificate |

@@ -44,6 +44,23 @@ pub struct RunStatus {
     pub report_ready: bool,
 }
 
+/// One line of the run list (`GET /v1/runs`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RunSummary {
+    /// The run ID.
+    pub id: String,
+    /// `running`, `completed`, `incomplete`, `rejected` or `failed`.
+    pub state: String,
+    /// Why it ended that way, if it needs saying.
+    pub note: Option<String>,
+    /// True once `report.html` exists.
+    pub report_ready: bool,
+    /// The address that was checked, without any login or query.
+    pub url: Option<String>,
+    /// When the run started.
+    pub started_at: Option<String>,
+}
+
 /// Starts, watches and stops runs.
 pub trait RunService: Send + Sync + 'static {
     /// Starts a run in the background and returns its ID at once.
@@ -61,4 +78,14 @@ pub trait RunService: Send + Sync + 'static {
 
     /// Stops a running run like Ctrl+C does. False if there is no such running run.
     fn cancel(&self, id: &str) -> bool;
+
+    /// Every run, newest first. Services that keep no history return none.
+    fn list(&self) -> Vec<RunSummary> {
+        Vec::new()
+    }
+
+    /// Facts for the desktop window (versions, what is installed). Never a secret.
+    fn info(&self) -> serde_json::Value {
+        serde_json::json!({})
+    }
 }

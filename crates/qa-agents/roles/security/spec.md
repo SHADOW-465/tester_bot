@@ -40,7 +40,7 @@ Your invocation context provides:
 | `role_pack_hash` | `string` | Must equal `role_ack.role_pack_hash`. |
 | `doc_hash` | `string` | Exact 64-char SHA-256 of normalized `qa-doc.md`. |
 | `sections` | `SectionSummary[]` | Every `DocModel.sections` entry (`S1`–`S7`) MUST appear **exactly once** with no unknown IDs; each `summary` is non-empty (`1..=20` whitespace-delimited words). |
-| `map` | `Record<string, ReqCoverage>` | Keys MUST be real requirement IDs in `DocModel.reqs`. Maps each ID either to `{ "test_ids": ["ST-..."] }` (non-empty, all cited IDs in `cases[]`) or `{ "not_testable": "<non-empty reason>" }`. |
+| `map` | `{ "key": string, "value": ReqCoverage }[]` | Each `key` MUST be real requirement IDs in `DocModel.reqs`. Maps each ID either to `{ "test_ids": ["ST-..."] }` (non-empty, all cited IDs in `cases[]`) or `{ "not_testable": "<non-empty reason>" }`. |
 
 ### 2.3 `TestCase` Schema (`cases[]`)
 | Field | Type | Constraints |
@@ -55,7 +55,7 @@ Your invocation context provides:
 ### 2.4 `SecurityStep` Discriminated Union
 Every element of `steps` uses `#[serde(tag = "step", rename_all = "snake_case", deny_unknown_fields)]` and MUST match one of these exact 7 objects:
 1. `{ "step": "goto", "target": "<path or URL>", "auth"?: "session" | "none" }`
-2. `{ "step": "request", "method": "GET" | "HEAD" | "OPTIONS" | "POST" | "PUT" | "PATCH" | "DELETE", "target": "<path or URL>", "auth"?: "none" | "session" | "replay_captured_cookie", "headers"?: Record<string, string>, "body"?: unknown }`
+2. `{ "step": "request", "method": "GET" | "HEAD" | "OPTIONS" | "POST" | "PUT" | "PATCH" | "DELETE", "target": "<path or URL>", "auth"?: "none" | "session" | "replay_captured_cookie", "headers"?: { "key": string, "value": string }[], "body"?: string | null }` *(`body` is JSON text such as `"{\"a\":1}"`; an optional field may also be `null`)*
 3. `{ "step": "check_header", "name": "<lowercase header>", "must_exist"?: boolean, "must_not_contain"?: string[], "must_match"?: string, "must_not_equal"?: string }` *(at least 1 predicate required)*
 4. `{ "step": "check_cookie", "name": "<cookie name or wildcard>", "http_only"?: boolean, "secure"?: boolean, "same_site"?: ("Lax" | "Strict" | "None")[] }` *(at least 1 attribute check required)*
 5. `{ "step": "probe_reflect", "target": "<path>", "field": "<locator or JSON key>", "marker": "qa<b>mk</b>\"'" }` *(`marker` must equal `HARMLESS_MARKER` verbatim)*
