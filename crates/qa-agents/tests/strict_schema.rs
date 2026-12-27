@@ -1,5 +1,5 @@
 //! Spec `docs/specs/qa-agents.md` section 5: the answers we ask the AI for fit strict providers
-//! (Groq, OpenAI), and the older answer shapes still parse.
+//! (Groq, `OpenAI`), and the older answer shapes still parse.
 
 use qa_agents::{FunctionalPlan, SecurityPlan};
 use qa_core::types::{DocAck, ReportOutput, ReqCoverage, SecurityStep};
