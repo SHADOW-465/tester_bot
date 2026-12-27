@@ -21,7 +21,12 @@ Updated at the end of every session.
 - CI/CD fixes (merged in PR #19, spec docs/specs/ci-cd.md): Rust checks on Windows in CI, a real run from the read-only ZIP in CD, `crates/` and `docs/` left out of the ZIP, actions moved to Node 24. `main` now needs "CI Gate" to pass, with an admin bypass
 
 ## Next up
-- Issue #13 (release packaging and attestation) is the final milestone (`#12` complete)
+- Issue #13 (release packaging and attestation), branch `issue-13-release`, draft PR #33. Agreed order from 2026-12-27:
+  1. Run the two untested paths from the app window: an AI-agent run with the ownership code on a live site, and research through the guard's real proxy. Blocked: no AI key or Ollama on the dev PC, and no research step uses the browser yet; needs a provider choice from Showmik
+  2. Review PR #33, mark it ready, merge into `mvp-steps-1-3`
+  3. Tag a test release (`v0.1.0-rc1`) to run the publish job, installer, research ZIP, checksums and attestation for the first time
+  4. Decide on code signing (the installer is unsigned, so SmartScreen warns)
+  5. Spec, then build, the research step that uses the browser; settle the ~10 s first-launch GeoIP delay
 1. Showmik runs it on one of their own apps and judges the report (plan_v3 step 3). If not useful, stop
 2. Untested in the guard: HTTPS, WebRTC, downloads, listed outside services. Then step 2 of plan_v3 (doc loader and linter)
 
