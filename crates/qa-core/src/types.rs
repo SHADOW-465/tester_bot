@@ -26,18 +26,19 @@ struct Entry<V> {
 fn map_or_entries<'de, D, V>(deserializer: D) -> Result<BTreeMap<String, V>, D::Error>
 where
     D: Deserializer<'de>,
-    V: Deserialize<'de>,
+    V: DeserializeOwned,
 {
-    #[derive(Deserialize)]
-    #[serde(untagged, bound = "V: Deserialize<'de>")]
-    enum Either<V> {
-        Map(BTreeMap<String, V>),
-        List(Vec<Entry<V>>),
+    use serde::de::Error;
+    match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Array(items) => items
+            .into_iter()
+            .map(|item| {
+                let entry: Entry<V> = serde_json::from_value(item).map_err(D::Error::custom)?;
+                Ok((entry.key, entry.value))
+            })
+            .collect(),
+        other => serde_json::from_value(other).map_err(D::Error::custom),
     }
-    Ok(match Either::deserialize(deserializer)? {
-        Either::Map(map) => map,
-        Either::List(list) => list.into_iter().map(|e| (e.key, e.value)).collect(),
-    })
 }
 
 /// A request body is asked for as JSON text. Text holding a JSON object or array becomes that
