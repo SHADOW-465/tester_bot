@@ -39,13 +39,13 @@ These concrete worked examples follow `plan_v3.md` Section 5 and `spec.md`. Note
       { "id": "S6", "summary": "Lists localhost:3000 and allowed Supabase auth/database host dependencies." },
       { "id": "S7", "summary": "Lists password-reset email delivery as out of scope and notes one known UI bug." }
     ],
-    "map": {
-      "FR-01": { "test_ids": ["FT-LOGIN-01", "FT-LOGIN-02", "FT-LOGIN-03", "FT-NAV-01"] },
-      "FR-03": { "test_ids": ["FT-NOTE-02"] },
-      "FR-04": { "not_testable": "Email verification link delivery requires external SMTP inbox outside allowed_hosts" },
-      "DR-01": { "test_ids": ["FT-NOTE-01"] },
-      "SR-01": { "not_testable": "Unauthenticated HTTP/auth boundary verification handled by Security agent (ST-AUTH-*)" }
-    }
+    "map": [
+      { "key": "FR-01", "value": { "test_ids": ["FT-LOGIN-01", "FT-LOGIN-02", "FT-LOGIN-03", "FT-NAV-01"] } },
+      { "key": "FR-03", "value": { "test_ids": ["FT-NOTE-02"] } },
+      { "key": "FR-04", "value": { "not_testable": "Email verification link delivery requires external SMTP inbox outside allowed_hosts" } },
+      { "key": "DR-01", "value": { "test_ids": ["FT-NOTE-01"] } },
+      { "key": "SR-01", "value": { "not_testable": "Unauthenticated HTTP/auth boundary verification handled by Security agent (ST-AUTH-*)" } }
+    ]
   }
 }
 ```

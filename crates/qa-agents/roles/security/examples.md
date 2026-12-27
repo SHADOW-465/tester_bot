@@ -39,15 +39,15 @@ These concrete examples follow `plan_v3.md` Section 5 (`ST-AUTH-01`, `ST-AUTH-02
       { "id": "S6", "summary": "Lists localhost:3000 as the sole allowed origin host." },
       { "id": "S7", "summary": "Out of scope: email reset; no multi-user IDOR test account configured." }
     ],
-    "map": {
-      "SR-01": { "test_ids": ["ST-AUTH-01", "ST-ACC-01"] },
-      "SR-02": { "test_ids": ["ST-CK-01", "ST-AUTH-02"] },
-      "SR-03": { "test_ids": ["ST-XSS-01"] },
-      "DR-01": { "not_testable": "Input length validation handled functionally by qa-agent-functional (FT-NOTE-01)" },
-      "FR-01": { "test_ids": ["ST-ENUM-01"] },
-      "FR-02": { "test_ids": ["ST-AUTH-02"] },
-      "FR-03": { "not_testable": "Functional note creation flow handled by qa-agent-functional (FT-NOTE-02)" }
-    }
+    "map": [
+      { "key": "SR-01", "value": { "test_ids": ["ST-AUTH-01", "ST-ACC-01"] } },
+      { "key": "SR-02", "value": { "test_ids": ["ST-CK-01", "ST-AUTH-02"] } },
+      { "key": "SR-03", "value": { "test_ids": ["ST-XSS-01"] } },
+      { "key": "DR-01", "value": { "not_testable": "Input length validation handled functionally by qa-agent-functional (FT-NOTE-01)" } },
+      { "key": "FR-01", "value": { "test_ids": ["ST-ENUM-01"] } },
+      { "key": "FR-02", "value": { "test_ids": ["ST-AUTH-02"] } },
+      { "key": "FR-03", "value": { "not_testable": "Functional note creation flow handled by qa-agent-functional (FT-NOTE-02)" } }
+    ]
   }
 }
 ```
@@ -127,7 +127,7 @@ These concrete examples follow `plan_v3.md` Section 5 (`ST-AUTH-01`, `ST-AUTH-02
   "priority": "P1",
   "mode": "both",
   "steps": [
-    { "step": "request", "method": "GET", "target": "/api/notes", "headers": { "Origin": "https://evil.test" }, "auth": "session" },
+    { "step": "request", "method": "GET", "target": "/api/notes", "headers": [{ "key": "Origin", "value": "https://evil.test" }], "auth": "session" },
     { "step": "check_header", "name": "access-control-allow-origin", "must_not_equal": "https://evil.test" }
   ]
 }
@@ -142,10 +142,10 @@ These concrete examples follow `plan_v3.md` Section 5 (`ST-AUTH-01`, `ST-AUTH-02
   "priority": "P1",
   "mode": "full",
   "steps": [
-    { "step": "request", "method": "POST", "target": "/login", "auth": "none", "body": { "email": "${TEST_USER_EMAIL}", "password": "wrong-pass-123" } },
+    { "step": "request", "method": "POST", "target": "/login", "auth": "none", "body": "{\"email\":\"${TEST_USER_EMAIL}\",\"password\":\"wrong-pass-123\"}" },
     { "step": "assert_status", "expected": [400, 401] },
     { "step": "assert_text_absent", "values": ["Incorrect password for user", "Account found", "at Object."] },
-    { "step": "request", "method": "POST", "target": "/login", "auth": "none", "body": { "email": "nonexistent-qa-check@example.invalid", "password": "wrong-pass-123" } },
+    { "step": "request", "method": "POST", "target": "/login", "auth": "none", "body": "{\"email\":\"nonexistent-qa-check@example.invalid\",\"password\":\"wrong-pass-123\"}" },
     { "step": "assert_status", "expected": [400, 401] },
     { "step": "assert_text_absent", "values": ["User does not exist", "No account with that email", "at Object."] }
   ]
@@ -177,7 +177,7 @@ These concrete examples follow `plan_v3.md` Section 5 (`ST-AUTH-01`, `ST-AUTH-02
   "priority": "P0",
   "mode": "full",
   "steps": [
-    { "step": "request", "method": "POST", "target": "/api/checkout", "auth": "session", "body": { "itemId": "starter-plan", "price": 0, "quantity": 1 } },
+    { "step": "request", "method": "POST", "target": "/api/checkout", "auth": "session", "body": "{\"itemId\":\"starter-plan\",\"price\":0,\"quantity\":1}" },
     { "step": "assert_status", "expected": [200, 201, 400, 422] },
     { "step": "assert_text_absent", "values": ["\"total\":0", "\"paid\":true", "at Object."] }
   ]
