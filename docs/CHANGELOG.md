@@ -1,6 +1,7 @@
 # Changelog
 Newest first. One line per merged change, written for users.
 
+- 2026-12-28: First test release `v0.1.0-rc1` (draft only): installer, app ZIP, research ZIP and checksums were built, attested and attached by the release job.
 - 2026-12-27: Fixed the AI agents on Groq (and other strict providers): they refused the plan format, so neither planner wrote a plan and runs fell back to the built-in checks. The plan format now asks for lists instead of free-form maps and allows `null` as one listed value; older answers still parse. Groq's free tier is still too small for a run (about 22,000 tokens a request against a 7,000 to 8,000 a minute limit).
 - 2026-12-27: The research browser now really opens pages. Fixed: it listened on every network interface, could not start Camoufox on Windows, and downloaded a GeoIP database outside the guard. It now uses Camoufox 152.0.4-beta.30 (the version camofox-browser is tested with), so the research ZIP is 528 MB instead of 1.4 GB.
 - 2026-12-27: Fixed `qa setup`, `qa doctor` and Settings accepting an older Chromium than the one the bundled Playwright runs (runs then failed with a missing browser). The app window no longer shows Edge's account sync notice.
